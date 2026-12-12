@@ -1,0 +1,101 @@
+"""
+THE ESTATE'S ACTIONS, IN WORDS (Spec T35, 13 December 2026): the table the Actions page of AER 360 says every kind of act by, for the estate
+harness's station S7t-1 to hold the page against.
+
+THE TABLE IS READ, NEVER TYPED. The estate keeps one table of words for every kind of act its trail can hold (aeredium/AERAccounts
+packages/shared/src/actions.ts, ACTION_WORDS; Spec AER360-TRAIL-1, with the kinds Spec AER360-PLAIN-2 and its repairs added): 201 kinds at main
+096ae1c9 (12 December 2026, version 0.170), 142 of them shown on the page and 59 the machinery's own. The session copied that file, byte for
+byte, to reference/estate-at-096ae1c9/, the dated record of what the harness was taught from. A second copy typed here by hand would be 201
+chances to move a word, so this module carries none: it reads the record itself, where it stands in this repository, and answers the words of
+a kind as that file gives them. The file's own form makes the reading plain: every row of the table opens a line with its kind in single
+quotes, and either the word MACHINERY or the call act('group', 'part', 'label', 'sentence', on[, 'subject'][, fields]) with its first five
+arguments on that line; no string of the table holds a single quote (the apostrophes are typographic), and the nouns written once above the
+table (THE_ESTATE, A_RUN and the rest) are plain constants. A test holds the reading to 201 rows, 59 of them the machinery's own, and to
+rows read by eye (tests/test_the_estate_harness_walks_todays_estate.py).
+
+A row is one of two things, as in the estate's file: None, the machinery's own, a row the platform writes of its own working, kept on the
+trail and not shown on the page; or the six things the page says of a shown kind, in this order: its group, where the act stands in its
+request (asked, signed, ended, refused or step), its plain label, its sentence for a person, the noun of what it is about, and what its
+subject is. The fields of a row's detail that the page may show are not read: the station holds the words and prints the estate's fields as
+it answered them. Where the record cannot be read (a checkout without the reference folder), `load` answers None and why, and the station
+says so as a missing prerequisite: it never judges the page against a table it does not hold.
+"""
+from __future__ import annotations
+
+import io
+import os
+import re
+from typing import Dict, Optional, Tuple
+
+ACTIONS_COMMIT = "096ae1c9"
+ACTIONS_FILE = os.path.join("reference", "estate-at-096ae1c9", "packages", "shared", "src", "actions.ts")
+ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-096ae1c9/" % ACTIONS_COMMIT
+ACTION_GROUPS = ("people", "charter", "payees", "wallets", "agents", "recovery", "payments", "billing")  # actions.ts ACTION_GROUPS, in the page's order
+ACTION_PARTS = ("asked", "signed", "ended", "refused", "step")  # actions.ts ACTION_PARTS
+ACTIONS_READ_AT_THE_ROOT = "The estate’s record of actions is read at the root of the estate."  # actions.ts: what a person below the root is told
+ACTION_BY_NOBODY = "no person: the platform’s own act"  # actions.ts: who did it, where the row names nobody
+ACTIONS_PAGE_DEFAULT = 25  # actions.ts ACTIONS_PAGE_DEFAULT: a page of the read holds at most this many requests where none is asked for
+KINDS_AT_THE_COMMIT = 201  # counted in the record at 096ae1c9: every line of the table that opens with a kind
+MACHINERY_AT_THE_COMMIT = 59  # of them, the lines that say MACHINERY
+
+Words = Optional[Tuple[str, str, str, str, str, str]]  # None: the machinery's own; else (group, part, label, sentence, on, subject)
+
+_TABLE_OPENS = "export const ACTION_WORDS"
+_TABLE_CLOSES = "\n});"
+_CONSTANT = re.compile(r"^const ([A-Z_]+) = '([^']*)';$", re.M)
+_ROW = re.compile(
+    r"^  '([a-z0-9_.]+)': (?:(MACHINERY),|act\('([a-z]+)', '([a-z]+)', '([^']*)', '([^']*)', (?:([A-Z_]+)|'([^']*)')(?:, '([a-z_]+)')?[,)])", re.M)
+_cache: Dict[str, Tuple[Optional[Dict[str, Words]], str]] = {}
+
+
+def actions_path(root: Optional[str] = None) -> str:
+    """Where the record stands: under the folder this module is in, unless a test names another."""
+    return os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), ACTIONS_FILE)
+
+
+def read_table(text: str) -> Tuple[Optional[Dict[str, Words]], str]:
+    """
+    The table out of the file's text: every kind with its words, in the file's order; or None and why. A noun the table names by a constant
+    is read from the constant's own line; a constant the file does not write is a fault of the reading and is said, never guessed.
+    """
+    start = text.find(_TABLE_OPENS)
+    if start < 0:
+        return None, "the file carries no %s" % _TABLE_OPENS
+    end = text.find(_TABLE_CLOSES, start)
+    if end < 0:
+        return None, "the table that opens at %s does not close" % _TABLE_OPENS
+    constants = dict(_CONSTANT.findall(text[:start]))
+    table: Dict[str, Words] = {}
+    for found in _ROW.finditer(text[start:end]):
+        kind, machinery, group, part, label, sentence, constant, noun, subject = found.groups()
+        if machinery:
+            table[kind] = None
+            continue
+        if constant is not None:
+            if constant not in constants:
+                return None, "the row of %s names the constant %s, which the file does not write" % (kind, constant)
+            noun = constants[constant]
+        table[kind] = (group, part, label, sentence, str(noun), subject or "none")
+    if not table:
+        return None, "the table that opens at %s holds no row this reading knows" % _TABLE_OPENS
+    return table, "%d kinds, %d of them the machinery's own" % (len(table), sum(1 for words in table.values() if words is None))
+
+
+def load(root: Optional[str] = None) -> Tuple[Optional[Dict[str, Words]], str]:
+    """The table as the record gives it, read once and kept: (the table, what was read), or (None, why it could not be read)."""
+    path = actions_path(root)
+    if path not in _cache:
+        try:
+            with io.open(path, "r", encoding="utf-8") as handle:
+                text = handle.read()
+        except (OSError, UnicodeError) as err:
+            _cache[path] = (None, "%s could not be read: %s" % (ACTIONS_FILE, err))
+        else:
+            table, said = read_table(text)
+            _cache[path] = (table, said if table is not None else "%s: %s" % (ACTIONS_FILE, said))
+    return _cache[path]
+
+
+def is_shown(words: Words) -> bool:
+    """Whether a kind's row is one the page shows."""
+    return words is not None

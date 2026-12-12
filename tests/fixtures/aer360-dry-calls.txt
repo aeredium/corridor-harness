@@ -10,15 +10,20 @@ S3 — POST /v1/onboarding/interviews {"interviewType": "policy"}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A1", "value": {"text": "Harness Holdings Pty Ltd"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A4", "value": {"text": "Australia"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A5", "value": {"text": "AUD"}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "DP1", "value": {"count": 1}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "DP2", "value": {"entries": [{"name": "Operations"}]}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "DP3", "value": {"choices": ["Operations"]}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "PS1", "value": {"entries": "<the wallet rows the page served: wallet, principal, successor>"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A8", "value": {"entries": [{"name": "Harriet Founder", "email": "harness+harriet@aeredium.io", "role": "Authorise payments"}, {"name": "Ada Approver", "email": "harness+ada@aeredium.io", "role": "Release payments"}, {"name": "Ben Signatory", "email": "harness+ben@aeredium.io", "role": "Authorise payments"}, {"name": "Cora Clerk", "email": "harness+cora@aeredium.io", "role": "Enter payments"}]}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A8D", "value": {"entries": [{"name": "Harriet Founder", "email": "harness+harriet@aeredium.io", "department": "Operations"}, {"name": "Ada Approver", "email": "harness+ada@aeredium.io", "department": "Operations"}, {"name": "Ben Signatory", "email": "harness+ben@aeredium.io", "department": "Operations"}, {"name": "Cora Clerk", "email": "harness+cora@aeredium.io", "department": "Operations"}]}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A9", "value": {"choice": "No — this company stands alone"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "A11", "value": {"choice": "No"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "B1", "value": {"acknowledged": true}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "B2", "value": {"acknowledged": true}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "B3", "value": {"acknowledged": true}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9S", "value": {"acknowledged": true}}
-S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9", "value": {"choices": ["Arbitrum One"]}}
-S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "Yes"}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "No"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C2", "value": {"cents": "10000"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C3", "value": {"cents": "100000"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C10", "value": {"choice": "1"}}
@@ -85,7 +90,8 @@ S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId":
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "O3", "value": {"choice": "Yes"}}
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "O4", "value": {"people": ["harness+cora@aeredium.io"]}}
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "PN0", "value": {"acknowledged": true}}
-S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "PN1", "value": {"choice": "No"}}
+S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "PN1", "value": {"choice": "Yes"}}
+S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "PN2", "value": {"entries": [{"email": "harness+cora@aeredium.io", "area": "Entering day-to-day payments", "perPayment": "1", "dailyTotal": ""}]}}
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "WQ", "value": {"choice": "1"}}
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "WA1", "value": {"entries": [{"name": "Ada Approver", "email": "harness+ada@aeredium.io"}, {"name": "Ben Signatory", "email": "harness+ben@aeredium.io"}]}}
 S5 — POST /v1/onboarding/interviews/<account interview>/answers {"questionId": "WA2", "value": {"choice": "Yes — one person can both submit and release, where the quorum allows it"}}
@@ -102,17 +108,17 @@ S5 — POST /v1/onboarding/interviews/<account interview>/compile {}
 S5 — GET /v1/aer360/wallets
 S5 — GET /v1/journey
 S5 — GET /v1/workspace
-S5 — POST /v1/workspace/funding-wallet/options {} — only where fundingWalletAbsence stands
-S5 — POST /v1/workspace/funding-wallet {"issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder's passkey over the challenge>"}
+S5 — POST /v1/workspace/funding-wallet/options {"principalEmail": "harness+ben@aeredium.io"} — only where fundingWalletAbsence stands
+S5 — POST /v1/workspace/funding-wallet {"principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder's passkey over the challenge>"}
 S5 — GET /v1/workspace
 S5 — POST https://testnet.rpc.aeredium.io {"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": ["<funding wallet>", "latest"]}
 S5 — POST https://aeredium.io/faucet-api/request {"address": "<funding wallet>"} — once per run, only where the balance reads below 0.1 SEAR
 S5s — GET /v1/aer360/wallets (as Harriet Founder)
-S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana"} (as Harriet Founder) — only where no Solana wallet stands
-S5s — POST /v1/workspace/wallets {"whose": "estate", "chain": "solana", "issuedAtMs": "<issuedAtMs>", "walletId": "<walletId>", "response": "<assertion by Harriet Founder's passkey over the challenge>"} (as Harriet Founder)
+S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io"} (as Harriet Founder) — only where no Solana wallet stands
+S5s — POST /v1/workspace/wallets {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>", "walletId": "<walletId>", "response": "<assertion by Harriet Founder's passkey over the challenge>"} (as Harriet Founder)
 S5s — GET /v1/aer360/wallets (as Harriet Founder)
-S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana"} (as Harriet Founder) — only where no Solana wallet 2 stands
-S5s — POST /v1/workspace/wallets {"whose": "estate", "chain": "solana", "issuedAtMs": "<issuedAtMs>", "walletId": "<walletId>", "response": "<assertion by Harriet Founder's passkey over the challenge>"} (as Harriet Founder)
+S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io"} (as Harriet Founder) — only where no Solana wallet 2 stands
+S5s — POST /v1/workspace/wallets {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>", "walletId": "<walletId>", "response": "<assertion by Harriet Founder's passkey over the challenge>"} (as Harriet Founder)
 S5s — GET /v1/aer360/wallets (as Harriet Founder)
 S5s — [file] ~/.aer360-harness/harness-holdings/solana-wallets.json
 S5b-1 — GET /v1/aer360/bitcoin (as Harriet Founder)
@@ -201,14 +207,14 @@ S7 — GET /v1/sets/<run P3>
 S7 — POST https://arb1.arbitrum.io/rpc {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "<the USDC contract the estate names>", "data": "<balanceOf(<address of Contoso Legal>)>"}, "latest"]}
 S7 — GET /v1/export/audit?limit=5000 (as Harriet Founder; every page by its nextCursor)
 S7 — GET /v1/workspace/funding-account/balances (as Cora Clerk), GET /v1/workspace/funding-account/balances (as Harriet Founder at Harness Treasury), GET /v1/gas/account (as Cora Clerk), GET /v1/gas/account (as Harriet Founder at Harness Treasury)
-S7s-1 — GET /v1/workspace/sandbox-allowance (as Cora Clerk)
+S7s-1 — [read] the estate's own limit for one transaction, as the workspace states it to every session (perTransactionLimitUsdCents; Spec AER360-ONE-1b)
 S7s-1 — [book] aer360_answers.SOLANA_PAYMENT_SOL
 S7s-1 — GET /v1/payees (as Cora Clerk) — only where S6s left no record of the Solana payee (a run resumed here)
 S7s-1 — POST /v1/aer360/refresh {} then GET /v1/aer360/overview (as Cora Clerk; again every 15 s, up to --funds-wait, default 180 s)
 S7s-1 — POST /v1/aer360/refresh {} then GET /v1/aer360/overview (as Cora Clerk)
 S7s-1 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address of Harness Holdings — Solana wallet 2>", "asset": "SOL", "chain": "solana", "amountMinor": "<lamports of the book's SOL amount, aer360_answers.SOLANA_PAYMENT_SOL: the owner's figure>", "invoiceRef": "HH-S001"}], "duplicatesAcknowledged": false, "walletId": "<the first Solana wallet's walletId>"} (as Cora Clerk)
 S7s-1 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address of Harness Holdings — Solana wallet 2>", "asset": "SOL", "chain": "solana", "amountMinor": "<lamports of the book's SOL amount, aer360_answers.SOLANA_PAYMENT_SOL: the owner's figure>", "invoiceRef": "HH-S001"}], "duplicatesAcknowledged": true, "walletId": "<the first Solana wallet's walletId>"} (as Cora Clerk) — only where the review's duplicate screen names a payment of an earlier run (previouslySentAt before this run began); a duplicate within this run is a finding, never acknowledged
-S7s-1 — [judge] the review's value against the one-dollar total and the sandbox allowance
+S7s-1 — [judge] the review's value against the one-dollar total and the estate's limit for one transaction
 S7s-1 — POST <AAP_ADMIN_BASE_URL>/v1/admin/accounts/<Harness Holdings' aapAccountId>/gas-account/credits {"amount_usd_cents": "<1000, or the next ten dollars above twice the refusal's ceiling>", "reason": "sandbox run <run>", "idempotency_key": "aer360-harness-<run>-harness-holdings-gas-<n>"} (Authorization: Bearer <AAP_ADMIN_KEY>) — only where the review refuses GAS_SHORTFALL
 S7s-1 — POST /v1/sets {"pays": [{"payeeAddressId": "<address of Harness Holdings — Solana wallet 2>", "asset": "SOL", "chain": "solana", "amountMinor": "<lamports of the book's SOL amount, aer360_answers.SOLANA_PAYMENT_SOL: the owner's figure>", "invoiceRef": "HH-S001"}], "duplicatesAcknowledged": "<true only where the second review above was made, else false>", "walletId": "<the first Solana wallet's walletId>", "idempotencyKey": "aer360-harness-<run>-PS1", "reference": "Harness payment PS1"} (as Cora Clerk)
 S7s-1 — POST /v1/sets/<run PS1>/submit {}
@@ -228,6 +234,17 @@ S7b-2 — [not walked] POST /v1/imports/:importId/review
 S7b-3 — POST /v1/sets {"pays": [{"oneOff": {"chain": "<the estate's Bitcoin row: bitcoin-testnet in the sandbox, bitcoin live>", "address": "<the address the estate shows at S5b-1, else the specification's own example address on bitcoin>", "declared": true, "payeeName": "Bitcoin probe destination"}, "asset": "BTC", "chain": "<the estate's Bitcoin row: bitcoin-testnet in the sandbox, bitcoin live>", "amountMinor": "1", "invoiceRef": "HH-B002"}], "duplicatesAcknowledged": false, "idempotencyKey": "aer360-harness-<run>-PB1", "reference": "Harness bitcoin probe PB1"} (as Cora Clerk)
 S7b-3 — GET /v1/sets (as Cora Clerk)
 S7b-4 — [not walked] POST /v1/deposits
+S7p-1 — [read] this run's own wallet-account charter, as S5 wrote it
+S7p-1 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address id of Northwind Supplies on arbitrum>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "1010000", "invoiceRef": "HH-L001"}], "duplicatesAcknowledged": false} (as Cora Clerk)
+S7p-1 — GET /v1/sets (as Cora Clerk)
+S7p-2 — GET /v1/invites (as Harriet Founder)
+S7p-2 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address id of Northwind Supplies on arbitrum>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-L002"}], "duplicatesAcknowledged": false} (as the person whose sign-in no invitation names)
+S7p-2 — GET /v1/sets (as that person)
+S7h — GET /v1/aer360/holdings (as Harriet Founder)
+S7h — GET /v1/aer360/wallets (as Harriet Founder)
+S7t-1 — GET /v1/actions (as Harriet Founder)
+S7t-1 — GET /v1/export/audit?limit=5000 (as Harriet Founder)
+S7t-2 — GET /v1/approvals/completed (as Harriet Founder), followed by its cursor for at most 5 pages
 S8 — GET /v1/journey
 S8 — GET /v1/workspace/readiness
 S9 — [out of scope] the tour's answers as Claude would see them: the harness is the founder, not Claude
@@ -259,6 +276,9 @@ S11 — POST /v1/payees {"displayName": "Venue probe", "addresses": [{"chain": "
 S11 — [check] S7's P3 (0.49 USDC) is under the US$10.00 hold (O2) on the one-dollar book (Spec T24), so the probe is counted not made: no payment of this run is above the per-payment limit, and the estate rightly asks no approval for it
 S11 — POST /v1/approvals/<run P3>/challenge {} then /approve (as Cora Clerk, who entered it)
 S11 — POST /v1/onboarding/interviews/<policy interview>/confirm/options {} then /confirm (as Harriet Founder)
+S11 — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana"} (as Harriet Founder) — step one alone, and nothing after it
+S11 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address id of Northwind Supplies on arbitrum>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "<one cent above the estate's limit for one transaction>", "invoiceRef": "HH-L003"}], "duplicatesAcknowledged": false} (as Cora Clerk)
+S11 — GET /v1/sets (as Cora Clerk)
 S11 — DELETE /v1/onboarding/interviews/<policy draft>, DELETE /v1/onboarding/interviews/<account draft>
 S12 — [measure] every call's wall time; every call over 2 seconds; the ten slowest with their routes
 S12 — [measure] the calls the interviews needed, and how many were reads a browser would not make (a question served twice, a read-back fetched twice)
@@ -273,7 +293,8 @@ S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionI
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "O3", "value": {"choice": "Yes"}}
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "O4", "value": {"people": ["harness+cora@aeredium.io"]}}
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "PN0", "value": {"acknowledged": true}}
-S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "PN1", "value": {"choice": "No"}}
+S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "PN1", "value": {"choice": "Yes"}}
+S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "PN2", "value": {"entries": [{"email": "harness+cora@aeredium.io", "area": "Entering day-to-day payments", "perPayment": "1", "dailyTotal": ""}]}}
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "WQ", "value": {"choice": "2"}}
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "WA1", "value": {"entries": [{"name": "Ada Approver", "email": "harness+ada@aeredium.io"}, {"name": "Ben Signatory", "email": "harness+ben@aeredium.io"}]}}
 S14 — POST /v1/onboarding/interviews/<approvals interview>/answers {"questionId": "WA2", "value": {"choice": "Yes — one person can both submit and release, where the quorum allows it"}}
