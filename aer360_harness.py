@@ -704,7 +704,10 @@ def expected_recorded_networks() -> List[str]:
     exactly these, in the compiler's order. Spec T35: the book names the two the harness pays on, so they are PAYEE_CHAIN and solana, each by
     the registry's id of the display name chosen (aer360_tables.chain_id_for_name).
     """
-    return ["aeredium"] + [T.chain_id_for_name(name) for name in (A.POLICY_ANSWERS.get(NETWORKS_QUESTION_ID) or {}).get("choices") or []]
+    # The payments' chain stays one word in one place (Spec T18's single-source rule): it is T.PAYEE_CHAIN, which the book's first choice names, and
+    # the other networks the book names follow by the registry's id of each
+    others = [T.chain_id_for_name(name) for name in (A.POLICY_ANSWERS.get(NETWORKS_QUESTION_ID) or {}).get("choices") or [] if name != T.C9_NETWORK_CHOICE]
+    return ["aeredium", T.PAYEE_CHAIN] + [chain for chain in others if chain != T.PAYEE_CHAIN]
 
 
 def recorded_networks_difference(recorded: Any) -> Optional[str]:

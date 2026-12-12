@@ -20,6 +20,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import aer360_answers as A  # noqa: E402
@@ -1034,6 +1035,20 @@ class TheWords(unittest.TestCase):
                       "`read_bitcoin_wallet`", "`judge_held_not_paid`", "`skip_the_bitcoin_stations`", "`bitcoin_summary_lines`", "`BITCOIN_SOURCES_SILENT`", "285 → 299",
                       "8bff50e", "**Not run by the builder.**", "rule 189", "CONTESTED", "Not touched", "No dependency added", "No secret"):
             self.assertIn(words, entry, words)
+
+
+# Spec T35 (13 December 2026): the book answers C9B "No" since that spec — the foreman's decision, which the owner may overrule — because the estate's
+# Spec AER360-BTC-2 reversed what these stations expect and is not among the reference files. This module is the record of Spec T32's teaching,
+# against a double of an estate at Spec AER360-BTC-1, so it walks under the book as Spec T32 wrote it: C9B "Yes", for this module alone.
+_THE_BOOK_OF_SPEC_T32 = unittest.mock.patch.dict(A.POLICY_ANSWERS, {A.HOLD_BITCOIN_QUESTION_ID: {"choice": A.HOLD_BITCOIN_YES}})
+
+
+def setUpModule():
+    _THE_BOOK_OF_SPEC_T32.start()
+
+
+def tearDownModule():
+    _THE_BOOK_OF_SPEC_T32.stop()
 
 
 if __name__ == "__main__":

@@ -430,14 +430,16 @@ class DryRunTest(unittest.TestCase):
         lines = H.dry_lines(start_at="S5")
         self.assertTrue(lines[0].startswith("resume — POST /v1/auth/login/options"))
         # Spec T32: the Bitcoin stations stand in their places — S5b-1 and S5b-2 after S5s, S6b after S6s, S7b-1 to S7b-4 after S7s-3
-        bitcoin_doors = ["S7b-1", "S7b-2", "S7b-3", "S7b-4"]
+        # Spec T35: the five stations for what the estate has gained stand after the Bitcoin doors and before S8, and resume by name as the others do
+        bitcoin_doors = ["S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"]
         self.assertEqual(self.stations_in(lines[1:]), ["S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T29: the Solana stations resume by name, S5s, S6s and S7s-1 among them, and nothing before them is printed
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5s")[1:]), ["S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S7s-1")[1:]), ["S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T32: the Bitcoin stations resume by name as well
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5b-2")[1:]), ["S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
-        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7h")[1:]), ["S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
         with self.assertRaises(H.HarnessError):
             H.dry_lines(start_at="S13")
 

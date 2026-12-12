@@ -415,7 +415,7 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(outcome.outcome, H.PASS)
 
     def test_the_journey_against_the_registers(self):
-        journey = {"currentStage": 4, "stageCount": 7, "stages": [{"id": sid, "done": i < 3} for i, sid in enumerate(H.JOURNEY_STAGE_IDS)]}
+        journey = {"currentStage": 4, "stageCount": H.JOURNEY_STAGE_COUNT, "stages": [{"id": sid, "done": i < 3} for i, sid in enumerate(H.JOURNEY_STAGE_IDS)]}
         registers = {"charter_stands_written": True, "account_compiled": True, "payees": 2, "sets": 3}
         self.assertEqual(H.audit_journey(journey, registers), [])
         empty = dict(registers, payees=0)
