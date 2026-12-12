@@ -73,20 +73,20 @@ class TheFoundersRoad(unittest.TestCase):
         o = self.outcomes["S1"]
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("enrolled by invitation as Harriet Founder", o.line)
-        self.assertIn("session in Harness Holdings Pty Ltd (sandbox)", o.line)
+        self.assertIn("session in Harness Holdings Pty Ltd, in limited mode (the stored value of the realm is sandbox)", o.line)  # Spec T35: the state by its name
         self.assertTrue(os.path.exists(self.runner.key_path(self.runner.people["harriet"])))
 
     def test_s2_names_stage_one_of_seven(self):
         o = self.outcomes["S2"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("stage 1 of 7, policy_interview", o.line)
+        self.assertIn("stage 1 of 5, policy_interview", o.line)  # Spec T35: the journey has the five stages of journey.ts
 
     def test_s3_answers_every_question_the_estate_serves_and_compiles_the_charter(self):
         o = self.outcomes["S3"]
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("policy interview: 25 questions answered", o.line, "Spec T11: C11A and C19 among them; Spec T27: C2 and C3")
         self.assertIn("charter compiled (Harness Holdings Pty Ltd; quorum 1", o.line)
-        self.assertIn("journey stage 2 of 7", o.line)
+        self.assertIn("journey stage 2 of 5", o.line)
         # Spec T11 §5: the book's version beside the estate's, which the estate does not state; Spec T27: both 15, so the sentence names one
         # Spec T32: the book answers version 20; this double is the estate at version 15, which never asks version 20's one question (C9B)
         self.assertIn("; the answer book answers catalog version 20, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
@@ -103,7 +103,8 @@ class TheFoundersRoad(unittest.TestCase):
         self.assertEqual(charter["payeeVenueContracts"], "refused")
         self.assertEqual(self.runner.facts["charter"]["policy"]["allowedChains"], ["aeredium-testnet"])
         self.assertEqual(self.runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "arbitrum"], "Spec T18: C9 answered Arbitrum One, written by the registry's id (Spec 106)")
-        self.assertIn("networks recorded ['aeredium', 'arbitrum'], allowed ['aeredium-testnet']", o.line, "allowed is printed, not judged")
+        self.assertIn("networks recorded ['aeredium', 'arbitrum', 'solana'], allowed ['aeredium-testnet', 'aeredium', 'arbitrum', 'solana']", o.line,
+                      "allowed is printed, not judged; Spec T35: C9 names the two networks the harness pays on, and the allowed set carries what the charter records (Spec AER360-ONE-1a)")
         self.assertEqual(self.runner.facts["charter_standing"], {"standsWritten": True, "inForceSince": self.runner.facts["compile"]["policy"]["receipt"]["completedAt"]})
         self.assertIs(self.runner.facts["compile"]["policy"]["receipt"]["governanceAlreadyStood"], False, "the first compile establishes the change governance")
 
@@ -144,7 +145,7 @@ class TheFoundersRoad(unittest.TestCase):
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("wallet account: 18 questions answered", o.line, "Spec T11: WO1 to WO4 among them, WO3 behind the named holder")
         self.assertIn("charter compiled (Operating account, purpose Operations — day-to-day business payments, per payment hold 1000 cents, daily 5000 cents, destinations hold_non_listed)", o.line)
-        self.assertIn("journey stage 3 of 7 (working_the_sandbox)", o.line)
+        self.assertIn("journey stage 3 of 5 (working_the_sandbox)", o.line)
         self.assertIn("No daily close has completed yet", o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["wallet_account"]]
         self.assertEqual(given, [q.id for q in A.expected_walk("wallet_account")])
@@ -246,7 +247,7 @@ class TheFoundersRoad(unittest.TestCase):
     def test_s8_prints_the_journey_and_the_readiness(self):
         o = self.outcomes["S8"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("journey stage 4 of 7 (acceptance_rehearsal)", o.line)
+        self.assertIn("journey stage 4 of 5 (identity_verification)", o.line)  # Spec T35: no stage waits on an acceptance rehearsal (the estate's Spec AER360-ONE-1b)
         self.assertIn("done: policy_interview, first_wallet_account, working_the_sandbox", o.line)
         self.assertIn("readiness: transactable True", o.line)
 
@@ -611,7 +612,7 @@ class TheRunContinuesPastAFailedStation(unittest.TestCase):
         self.assertEqual([c for c in runner.calls if c.station == "S7" and "gas-account/credits" in c.path], [], "nothing of this run could leave, so no gas was credited")
         self.assertEqual([n for n in runner.notes["S7"] if "credit" in n.lower() or T.ADMIN_ENV_FILE in n], [], "Spec T26: no review refused, so nothing was credited, the credential was not read, and nothing is said of either")
         self.assertEqual(outcomes["S8"].outcome, H.PASS)
-        self.assertIn("journey stage 3 of 7", outcomes["S8"].line)
+        self.assertIn("journey stage 3 of 5", outcomes["S8"].line)
         self.assertIn("readiness: transactable False, reason no funding wallet; funding wallet: none — %s" % NO_FUNDING_WALLET_SENTENCE, outcomes["S8"].line)
         self.assertEqual(outcomes["S12"].outcome, H.PASS)
         # Rule 13 held: the 502 and the 503 named what happened, so S10 raised no finding about them

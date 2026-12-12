@@ -112,7 +112,8 @@ class TheBookLearnsCat16(unittest.TestCase):
         self.assertEqual([f["probe"] for f in H.audit_readback("policy", book_answers(), extra, True, realm="sandbox")], ["read-back (policy) of C4W"])
 
     def test_the_sentences_are_the_estates(self):
-        self.assertEqual(A.SANDBOX_ALLOWANCE_USD_CENTS, 10000, "realm.ts SANDBOX_PAYMENT_CEILING_USD_CENTS: ruling four, US$100")
+        self.assertEqual(A.ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS, 10000, "realm.ts SANDBOX_PAYMENT_CEILING_USD_CENTS at a80ac13: ruling four, US$100 — the record of it; the estate's "
+                                                                         "Spec AER360-ONE-1b removed the constant, and the bound is the estate's own limit for one transaction (Spec T35)")
         self.assertEqual((A.usd_cents_said(10000), A.usd_cents_said(3100000), A.usd_cents_said(155), A.usd_cents_said(0)), ("US$100", "US$31,000", "US$1.55", "US$0"))
         self.assertEqual(A.dollars_ceiling_of("10001"), 101, "rounded up, never below the figure")
         self.assertEqual(A.STANDING_CEILING_KEPT, "Where such a limit already stands above zero, this write leaves it as it stands: changing a limit that stands is a change "
@@ -188,19 +189,26 @@ class TheExpectationIsTheCharters(unittest.TestCase):
         self.assertEqual({e["word"] for e in found}, {"wait for the approver: at or above the per-payment hold of US$0.00"})
 
     def test_the_sandbox_allowance_refuses_at_the_review_first(self):
-        self.assertEqual(H.expectation_of_the_charter(10001, 0, 1000, 5000, False, None, H.HOLDS_NEW_DESTINATIONS, 10000, "the sandbox allows for one payment"),
-                         {"word": "be refused at its review: it is worth more than the US$100.00 the sandbox allows for one payment", "waits": None})
+        # Spec T35: the bound is the estate's own limit for ONE transaction (two dollars on Harness Holdings' row), where the allowance was
+        self.assertEqual(H.expectation_of_the_charter(201, 0, 1000, 5000, False, None, H.HOLDS_NEW_DESTINATIONS, 200),
+                         {"word": "be refused at its review: it is worth more than the estate's limit for one transaction, US$2.00", "waits": None})
+        self.assertEqual(H.expectation_of_the_charter(200, 0, 1000, 5000, False, None, H.HOLDS_NEW_DESTINATIONS, 200)["waits"], False, "at the limit is not above it")
+        self.assertEqual(H.expectation_of_the_charter(10001, 0, 20000, None, False, None, H.HOLDS_NEW_DESTINATIONS, None)["waits"], False,
+                         "an estate whose limit this run did not read, or one in production mode, is held to none")
 
     def test_the_terms_are_read_from_the_charter_s5_compiled_else_from_the_book(self):
         runner = H.Runner("https://estate.test", tempfile.mkdtemp(), None, False, None, tempfile.mkdtemp(), transport=lambda r: (500, [], ""), say=lambda s: None)
         runner.facts["workspace"] = {"realm": "sandbox"}
         book = runner.charter_terms()
-        self.assertEqual((book["hold"], book["daily"], book["mode"], book["allowance"]), (1000, 5000, H.HOLDS_NEW_DESTINATIONS, 10000))
+        self.assertEqual((book["hold"], book["daily"], book["mode"], book["limit"]), (1000, 5000, H.HOLDS_NEW_DESTINATIONS, None),
+                         "Spec T35: the workspace states no limit for one transaction, so none is expected of — no figure of it is a constant of the harness's")
         self.assertIn("no account charter compiled in this run", book["from"])
         runner.facts["charter"]["wallet_account"] = {"amountsUsdCents": {"holdOverPerTx": "0", "dailyTotal": "5000"}, "whitelistMode": "hold_non_listed"}
-        runner.facts["solana"]["allowance"] = {"leftUsdCents": "9900"}
+        runner.facts["workspace"] = {"realm": "sandbox", A.ESTATE_LIMIT_FIELD: "200"}
         zero = runner.charter_terms()
-        self.assertEqual((zero["hold"], zero["daily"], zero["allowance"], zero["from"]), (0, 5000, 9900, "the charter the harness answered in S5"))
+        self.assertEqual((zero["hold"], zero["daily"], zero["limit"], zero["from"]), (0, 5000, 200, "the charter the harness answered in S5"))
+        runner.facts["workspace"] = {"realm": "live", A.ESTATE_LIMIT_FIELD: None}
+        self.assertIsNone(runner.charter_terms()["limit"], "an estate in production mode is held to no limit")
 
 
 class AStore:

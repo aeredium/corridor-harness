@@ -461,8 +461,8 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
         self.assertFalse(any(p["questionId"] in ("C2", "C3") for pages in list(served["served"].values()) + list(served["added"].values()) for p in pages))
 
     def test_the_book_states_version_15(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 20, "Spec T32: the book answers version 20's one question, read from the estate's specification")
-        self.assertEqual(A.CATALOG_VERSION_READ, 15, "what was read from the estate's code stays version 15")
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24, "Spec T35: the book answers version 24, read from the estate's code at 096ae1c9")
+        self.assertEqual(A.CATALOG_VERSION_READ, 24, "Spec T35: the version read from the estate's code and the version answered are one")
         self.assertIn("b523cbf", A.CATALOG_SOURCE, "the merge commit of AERAccounts PR #137")
         self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE)
         self.assertEqual(A.ADDED_IN_V15, {"policy": ("C2", "C3"), "wallet_account": ()})

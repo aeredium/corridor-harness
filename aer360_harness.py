@@ -3829,7 +3829,7 @@ class Runner:
         said.append("the register lists %d Solana wallet(s) of the harness's own, and the harness needs %d: %s" % (
             len(standing), needed,
             ("the two lowest-numbered are used and none is pressed for" if len(standing) >= needed else
-             "%s is used and %d %s pressed for" % ("the one that stands" if standing else "none stands", needed - len(standing), "is" if needed - len(standing) == 1 else "are"))))
+             "%s and %d %s pressed for" % ("the one that stands is used" if standing else "none stands", needed - len(standing), "is" if needed - len(standing) == 1 else "are"))))
         wallets: List[Dict[str, Any]] = []
         for index, spec in enumerate(A.SOLANA_WALLETS):
             if index < len(standing):

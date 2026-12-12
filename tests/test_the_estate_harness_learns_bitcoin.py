@@ -258,8 +258,8 @@ class TheBookAtVersion20(unittest.TestCase):
         self.assertNotIn("C9B", [q.id for q in A.CATALOGS["wallet_account"]])
 
     def test_the_book_states_version_20_and_keeps_the_record_of_what_was_read_from_the_code(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 20)
-        self.assertEqual(A.CATALOG_VERSION_READ, 15)
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24)  # Spec T35: version 24, read from the estate's code at 096ae1c9
+        self.assertEqual(A.CATALOG_VERSION_READ, 24)
         self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE)
         self.assertEqual(A.ADDED_IN_V20, {"policy": ("C9B",), "wallet_account": ()})
         self.assertIn("Spec AER360-BTC-1", A.CATALOG_VERSION_20_SOURCE)
