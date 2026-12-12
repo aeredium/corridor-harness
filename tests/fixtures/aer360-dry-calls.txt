@@ -276,6 +276,7 @@ S11 — POST /v1/payees {"displayName": "Venue probe", "addresses": [{"chain": "
 S11 — [check] S7's P3 (0.49 USDC) is under the US$10.00 hold (O2) on the one-dollar book (Spec T24), so the probe is counted not made: no payment of this run is above the per-payment limit, and the estate rightly asks no approval for it
 S11 — POST /v1/approvals/<run P3>/challenge {} then /approve (as Cora Clerk, who entered it)
 S11 — POST /v1/onboarding/interviews/<policy interview>/confirm/options {} then /confirm (as Harriet Founder)
+S11 — GET /v1/aer360/wallets (as Harriet Founder)
 S11 — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana"} (as Harriet Founder) — step one alone, and nothing after it
 S11 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<address id of Northwind Supplies on arbitrum>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "<one cent above the estate's limit for one transaction>", "invoiceRef": "HH-L003"}], "duplicatesAcknowledged": false} (as Cora Clerk)
 S11 — GET /v1/sets (as Cora Clerk)

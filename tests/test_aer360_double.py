@@ -373,6 +373,8 @@ STATUS = {
     "WALLET_NOT_FOUND": 404,
     # Spec AER360-118 (http.ts at a80ac13): one change in flight, and a change that is not this workspace's or not pending
     "CHARTER_CHANGE_WAITING": 409, "CHARTER_CHANGE_NOT_LISTED": 404,
+    # Spec T35 (refusals.ts at 096ae1c9): a wallet with no principal, a payment above the estate's own limit, and a named person's limits — each 422
+    "WALLET_PRINCIPAL_REQUIRED": 422, "SANDBOX_PAYMENT_CEILING": 422, "PERSON_LIMIT_EXCEEDED": 422, "PERSON_LIMIT_SIGN_IN_UNNAMED": 422,
 }
 MESSAGES = {
     "NOT_AUTHENTICATED": "You are not signed in.",
@@ -727,6 +729,51 @@ def ceiling_read_back_sentence(which: str, cents: str, partner_cents: Any, amend
 # (SANDBOX_REPLACED_FIGURES), services/questioncatalog.ts (DAILY_FIGURE_QUESTION_IDS), packages/shared/src/derivedvolumes.ts and money.ts usdCentsSaid,
 # services/charterceilings.ts sandboxCeilingReadBackSentence.
 CAT16_SANDBOX_ALLOWANCE_USD_CENTS = 10000
+# Spec T35 — today's estate, written to the reference files and not to the harness's book (reference/estate-at-096ae1c9/, aeredium/AERAccounts
+# 096ae1c9): packages/shared/src/realm.ts SANDBOX_REAL_MONEY, estateLimitSaid, sandboxReadBackSentence, figureRecordedSentence and
+# perTransactionLimitSentence; refusals.ts personPerPaymentLimitSentence and the two fixed sentences; services/onboarding.ts for the lines'
+# ids and headings. SUCCESSOR_NOT_YET_DECIDED and the sentence of PN_UNENFORCED (principalScopingGap) are constants of files that are not
+# among the reference files: the two below are this double's stand-ins, which the harness prints and matches against nothing.
+TODAY_REAL_MONEY = ("Your estate is in limited mode: a payment you submit is real money and really leaves, and one transaction "
+                    "may not exceed your estate’s limit. AEREDIUM moves your estate to production mode once your estate’s "
+                    "identity is verified, and the limit is removed then; nothing about your charter changes when it does.")
+SUCCESSOR_NOT_YET_DECIDED = "not yet decided"
+PERSON_LIMITS_STAND_IN = "%s: AER 360 holds every payment this person enters from this account to these limits."
+WALLET_PRINCIPAL_REQUIRED_SENTENCE = "A wallet is born with its principal: name one seated Level 1 person."
+PERSON_LIMIT_SIGN_IN_UNNAMED_SENTENCE = (
+    "This account’s charter sets limits for named people, and AER 360 cannot tell which one person the sign-in that entered this payment belongs to, so the payment is refused. "
+    "Each person enrols a passkey under an invitation of their own; the payment can then be entered again under a passkey that is one person’s alone.")
+
+
+def today_usd_cents_said(cents: int) -> str:
+    """money.ts usdCentsSaid, which is not among the reference files of Spec T35: said as Spec T31 read it at a80ac13 (cat16_usd_cents_said, above)."""
+    return cat16_usd_cents_said(int(cents))
+
+
+def today_estate_limit_said(limit_cents: Optional[int]) -> str:
+    return ("your estate’s limit of %s" % today_usd_cents_said(limit_cents)) if limit_cents is not None else "your estate’s limit"
+
+
+def today_read_back_sentence(limit_cents: Optional[int], letter: str = "S") -> str:
+    return ("%s Every payment of an estate in limited mode is marked with a leading \"%s-\" on its reference. "
+            "Every figure you answer is recorded for production mode; until then, one transaction may not exceed "
+            "%s, whatever figure you answer, and your figures take effect when your estate is in production mode, with nothing further from you." % (
+                TODAY_REAL_MONEY, letter, today_estate_limit_said(limit_cents)))
+
+
+def today_figure_recorded_sentence(limit_cents: Optional[int]) -> str:
+    return "Recorded for production mode. Until then, one transaction may not exceed %s." % today_estate_limit_said(limit_cents)
+
+
+def today_per_transaction_limit_sentence(limit_cents: int) -> str:
+    said = today_usd_cents_said(limit_cents)
+    return "One transaction of your estate may not exceed %s while your estate is in limited mode. Make the payment %s or less." % (said, said)
+
+
+def today_person_limit_sentence(email: str, limit_cents: int, amount_cents: int) -> str:
+    limit = today_usd_cents_said(limit_cents)
+    return ("This payment is %s, and %s may pay at most %s in one payment from this account: your company’s charter set that limit for them. "
+            "Make the payment %s or less, or have it entered by a person whose limit allows it." % (today_usd_cents_said(amount_cents), email, limit, limit))
 CAT16_SANDBOX_REPLACED_FIGURES = {"policy": ("C2", "C3"), "wallet_account": ("O2", "P3", "T1", "AG2", "WO4", "O1", "X2", "AG3")}
 CAT16_DAILY_FIGURE_QUESTION_IDS = {"policy": ("C3",), "wallet_account": ("O1", "X2", "AG3")}
 CAT16_SANDBOX_FIGURE_RECORDED_SENTENCE = "Recorded as your production figure. In the sandbox this is replaced by US$100."
@@ -1444,7 +1491,39 @@ class EstateDouble:
                  acknowledged_review_refused: bool = False, new_wallet_usdc_cents: int = 0, solana_road: str = "open", solana_wallet_lamports: int = 50_000_000,
                  solana_usd_cents_per_sol: int = SOLANA_USD_CENTS_PER_SOL, solana_fault: Optional[str] = None, assigned_groups: Sequence[str] = (T.PRODUCTION_SIGNING_GROUP,),
                  sandbox_allowance_usd_cents: int = 1000, solana_allowed: bool = True, solana: Optional[SolanaChainDouble] = None,
-                 cat16: bool = True, change_quorum: bool = False, confirmer_counts: Optional[bool] = None):
+                 cat16: bool = True, change_quorum: bool = False, confirmer_counts: Optional[bool] = None,
+                 per_transaction_limit_usd_cents: Optional[int] = None, today: Optional[bool] = None, principal_required: Optional[bool] = None,
+                 close: Optional[str] = None, close_holds: Optional[Sequence[str]] = None, actions_shows_machinery: bool = False,
+                 actions_label_moved: Optional[str] = None, completed_omits: Sequence[str] = (), holdings_total_off_by: int = 0,
+                 person_limits_enforced: Optional[bool] = None, estate_limit_enforced: bool = True):
+        # Spec T35's dials (the estate at aeredium/AERAccounts 096ae1c9, version 0.170, as copied to reference/estate-at-096ae1c9/). `today`: the
+        # estate after its Specs AER360-HOLD-1, AER360-TRAIL-1 and AER360-PLAIN-2 — the Holdings read, the Actions page's road and the inbox's
+        # Completed list answer, a named person's limits are enforced at the review, and the allowance road is gone; None reads it off the
+        # catalog version (24 and later). `per_transaction_limit_usd_cents`: the estate's own limit for ONE transaction as its row carries it,
+        # stated on the workspace (wire.ts WorkspaceView.perTransactionLimitUsdCents), named in the read-back's first line and held at the
+        # review's gate `sandbox_bound`; None on an estate that is not today's leaves the field off the workspace (a server before Spec
+        # AER360-PLAIN-2), and today's estate carries two dollars unless the test sets another. `principal_required`: both presses that bear
+        # a wallet refuse a press naming no principal, WALLET_PRINCIPAL_REQUIRED, and the register's rows state each wallet's principal (Spec
+        # AER360-PRINCIPAL-1); False is the estate before it, whose rows state none; None reads it off `today`, so the suites written before
+        # this spec, Harness Real World's among them, press as they did.
+        # `close` and `close_holds`: the date of a completed daily close and the wallet ids its answer holds (None: every wallet the register
+        # lists; an empty list: a close holding none of them). The last six are faults a test turns on, one each: a machinery kind shown on
+        # the Actions page, a label moved for one kind, a signed request left off the Completed list, a Holdings total that is not the sum
+        # of its wallets, a person's limits not enforced, and the estate's limit not enforced.
+        self.today = (catalog_version >= 24) if today is None else today
+        if per_transaction_limit_usd_cents is None and self.today:
+            per_transaction_limit_usd_cents = 200
+        self.per_transaction_limit_usd_cents = per_transaction_limit_usd_cents
+        self.principal_required = self.today if principal_required is None else principal_required
+        self.close = close
+        self.close_holds = list(close_holds) if close_holds is not None else None
+        self.actions_shows_machinery = actions_shows_machinery
+        self.actions_label_moved = actions_label_moved
+        self.completed_omits = tuple(completed_omits)
+        self.holdings_total_off_by = holdings_total_off_by
+        self.person_limits_enforced = self.today if person_limits_enforced is None else person_limits_enforced
+        self.estate_limit_enforced = estate_limit_enforced
+        self.wallet_principals: Dict[str, Dict[str, Any]] = {}  # walletId → {email, name, successorEmail, successorName}, as the register's row states it
         self.currency_spoken_as_code = currency_spoken_as_code  # False: main's default arm (JSON); True: Spec 88's code
         # Spec T31's dials. `cat16`: the read-back as Spec AER360-CAT-16 speaks it (aeredium/AERAccounts a80ac13, services/onboarding.ts readback) — in the
         # sandbox each ceiling "Recorded as your production figure", the sandbox figure's line beside a figure above the US$100 allowance, the week and the
@@ -1596,6 +1675,9 @@ class EstateDouble:
         self.workspace = {"id": self.workspace_id, "name": company, "aapAccountId": self.aap_account_id, "realm": "sandbox", "sandboxMarkLetter": "S",
                           "baseCurrency": "USD", "displayCurrency": "AUD", "status": "active", "provisioning": "provisioned",
                           "rateSource": "double", "createdAt": "2026-09-19T00:00:00.000Z"}
+        if self.per_transaction_limit_usd_cents is not None:
+            # wire.ts WorkspaceView (Spec AER360-PLAIN-2): the estate's own limit for one transaction, a decimal string of US cents, stated to every session
+            self.workspace["perTransactionLimitUsdCents"] = str(self.per_transaction_limit_usd_cents)
         # Spec T13 — the funding wallet (Spec 98): BOTH columns, or none. "press": born by the founder's press; "born": already held;
         # "refused": the gateway refuses the credential, as it did on 21 September; "unavailable": no gateway configured. The typed-address
         # road (POST /v1/workspace/source-account) is closed, so nothing here sets a source account but the birth.
@@ -1641,9 +1723,14 @@ class EstateDouble:
                                          initial_usdc_cents=treasury_usdc_cents if treasury_funding_wallet == "born" else 0,  # Bear funds an address he has seen: a wallet that stood
                                          initial_gas_cents=treasury_gas_cents, acknowledgement_ignored=acknowledgement_ignored,
                                          acknowledged_review_refused=acknowledged_review_refused,  # Spec T28: one estate, the same screen for both workspaces
-                                         quote_ceiling_usd_cents=quote_ceiling_usd_cents, actual_gas_usd_cents=actual_gas_usd_cents, before_spec_106=before_spec_106)
+                                         quote_ceiling_usd_cents=quote_ceiling_usd_cents, actual_gas_usd_cents=actual_gas_usd_cents, before_spec_106=before_spec_106,
+                                         per_transaction_limit_usd_cents=per_transaction_limit_usd_cents, today=today, principal_required=principal_required)
         if funding_wallet == "born":
             self.birth_funding_wallet(None, "account_creation_interview")
+            if self.principal_required and not is_treasury:
+                # Spec AER360-PRINCIPAL-1: a funding wallet born by the Account Creation Interview's write records WO1's holder as its principal
+                holder = A.PEOPLE[A.WALLET_HOLDER]
+                self.wallet_principals["wallet-funding"] = {"email": holder.email, "name": holder.name, "successorEmail": None, "successorName": None}
 
     # -- the funding wallet (spec 98: services/fundingwallet.ts, routes/workspace.ts) ---------------------
     def has_funding_wallet(self) -> bool:
@@ -1948,9 +2035,26 @@ class EstateDouble:
             return 200, {"workspace": dict(self.workspace), "sourceAccount": self.source_account, "fundingWallet": wallet,
                          "fundingWalletAbsence": None if wallet else NO_FUNDING_WALLET_SENTENCE, "supportedCurrencies": ["AUD", "EUR", "GBP", "USD"]}
         if route == "POST /v1/workspace/funding-wallet/options":
+            self.judge_principal(body)  # Spec AER360-PRINCIPAL-1, "the two presses": the funding wallet's press names its principal on both steps
             return self.funding_wallet_options(headers)
         if route == "POST /v1/workspace/funding-wallet":
-            return self.funding_wallet_press(headers, body)
+            funding_principal = self.judge_principal(body)
+            status, payload = self.funding_wallet_press(headers, body)
+            if status == 200 and funding_principal is not None:
+                self.wallet_principals["wallet-funding"] = funding_principal
+            return status, payload
+        # Spec T35 — the roads of today's estate (routes/aer360.ts, routes/actions.ts and routes/approvals.ts at 096ae1c9); an estate before them
+        # answers the route unknown, as fastify answers a road it does not have
+        if self.today:
+            if route == "GET %s" % T.HOLDINGS_ROUTE:
+                return self.holdings(headers)
+            if route == "GET %s" % T.ACTIONS_ROUTE:
+                return self.actions_page(headers)
+            if route == "GET %s" % T.COMPLETED_ROUTE:
+                return self.completed(headers)
+            if route == "GET %s" % T.SANDBOX_ALLOWANCE_ROUTE:
+                # Spec AER360-PLAIN-2, item 2: the allowance in all is gone, and the road that answered it with it
+                raise Refusal("REQUEST_MALFORMED", detail={"validation": "Route %s not found" % route})
         if route == "POST /v1/workspace/display-currency":
             self.require_caller(headers, "author", mutating=True)
             currency = str((body or {}).get("displayCurrency", "")).upper()
@@ -1965,7 +2069,14 @@ class EstateDouble:
         if route == "GET /v1/aer360/wallets":
             self.require_caller(headers, "viewer")
             # spec 107a item 4 (routes/aer360.ts): the register beside the close's answer, whether or not a close has completed
-            return 200, {"answer": None, "absence": WALLETS_ABSENCE, "display": {"currency": "AUD", "rateE8": "150000000"}, "register": self.register()}
+            register = self.register()
+            if self.close is not None:
+                # Spec T35: a completed daily close beside the register — the wallets its answer holds (every wallet the register lists, unless the test
+                # names others or none: a wallet created after a close is counted at the next one)
+                held = [w for w in register["wallets"] if self.close_holds is None or w["walletId"] in self.close_holds]
+                return 200, {"answer": {"closeDate": self.close, "matches": [{"walletId": w["walletId"], "walletNumber": w["walletNumber"], "walletName": w["name"]} for w in held]},
+                             "absence": None, "display": {"currency": "AUD", "rateE8": "150000000"}, "register": register}
+            return 200, {"answer": None, "absence": WALLETS_ABSENCE, "display": {"currency": "AUD", "rateE8": "150000000"}, "register": register}
         # Spec T29 (Spec AER360-SOL-114 at d369926): the roads the Solana stations walk — the plan's signing group, the press for a new wallet with its network, the
         # sandbox's allowance, and the holdings read live (the refresh) and listed per asset (the overview)
         if route == "GET %s" % T.PLAN_ROUTE:
@@ -2097,14 +2208,13 @@ class EstateDouble:
         """
         version = self.catalog_version if version is None else version
         questions = list(A.CATALOGS[interview_type])
-        if version < BITCOIN_FROM_CATALOG_VERSION:
-            # Spec T32: before version 20 an interview is never asked the one Spec AER360-BTC-1 added (C9B) — the default estate of this double, version 15
-            questions = [q for q in questions if q.id not in set(A.ADDED_IN_V20[interview_type])]
-        if version < CEILINGS_FROM_CATALOG_VERSION:
-            questions = [q for q in questions if q.id not in set(A.ADDED_IN_V15[interview_type])]
-        if version < 14:
-            added = set(A.ADDED_IN_V14[interview_type])
-            questions = [q for q in questions if q.id not in added]
+        # Spec T35: every version that added questions, by the book's own table (A.ADDED_BY_VERSION: 14, 15, 17, 18, 20, 21) — an interview begun
+        # before a version is never asked what that version added. The default estate of this double is version 15, so it is asked neither the
+        # departments (17), the principals' chapter (18), C9B (20) nor C9C (21); a double of today's estate is made with catalog_version=24.
+        for added_at, added_then in A.ADDED_BY_VERSION:
+            if version < added_at:
+                added = set(added_then[interview_type])
+                questions = [q for q in questions if q.id not in added]
         return questions
 
     @staticmethod
@@ -2191,6 +2301,25 @@ class EstateDouble:
                         "priorValue": latest[q.id]["value"] if q.id in latest else (dict(written) if written else None)}
             if q.kind == "currency":
                 question["options"] = ["AUD", "EUR", "GBP", "USD"]
+            # Spec T35 — the pages the estate dresses on their way out (questioncatalog.ts at 096ae1c9; services/departmentchapter.ts and the
+            # principals' chapter's dressing are not among the reference files, so the shapes below are this double's own, kept to what the
+            # catalogue names: DP3's options are the list DP2 answered; A8D's entries arrive filled with A8's people and its department is
+            # chosen from DP2's list; PS1's entries are one row a wallet of the estate, the principal as the register records it
+            departments = self.departments_of(latest)
+            if q.id == "DP3":
+                question["options"] = list(departments)
+            if q.id == "A8D":
+                question["listFields"] = [{"key": "name"}, {"key": "email"}, {"key": "department", "options": list(departments)}]
+                if q.id not in latest:
+                    question["priorValue"] = {"entries": [{"name": e.get("name"), "email": e.get("email"), "department": ""}
+                                                          for e in ((latest.get("A8") or {}).get("value") or {}).get("entries") or []]}
+            if q.id == A.PRINCIPAL_QUESTION_ID:
+                level_one = [e.get("email") for e in ((latest.get("A8") or {}).get("value") or {}).get("entries") or []] or [p.email for p in A.PEOPLE.values() if p.census]
+                question["listFields"] = [{"key": "wallet"}, {"key": "principal", "options": list(level_one)}, {"key": "successor", "options": [SUCCESSOR_NOT_YET_DECIDED] + list(level_one)}]
+                if q.id not in latest:
+                    question["priorValue"] = {"entries": [{"wallet": "%s %s" % (w["walletNumber"], w["name"]), "walletId": w["walletId"],
+                                                           "principal": (self.wallet_principals.get(w["walletId"]) or {}).get("email") or "", "successor": ""}
+                                                          for w in self.register()["wallets"]]}
         return {"interviewId": iv["id"], "state": state, "question": question,
                 "progress": {"part": part, "positionInPart": (in_part.index(q) + 1) if q and q in in_part else len(in_part), "ofPart": len(in_part),
                              "position": min(at + 1, len(visible)), "of": len(visible)},
@@ -2255,6 +2384,12 @@ class EstateDouble:
                     return {"quorumQuestionId": "WA2", "quorum": 1, "rosterQuestionId": roster[0], "named": roster[1],
                             "sentence": "Answering “No” beside a single named approver is refused: nobody would be left who could release a payment. Name a second approver first, or answer Yes."}
         return None
+
+    @staticmethod
+    def departments_of(latest: Dict[str, Dict[str, Any]]) -> List[str]:
+        """The departments DP2 answered, in its order (Spec AER360-DEPT-1): what DP3 and A8D's department are chosen from."""
+        entries = ((latest.get("DP2") or {}).get("value") or {}).get("entries") or []
+        return [str(e.get("name")) for e in entries if isinstance(e, dict) and str(e.get("name") or "").strip()]
 
     def options_of(self, q: A.Question) -> Optional[List[str]]:
         """The options the estate serves for a question: the catalog's, and for C9 and X1 the three-network offer of an estate before Spec 106."""
@@ -2348,6 +2483,10 @@ class EstateDouble:
                     refuse("the person needs a work email")
             elif value.get("person") is not None:
                 refuse("“No one” names nobody; remove the person or choose the first option")
+        elif kind == "fee_scale":
+            # Spec AER360-BTC-2, C9C (services/onboarding.ts validateValue at 096ae1c9): a list of bands, or null for no scale set
+            if "scale" not in value or not (value["scale"] is None or isinstance(value["scale"], list)):
+                refuse("a fee scale is a list of bands, or none")
         else:
             refuse("unknown question kind %s" % kind)
 
@@ -2419,6 +2558,8 @@ class EstateDouble:
             code = str(body["value"].get("text", "")).strip().upper()
             if code and code not in ("AUD", "EUR", "GBP", "USD"):
                 raise Refusal("ANSWER_INVALID", detail={"questionId": "A5", "cause": '"%s" is not one of the currencies AER 360 reports in.' % code}, provenance={"source": "supported_currencies"})
+        if qid == "DP3":
+            q = q._replace(options=self.departments_of(latest))  # Spec T35: DP3 is judged against the departments DP2 answered, as the page offered them
         self.validate_value(q, body["value"], ceiling=self.is_ceiling_question(iv, q))
         # stored as jsonb stores it (db/onboardingschema.ts `value: jsonb('value')`): keys shortest first, then in byte order
         stored = A.as_the_estate_stores(body["value"])
@@ -2493,7 +2634,11 @@ class EstateDouble:
         # stands written, so the ceilings' lines say a limit already standing is kept
         amending = iv["interviewType"] == "policy" and any(
             o["interviewType"] == "policy" and o["state"] == "written" and o["id"] != iv["id"] for o in self.interviews.values())
-        lines = [{"questionId": "REALM", "prompt": "Where this estate opens", "spoken": SANDBOX_SENTENCE, "synthetic": True}]
+        # Spec T35 (realm.ts sandboxReadBackSentence at 096ae1c9): the first line says the state by its name, limited mode, the mark, and the
+        # estate's own limit for one transaction — with its figure where the row's was handed in. SANDBOX_SENTENCE above is what the estate said
+        # until its Spec AER360-ONE-1b and is kept as the record of it.
+        limit = self.per_transaction_limit_usd_cents
+        lines = [{"questionId": "REALM", "prompt": "Where this estate opens", "spoken": today_read_back_sentence(limit, str(self.workspace.get("sandboxMarkLetter") or "S")), "synthetic": True}]
         for q in self.catalog(iv["interviewType"], iv.get("catalogVersion")):
             if not self.visible(q, latest) or q.id not in latest:
                 continue
@@ -2514,8 +2659,16 @@ class EstateDouble:
                 # main (dff4c9a, e651616): no arm for the kind, so `default: JSON.stringify(v)` — '{"text":"AUD"}', as the
                 # live run of 20 September 2026 heard it. Spec 88's spokenAnswer speaks the code.
                 spoken = ((v.get("text") or "").strip() or "Left blank.") if self.currency_spoken_as_code else json.dumps(v, separators=(",", ":"), ensure_ascii=False)
+            elif kind == "list" and q.id == A.PRINCIPAL_QUESTION_ID:
+                # Spec AER360-PRINCIPAL-1 (services/onboarding.ts spokenAnswer at 096ae1c9): what the chapter records, wallet by wallet
+                spoken = "; ".join("%s: principal %s, successor %s" % (
+                    str(e.get("wallet") or ""), str(e.get("principal") or ""),
+                    e["successor"] if isinstance(e.get("successor"), str) and e["successor"].strip() else SUCCESSOR_NOT_YET_DECIDED)
+                    for e in (v.get("entries") or [])) or "No wallet yet; nothing to name."
             elif kind == "list":
                 spoken = "; ".join(" — ".join(str(x) for x in e.values()) for e in (v.get("entries") or [])) or "No entries."
+            elif kind == "fee_scale":
+                spoken = "No scale set." if v.get("scale") is None else "%d band(s)." % len(v.get("scale") or [])  # the double's own words: the harness has no rendering for the kind and compares nothing
             elif kind == "money":
                 cents = v.get("cents")
                 # a written zero is a wall (Spec 90), spoken as such; every other figure exactly as before
@@ -2543,7 +2696,14 @@ class EstateDouble:
             # daily figure, the week and the month derived from it — in that order, directly after the answer (services/onboarding.ts at a80ac13)
             if self.cat16 and kind in ("money", "count"):
                 cents = v.get("cents")
-                if q.id in CAT16_SANDBOX_REPLACED_FIGURES[iv["interviewType"]] and figure_above_zero(cents) and int(cents) > CAT16_SANDBOX_ALLOWANCE_USD_CENTS:
+                if limit is not None:
+                    # Spec AER360-ONE-1b, items 1 and 5 (services/onboarding.ts readback at 096ae1c9): beside a figure ABOVE THE ESTATE'S OWN LIMIT,
+                    # realm.ts's figureRecordedSentence naming it — where the limit was handed in; this is the line the run of 13 December
+                    # found between O1's and the derived week and month (Spec T35 group 4)
+                    if q.id in CAT16_SANDBOX_REPLACED_FIGURES[iv["interviewType"]] and figure_above_zero(cents) and int(cents) > limit:
+                        lines.append({"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in limited mode",
+                                      "spoken": today_figure_recorded_sentence(limit), "synthetic": True})
+                elif q.id in CAT16_SANDBOX_REPLACED_FIGURES[iv["interviewType"]] and figure_above_zero(cents) and int(cents) > CAT16_SANDBOX_ALLOWANCE_USD_CENTS:
                     lines.append({"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in the sandbox",
                                   "spoken": CAT16_SANDBOX_FIGURE_RECORDED_SENTENCE, "synthetic": True})
             if self.cat16 and q.id in CAT16_DAILY_FIGURE_QUESTION_IDS[iv["interviewType"]]:
@@ -2551,6 +2711,13 @@ class EstateDouble:
                 lines.append({"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one",
                               "spoken": cat16_derived_volumes_sentence(day) if isinstance(day, str) and day.isdigit() else CAT16_NO_DAILY_FIGURE_DERIVES_NOTHING,
                               "synthetic": True})
+            if q.id == "PN2":
+                # Spec AER360-PLAIN-2, item 6 (services/onboarding.ts readback at 096ae1c9): beside PN2, for each person named, what their limits
+                # do today — one line under the reserved id PN_UNENFORCED, headed "What these limits do today"; its sentence is this double's stand-in
+                named_people = [str(e.get("email") or "").strip() for e in (v.get("entries") or []) if isinstance(e, dict) and str(e.get("email") or "").strip()]
+                if named_people:
+                    lines.append({"questionId": "PN_UNENFORCED", "prompt": "What these limits do today",
+                                  "spoken": " ".join(PERSON_LIMITS_STAND_IN % email for email in named_people), "synthetic": True})
             if q.id in ("C10", "WQ"):
                 lines.append({"questionId": "HELD_WAIT", "prompt": "What happens while a payment waits for them", "spoken": HELD_PAYMENT_WAITS, "synthetic": True})
             # Spec 92's lines — each a line in the read-back, never a question, where the answer it speaks about is
@@ -3302,7 +3469,10 @@ class EstateDouble:
         contact_entry = next(({"name": e.get("name", "").strip(), "email": e.get("email", "").strip()} for e in ((latest.get("C18") or {}).get("entries") or []) if str(e.get("email", "")).strip()), None)
         c12 = choice("C12")
         charter = {
-            "interviewType": interview_type, "name": name, "purpose": purpose, "allowedChains": ["aeredium-testnet"], "recordedChains": recorded, "realm": "sandbox",
+            # Spec T35 (the estate's Spec AER360-ONE-1a, item 4): the compiled set of an estate in limited mode is the deployment's own test set and
+            # then the networks the charter records, nothing written that the charter does not say
+            "interviewType": interview_type, "name": name, "purpose": purpose, "allowedChains": ["aeredium-testnet"] + [c for c in recorded if c != "aeredium-testnet"],
+            "recordedChains": recorded, "realm": "sandbox",
             "whitelistMode": mode, "whitelistEntries": [], "quorum": quorum, "signers": signers, "changeApprovers": census if not is_account else None,
             "isAgentsAccount": agent, "principal": (self.roster_of(latest.get("P4")) + self.roster_of(latest.get("O4")) + self.roster_of(latest.get("AG6")) + [None])[0] if is_account else None,
             "amountsUsdCents": {"denyCeiling": deny, "holdOverPerTx": hold, "dailyTotal": daily, "weeklyTotal": None, "monthlyTotal": None},
@@ -4442,6 +4612,42 @@ class EstateDouble:
             self.gas_account_preflight(resolved, source_address),
             self.duplicate_screen(resolved, acknowledged),  # after the gas gate, as the estate evaluates it: a repeat never hides a row from the quotes
         ]
+        # Spec T35 — the estate's own limit for ONE transaction (the estate's Spec AER360-ONE-1b; wire.ts: the gate `sandbox_bound`, present for an
+        # estate in limited mode): a payment priced above the figure the estate's row carries is refused SANDBOX_PAYMENT_CEILING on its own row, in
+        # realm.ts's perTransactionLimitSentence. No total since the estate's birth is held anywhere (Spec AER360-PLAIN-2, item 2).
+        estate_limit = self.per_transaction_limit_usd_cents
+        if estate_limit is not None:
+            bound_refusals = []
+            for out in resolved:
+                if self.estate_limit_enforced and out["usdMinor"] > estate_limit:
+                    ref = {"code": "SANDBOX_PAYMENT_CEILING", "message": today_per_transaction_limit_sentence(estate_limit), "rowIndex": out["index"],
+                           "detail": {"limitUsdCents": str(estate_limit), "amountUsdCents": str(out["usdMinor"])}, "provenance": {"source": "workspace"}}
+                    out["refusals"].append(ref)
+                    bound_refusals.append(ref)
+            gates.append({"gate": "sandbox_bound", "passed": not bound_refusals, "refusals": bound_refusals,
+                          "evidence": "one transaction of this estate may not exceed %s" % today_usd_cents_said(estate_limit)})
+        # Spec T35 — a named person's limits (Spec AER360-PLAIN-2, item 6, with its repairs; wire.ts: the gate `person_limit`, absent for every other
+        # review): where a written wallet-account charter sets limits for named people, a payment above the figure set for the person who entered
+        # it is refused PERSON_LIMIT_EXCEEDED on its own row — unless the estate's own limit already refuses it, which "is not also said to be
+        # above a person's figure" — and a run entered under a sign-in no invitation names is refused PERSON_LIMIT_SIGN_IN_UNNAMED whatever its size.
+        limits = self.person_limits() if self.person_limits_enforced else []
+        if limits:
+            person_refusals = []
+            entered_by = self.invited_email_of(caller["credentialId"])
+            mine = next((e for e in limits if entered_by is not None and str(e.get("email")).strip().lower() == entered_by), None)
+            cap = int(str(mine.get("perPayment")).strip()) * 100 if mine is not None and str(mine.get("perPayment") or "").strip().isdigit() else None
+            for out in resolved:
+                ref = None
+                if entered_by is None:
+                    ref = {"code": "PERSON_LIMIT_SIGN_IN_UNNAMED", "message": PERSON_LIMIT_SIGN_IN_UNNAMED_SENTENCE, "rowIndex": out["index"], "provenance": {"source": "charter"}}
+                elif cap is not None and out["usdMinor"] > cap and not (estate_limit is not None and self.estate_limit_enforced and out["usdMinor"] > estate_limit):
+                    ref = {"code": "PERSON_LIMIT_EXCEEDED", "message": today_person_limit_sentence(entered_by, cap, out["usdMinor"]), "rowIndex": out["index"],
+                           "detail": {"email": entered_by, "limitUsdCents": str(cap), "amountUsdCents": str(out["usdMinor"])}, "provenance": {"source": "charter"}}
+                if ref is not None:
+                    out["refusals"].append(ref)
+                    person_refusals.append(ref)
+            gates.append({"gate": "person_limit", "passed": not person_refusals, "refusals": person_refusals,
+                          "evidence": "this account’s charter sets limits for %d named person(s)" % len(limits)})
         assets = sorted({o["asset"] for o in resolved})
         one_asset = assets[0] if len(assets) == 1 else "MIXED"  # setgates.ts aggregateOf: a mixed-asset run states no single asset amount
         payload = {"rows": [{"index": o["index"], "payeeName": o["payeeName"], "chain": o["chain"], "address": o["address"], "isOneOff": o["isOneOff"], "asset": o["asset"],
@@ -4955,6 +5161,124 @@ class EstateDouble:
         """GET /v1/aer360/plan (routes/aer360.ts; spec 97, spec 101): the plan the platform reports and the signing group it holds for the account, read live."""
         return {"plan": "starter", "maxTokens": 10, "activeCredentials": len(self.credentials), "readAt": self._now_iso(), "absence": None, "signingGroup": self.signing_group_view()}
 
+    # -- Spec T35: today's estate (routes/aer360.ts, routes/actions.ts, routes/approvals.ts and packages/shared at 096ae1c9) ------------------------
+    # The words of the kinds this double's trail holds and the Actions page shows, typed from packages/shared/src/actions.ts ACTION_WORDS row by
+    # row — independently of aer360_actions.py, which reads the same file, so that the reader is held against a second reading: (group, part,
+    # label, sentence). Every other kind this double writes is the machinery's own in that table and is not shown.
+    ACTION_WORDS_SHOWN = {
+        "wallet.born": ("wallets", "ended", "Wallet created", "A wallet was created."),
+        "wallet.registered": ("wallets", "ended", "Wallet registered", "A wallet created earlier was entered in the estate’s register."),
+        "roster.change_proposed": ("people", "asked", "Change of approvers proposed", "A change of who the approvers are was proposed, and waits for signatures."),
+        "roster.seat_rebound": ("people", "ended", "Approver’s seat moved", "An approver’s seat was moved to the person’s current sign-in."),
+        "set.settled": ("payments", "ended", "Run settled", "A payment run settled."),
+        "onboarding.interview_written": ("charter", "ended", "Charter written", "An interview’s answers were written as the estate’s rules."),
+        "onboarding.interview_write_failed": ("charter", "refused", "Write stopped", "The writing of an interview’s answers stopped before it finished."),
+        "onboarding.write_awaiting_approvals": ("charter", "asked", "Write waits for signatures", "The writing of an interview’s answers waits for signatures."),
+        "onboarding.ceremony_signed": ("charter", "signed", "Write signed", "A person signed the writing of an interview’s answers."),
+        "onboarding.change_opened": ("charter", "asked", "Charter change proposed", "A change to the charter was confirmed, and waits for approval."),
+        "onboarding.change_approved": ("charter", "signed", "Charter change approved", "A person approved a change to the charter."),
+        "onboarding.change_written": ("charter", "ended", "Charter change applied", "A change to the charter was applied."),
+    }
+    HOLDINGS_HEADING = "Wallets of this estate"  # wire.ts HOLDINGS_OF_THIS_ESTATE
+    HOLDINGS_NO_CLOSE = "No daily close has completed yet, so there is nothing to show. The first close gives the first figures."  # routes/aer360.ts readHoldings
+
+    def invited_email_of(self, credential_id: str) -> Optional[str]:
+        """The one person a sign-in is named by: the work email of the invitation it redeemed, or nothing (Spec AER360-PLAIN-6) — the founder's birth key redeemed a link that names no address."""
+        for row in self.invites.values():
+            if row.get("state") == "redeemed" and row.get("credentialId") == credential_id and str(row.get("email") or "").strip():
+                return str(row["email"]).strip().lower()
+        return None
+
+    def person_limits(self) -> List[Dict[str, Any]]:
+        """The limits for named people every written wallet-account charter of this workspace sets (PN1 Yes, PN2's entries that name a person)."""
+        out: List[Dict[str, Any]] = []
+        for iv in self.interviews.values():
+            if iv["interviewType"] != "wallet_account" or iv["state"] != "written":
+                continue
+            latest = self.latest(iv["id"])
+            if ((latest.get("PN1") or {}).get("value") or {}).get("choice") != "Yes":
+                continue
+            out.extend(e for e in (((latest.get("PN2") or {}).get("value") or {}).get("entries") or []) if isinstance(e, dict) and str(e.get("email") or "").strip())
+        return out
+
+    def holdings(self, headers: Dict[str, str]) -> Tuple[int, Any]:
+        """
+        GET /v1/aer360/holdings (routes/aer360.ts readHoldings; wire.ts Aer360HoldingsView; Spec AER360-HOLD-1): from the latest complete close, one
+        line for each asset on each network with the wallets that hold it, each total the sum of its wallets, largest worth first; with no
+        completed close, the one sentence and no line. The double's close reads every wallet the close holds as it stands on the chain doubles.
+        """
+        self.require_caller(headers, "viewer")
+        base = {"baseCurrency": "USD", "baseDecimals": 2, "realm": self.workspace["realm"], "unreadNotPlaced": False, "display": {"currency": "AUD", "rateE8": "150000000"}}
+        if self.close is None:
+            return 200, dict(base, closeDate=None, asOf=None, absence=self.HOLDINGS_NO_CLOSE, groups=[])
+        lines: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        for w in self.every_wallet():
+            if self.close_holds is not None and w["walletId"] not in self.close_holds:
+                continue
+            if w["chain"] == T.SOLANA_CHAIN:
+                amount = self.solana.balance_of(w["address"])
+                network, name, asset = T.SOLANA_CHAIN, "Solana", T.SOL
+            else:
+                amount = self.chain.balance_of(w["address"])
+                network, name, asset = T.PAYEE_CHAIN, T.C9_NETWORK_CHOICE, T.PAYMENT_ASSET
+            line = lines.setdefault((network, asset), {"network": network, "networkName": name, "asset": asset, "wallets": []})
+            line["wallets"].append({"walletId": w["walletId"], "walletNumber": w["walletNumber"], "name": w["name"], "amountMinor": str(amount),
+                                    "worthBaseMinor": str(self.usd_cents_of(asset, amount))})
+        out: List[Dict[str, Any]] = []
+        for line in lines.values():
+            total = sum(int(w["amountMinor"]) for w in line["wallets"])
+            worth = sum(int(w["worthBaseMinor"]) for w in line["wallets"])
+            out.append(dict(line, totalMinor=str(total + self.holdings_total_off_by), worthBaseMinor=str(worth), unpricedReason=None, unreadWalletCount=0))
+        out.sort(key=lambda l: -int(l["worthBaseMinor"]))
+        return 200, dict(base, closeDate=self.close, asOf="%sT00:00:00.000Z" % self.close, absence=None,
+                         groups=[{"key": "estate", "heading": self.HOLDINGS_HEADING, "lines": out}])
+
+    def actions_page(self, headers: Dict[str, str]) -> Tuple[int, Any]:
+        """
+        GET /v1/actions (routes/actions.ts; actions.ts ActionsView; Spec AER360-TRAIL-1): every administrative act of the estate, read from the
+        trail, newest first, gathered into requests by what each is about; an act carries the trail's own id of its row and the words of its
+        kind, never the kind; a kind that is the machinery's own is not shown. Read at the root of the estate: by whoever may read `audit`.
+        """
+        self.require_caller(headers, "viewer")
+        requests: Dict[str, Dict[str, Any]] = {}
+        for row in reversed(self.trail):
+            words = self.ACTION_WORDS_SHOWN.get(row["action"])
+            if words is None and not (self.actions_shows_machinery and row["action"] == "export.generated"):
+                continue
+            group, part, label, sentence = words if words is not None else ("payments", "step", "Export generated", "A register was exported.")
+            if self.actions_label_moved == row["action"]:
+                label = label + " (moved)"
+            request = requests.setdefault(str(row["subject_id"]), {"id": str(row["subject_id"]), "group": group, "acts": []})
+            request["acts"].append({"id": row["audit_id"], "at": row["at"], "group": group, "part": part, "label": label, "sentence": sentence,
+                                    "by": row["credential_id"] or None, "fields": []})
+        page = list(requests.values())[:25]  # actions.ts ACTIONS_PAGE_DEFAULT
+        return 200, {"requests": page, "nextCursor": None, "people": {}, "file": {"register": "audit"}}
+
+    def completed(self, headers: Dict[str, str]) -> Tuple[int, Any]:
+        """
+        GET /v1/approvals/completed (routes/approvals.ts; Spec AER360-TRAIL-1): every request of the kinds the inbox shows that has reached its
+        end, newest first — a payee's address promoted to the approved list, a run approved, a change to the charter applied. The shape of
+        one row is this double's own (the estate types it in a file that is not among the reference files); each carries the id the estate
+        gave what was signed, which is what the harness finds it by.
+        """
+        self.require_caller(headers, "viewer")
+        rows: List[Dict[str, Any]] = []
+        if "payee_address" not in self.completed_omits:
+            for address_id, address in self.addresses.items():
+                if address.get("whitelistStatus") == "whitelisted":
+                    rows.append({"id": address_id, "kind": "payee_address", "title": "Address promoted", "what": "%s on %s" % (
+                        self.payees[address["payeeId"]]["displayName"], address.get("chain")), "outcome": "completed"})
+        if "run" not in self.completed_omits:
+            for set_id, row in self.sets.items():
+                if row["status"] in ("approved", "executing", "settled", "partially_settled"):
+                    rows.append({"id": set_id, "kind": "run", "title": "Run approved", "what": str(row.get("reference")), "outcome": "completed"})
+        if "charter_change" not in self.completed_omits:
+            for change in self.charter_changes:
+                if change.get("state") != "pending":
+                    rows.append({"id": change["id"], "kind": "charter_change", "title": "Charter change applied", "what": "a change to the charter", "outcome": "completed"})
+        rows.reverse()
+        return 200, {"requests": rows, "nextCursor": None, "kinds": ["payee_address", "run", "charter_change"], "people": {}, "asClient": False}
+
     def register(self) -> Dict[str, Any]:
         """The register beside the close's answer (spec 107a item 4; fundingwallet.ts readBornRegister): the funding wallet's row, then every pressed wallet's, as RegisterWalletView."""
         rows: List[Dict[str, Any]] = []
@@ -4964,8 +5288,33 @@ class EstateDouble:
                          "level": 1, "beneficiary": None, "clientSeat": None, "clientInvitation": None, "keyed": False})
         for w in self.pressed_wallets.values():
             rows.append({k: w[k] for k in ("walletId", "walletNumber", "name", "address", "funding", "chains", "fundSentence", "level", "beneficiary", "clientSeat", "clientInvitation", "keyed")})
+        if self.principal_required:
+            # Spec AER360-PRINCIPAL-1 (wire.ts RegisterWalletView.principal, to a Level 1 reader): who the wallet's principal is and who would replace them
+            for row in rows:
+                held = self.wallet_principals.get(row["walletId"]) or {}
+                row["principal"] = {"email": held.get("email"), "name": held.get("name"), "successorEmail": held.get("successorEmail"), "successorName": held.get("successorName")}
         return {"walletCount": len(rows), "wallets": rows,
                 "levels": [{"level": 1, "name": "Level 1 — head office", "count": len(rows), "heldBaseMinor": None, "balancesSaid": None, "route": None}]}
+
+    def judge_principal(self, body: Any) -> Optional[Dict[str, Any]]:
+        """
+        Spec AER360-PRINCIPAL-1 (refusals.ts WALLET_PRINCIPAL_REQUIRED at 096ae1c9): "a wallet is born with its principal", one seated Level 1
+        person named by work email (`principalEmail`); a press naming nobody, or somebody not seated, is refused 422 in the estate's sentence.
+        In this double a seated Level 1 person is one a redeemed invitation names by email, or the address the account itself is opened
+        under. The successor is optional and "not yet decided" where absent. None where the estate stands before the specification.
+        """
+        if not self.principal_required:
+            return None
+        seated = {str(r.get("email")).strip().lower(): str(r.get("displayName") or "") for r in self.invites.values()
+                  if r.get("state") == "redeemed" and str(r.get("email") or "").strip()}
+        if self.account_email:
+            seated[self.account_email.strip().lower()] = self.workspace["name"]
+        email = str((body or {}).get("principalEmail") or "").strip().lower()
+        if not email or email not in seated:
+            raise Refusal("WALLET_PRINCIPAL_REQUIRED", WALLET_PRINCIPAL_REQUIRED_SENTENCE,
+                          {"cause": "the press named no principal" if not email else "the person named is not seated on Level 1"}, provenance={"source": "wallets"})
+        successor = str((body or {}).get("successorEmail") or "").strip().lower()
+        return {"email": email, "name": seated[email], "successorEmail": successor or None, "successorName": seated.get(successor) if successor else None}
 
     @staticmethod
     def judge_press_answers(body: Any) -> Tuple[str, str]:
@@ -4983,12 +5332,14 @@ class EstateDouble:
         """POST /v1/workspace/wallets/options (routes/workspace.ts; spec 110 item 2; Spec AER360-SOL-114 §3.3): the two answers judged, the challenge bound to them and the walletId."""
         caller = self.require_caller(headers, "author", mutating=True)
         whose, chain = self.judge_press_answers(body)
+        principal = self.judge_principal(body)  # Spec AER360-PRINCIPAL-1: judged at step one, before anything is signed
         if not self.has_funding_wallet():
             raise Refusal("WORKSPACE_NOT_PROVISIONED", NO_FUNDING_WALLET_SENTENCE, {"cause": NO_FUNDING_WALLET_REASON}, provenance={"source": "workspace"})
         wallet_id = "wallet-" + secrets.token_hex(6)
         issued = int(time.time() * 1000)
         challenge = self.challenge("workspace.wallet", "wallet:%s:%s:%s|%s" % (wallet_id, chain, issued, caller["credentialId"]), issued)
-        self.wallet_challenges[wallet_id] = {"challenge": challenge, "issuedAtMs": issued, "credentialId": caller["credentialId"], "whose": whose, "chain": chain}
+        self.wallet_challenges[wallet_id] = {"challenge": challenge, "issuedAtMs": issued, "credentialId": caller["credentialId"], "whose": whose, "chain": chain,
+                                             "principal": principal}
         own = [w for w, row in self.passkeys.items() if row["credentialId"] == caller["credentialId"]]
         return 200, {"options": {"challenge": challenge, "rpId": self.rp_id, "timeout": 60000, "userVerification": "required",
                                  "allowCredentials": [{"id": w, "type": "public-key", "transports": ["internal"]} for w in own]},
@@ -5003,8 +5354,11 @@ class EstateDouble:
         caller = self.require_caller(headers, "author", mutating=True)
         body = body or {}
         whose, chain = self.judge_press_answers(body)
+        principal = self.judge_principal(body)
         pending = self.wallet_challenges.pop(str(body.get("walletId")), None)
-        if pending is None or pending["credentialId"] != caller["credentialId"] or body.get("issuedAtMs") != pending["issuedAtMs"] or pending.get("chain") != chain:
+        # Spec AER360-PRINCIPAL-1: the digest the passkey signs commits to the principal, so step two cannot name another than step one
+        if pending is None or pending["credentialId"] != caller["credentialId"] or body.get("issuedAtMs") != pending["issuedAtMs"] or pending.get("chain") != chain \
+                or (pending.get("principal") or {}).get("email") != (principal or {}).get("email"):
             raise Refusal("STEP_UP_INVALID", detail={"cause": "no press of this wallet with these answers was opened by this credential"})
         response = body.get("response") or {}
         stored = self.passkeys.get(str(response.get("id")))
@@ -5030,6 +5384,8 @@ class EstateDouble:
                   "level": 1, "beneficiary": None, "clientSeat": None, "clientInvitation": None, "keyed": True,
                   "keyId": "key-" + secrets.token_hex(6), "curve": curve, "chain": chain, "addressForm": chain, "bornAt": self._now_iso()}
         self.pressed_wallets[wallet["walletId"]] = wallet
+        if principal is not None:
+            self.wallet_principals[wallet["walletId"]] = principal
         if chain == T.SOLANA_CHAIN:
             if solana_born == 0 and self.solana_wallet_lamports:
                 self.solana.credit(address, self.solana_wallet_lamports)  # the owner funds the first Solana wallet once, at his amount (Spec T29 §0a.3); the harness never does
@@ -5127,15 +5483,19 @@ class EstateDouble:
         charter = any(iv["interviewType"] == "policy" and iv["state"] in ("compiled", "written") for iv in self.interviews.values())
         account = any(iv["interviewType"] == "wallet_account" and iv["state"] in ("compiled", "written") for iv in self.interviews.values())
         worked = bool(self.payees) and bool(self.sets)
-        done = [charter, account, worked, False, False, False, False]
+        # Spec T35 (packages/shared/src/journey.ts JOURNEY_STAGES at 096ae1c9; the estate's Spec AER360-ONE-1b): FIVE stages — no stage waits on an
+        # acceptance rehearsal or on a ceremony by an officer. The ids are written here from journey.ts and not taken from the harness, so a
+        # harness that numbers the road otherwise is caught; the third keeps its stored id and is named for the estate's limit.
+        ids = ["policy_interview", "first_wallet_account", "working_the_sandbox", "identity_verification", "live"]
+        done = [charter, account, worked, False, False]
         last = max([i + 1 for i, d in enumerate(done) if d] or [0])
-        current = min(7, last + 1)
-        names = ["Run the Policy Interview", "Create the first wallet account", "Work the sandbox", "The acceptance rehearsal", "Verify the estate’s identity", "The transit ceremony", "Live"]
-        routes = ["/onboarding", "/onboarding", "/payees", "/", "/identity", "/", "/"]
-        hands = ["estate", "estate", "estate", "officer", "estate", "officer", "estate"]
-        stages = [{"number": i + 1, "id": H.JOURNEY_STAGE_IDS[i], "name": names[i], "meaning": "", "done": done[i], "current": i + 1 == current, "route": routes[i], "hand": hands[i]} for i in range(7)]
+        current = min(len(ids), last + 1)
+        names = ["Run the Policy Interview", "Create the first wallet account", "Work within your estate’s limit", "Verify the estate’s identity", "Live"]
+        routes = ["/onboarding", "/onboarding", "/payees", "/identity", "/"]
+        hands = ["estate", "estate", "estate", "estate", "estate"]
+        stages = [{"number": i + 1, "id": ids[i], "name": names[i], "meaning": "", "done": done[i], "current": i + 1 == current, "route": routes[i], "hand": hands[i]} for i in range(len(ids))]
         road = "wizard" if "author" in caller["roles"] else "registers"
-        return 200, {"road": road, "realm": "sandbox", "live": False, "currentStage": current, "stageCount": 7, "landingRoute": routes[current - 1] if road == "wizard" else "/", "stages": stages}
+        return 200, {"road": road, "realm": "sandbox", "live": False, "currentStage": current, "stageCount": len(ids), "landingRoute": routes[current - 1] if road == "wizard" else "/", "stages": stages}
 
 
 # ---------------------------------------------------------------------------

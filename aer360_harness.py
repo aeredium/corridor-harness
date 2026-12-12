@@ -1076,6 +1076,14 @@ class Person:
         self.csrf = session.get("csrfToken")
 
 
+class Principal:
+    """Whom a press for a wallet names as the wallet's principal (Spec T35): a name for the station's line, and the work email the press sends."""
+
+    def __init__(self, name: str, email: str):
+        self.name = name
+        self.email = email
+
+
 # ---------------------------------------------------------------------------
 # The runner.
 # ---------------------------------------------------------------------------
@@ -2815,6 +2823,19 @@ class Runner:
             return Outcome("S5", FAIL, detail)
         return Outcome("S5", PASS, detail)
 
+    def wallet_principal(self) -> Principal:
+        """
+        Whom this runner names as the principal of a wallet it bears (Spec T35; the estate's Spec AER360-PRINCIPAL-1: "one seated Level 1
+        person", by work email). At Harness Holdings, Ben Signatory (A.WALLET_PRINCIPAL), whom S4 seats before S5 presses. At Harness
+        Treasury nobody but its founder is ever brought in, so the one person there is the founder under the address that estate is opened
+        under (T.TREASURY["email"], which the estate attributes to her key) — the builder's reading, taken without an answer: the Treasury's
+        roster is in none of the reference files, and its funding wallet already stands on production, so no press there names anybody today.
+        """
+        if self.estate.get("company") == T.TREASURY["company"]:
+            return Principal("%s (%s)" % (self.people[A.FOUNDER].name, T.TREASURY["short"]), T.TREASURY["email"])
+        person = self.people[A.WALLET_PRINCIPAL]
+        return Principal(person.name, person.email)
+
     @staticmethod
     def wallet_principal_words(row: Optional[Dict[str, Any]]) -> str:
         """A wallet's principal and successor as the register's row states them to a Level 1 reader (wire.ts RegisterWalletView.principal; Spec AER360-PRINCIPAL-1), in words."""
@@ -2919,7 +2940,7 @@ class Runner:
         # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1, "the two presses"): the press names the wallet's principal, one seated Level 1 person, by
         # their work email, on both of its steps, and names no successor ("not yet decided" by default). The run of 13 December named nobody and S5s was
         # refused WALLET_PRINCIPAL_REQUIRED at the options road.
-        principal = self.people[A.WALLET_PRINCIPAL]
+        principal = self.wallet_principal()
         named = {A.PRINCIPAL_EMAIL_FIELD: principal.email}
         principal_words = "principal %s (%s) named at the press, no successor named" % (principal.name, principal.email)
         options = self.request(founder, "POST", FUNDING_WALLET_OPTIONS_ROUTE, dict(named), station)
@@ -3729,7 +3750,7 @@ class Runner:
         """
         # Spec T35 group 2 (Spec AER360-PRINCIPAL-1): the press names the wallet's principal by work email on both steps — the digest the passkey signs
         # commits to it, so step two cannot name another than step one — and names no successor
-        principal = self.people[A.WALLET_PRINCIPAL]
+        principal = self.wallet_principal()
         answers = {"whose": spec["whose"], "chain": spec["chain"], A.PRINCIPAL_EMAIL_FIELD: principal.email}
         options = self.request(founder, "POST", T.WALLET_PRESS_OPTIONS_ROUTE, answers, station)
         self.step(station, options, "200: options (the challenge), issuedAtMs and walletId — the press carries chain %r and the principal %s on this step and the next, and no successor "
@@ -7493,12 +7514,24 @@ class Runner:
         probes += 1
         probe = "a press for a wallet that names no principal (step one of the Wallets screen's press, and nothing after it)"
         body = {"whose": A.SOLANA_WALLET["whose"], "chain": A.SOLANA_WALLET["chain"]}
-        answer = self.request(founder, "POST", T.WALLET_PRESS_OPTIONS_ROUTE, body, "S11")
         expected = "422 %s, in the estate's sentence: \"%s\" (Spec AER360-PRINCIPAL-1); step one alone is asked, so nothing is signed and no wallet is born" % (
             A.WALLET_PRINCIPAL_REQUIRED, A.WALLET_PRINCIPAL_REQUIRED_SENTENCE)
-        self.probe_step(probe, answer, body, expected, founder.name)
-        refusal = answer.refusal or {}
-        if answer.ok:
+        # The probe is made only at an estate that records principals: the register's rows state one to a Level 1 reader since that specification
+        # (wire.ts RegisterWalletView.principal). An estate whose rows state none stands before it, where a press naming nobody is refused by
+        # nothing and would be step one of a real birth; there the probe is counted not made, and says so.
+        _, register_rows = self.read_wallet_register("S11", founder, "the Wallets register, read for whether its rows state a principal (Spec AER360-PRINCIPAL-1): "
+                                                                      "the press that names nobody is probed only at an estate that records one")
+        answer = self.request(founder, "POST", T.WALLET_PRESS_OPTIONS_ROUTE, body, "S11") if any("principal" in r for r in register_rows) else None
+        refusal = (answer.refusal or {}) if answer is not None else {}
+        if answer is None:
+            not_made += 1
+            self.note("S11", "probe not made (%s): no row of the Wallets register states a principal, so the estate stands before its Spec AER360-PRINCIPAL-1 (or lists no "
+                             "wallet yet), and nothing there refuses a press that names nobody" % probe)
+        else:
+            self.probe_step(probe, answer, body, expected, founder.name)
+        if answer is None:
+            pass
+        elif answer.ok:
             self.finding("S11", probe, body, answer, expected, "ACCEPTED: the options road answered HTTP %d for a wallet with no principal named; step two was not pressed, so no wallet was born" % answer.status)
         elif refusal.get("code") != A.WALLET_PRINCIPAL_REQUIRED or str(refusal.get("message")) != A.WALLET_PRINCIPAL_REQUIRED_SENTENCE:
             self.finding("S11", probe, body, answer, expected, "refused, and not as the estate's own refusal for it says: %s" % answer.sentence())
@@ -9779,6 +9812,8 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
     line("S11", "POST /v1/approvals/<run P3>/challenge {} then /approve (as %s, who entered it) → expect a refusal in the charter's words" % clerk.name)
     line("S11", "POST /v1/onboarding/interviews/<policy interview>/confirm/options {} then /confirm (as %s) → expect 409 INTERVIEW_NOT_OPEN: confirm happens at the read-back" % founder.name)
     # Spec T35: two probes that cost nothing — a press for a wallet that names no principal (step one alone), and the review of one payment above the estate's limit
+    line("S11", "GET %s (as %s) → the Wallets register, read for whether its rows state a principal (Spec AER360-PRINCIPAL-1): the press below is made only at an estate that records one, and is counted not made elsewhere" % (
+        T.WALLETS_REGISTER_ROUTE, founder.name))
     line("S11", "POST %s %s (as %s) — step one alone, and nothing after it → expect 422 %s in the estate's sentence, \"%s\" (Spec AER360-PRINCIPAL-1); nothing is signed and no wallet is born whatever the answer; an acceptance is the finding" % (
         T.WALLET_PRESS_OPTIONS_ROUTE, _j({"whose": A.SOLANA_WALLET["whose"], "chain": A.SOLANA_WALLET["chain"]}), founder.name, A.WALLET_PRINCIPAL_REQUIRED, A.WALLET_PRINCIPAL_REQUIRED_SENTENCE))
     line("S11", "POST /v1/sets/review %s (as %s) → expect refused %s in the estate's sentence for its own limit, \"%s\" (the figure is the estate's row's, read from the workspace: two dollars unless AEREDIUM set another; Spec AER360-ONE-1b) — on the answer itself or on its gate %s; where the workspace states no limit the probe is counted not made; nothing is created and nothing is paid" % (

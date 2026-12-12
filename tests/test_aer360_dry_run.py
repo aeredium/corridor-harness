@@ -222,7 +222,10 @@ class DryRunTest(unittest.TestCase):
         """Spec T8: --dry unchanged in its calls. The fixture is the dry run at main after PR #5, its expectations cut off at the arrow."""
         with open(FROZEN_CALLS, "r", encoding="utf-8") as handle:
             frozen = handle.read().splitlines()
-        self.assertEqual(len(frozen), 299, "Spec T32 adds S3's answer to C9B after C9 (1) and the Bitcoin stations — S3b after S3 (1), S5b-1 and S5b-2 after S5s (2 and 2), S6b after S6s (2), "
+        self.assertEqual(len(frozen), 321, "Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D (5), PN2 behind PN1's Yes in S5 and in S14 (1 and 1), the five stations after S7b-4 — S7p-1 (3), "
+                                            "S7p-2 (3), S7h (2), S7t-1 (2) and S7t-2 (1) — and S11's register read, its press with no principal, its review above the estate's limit and the "
+                                            "runs register after it (4); S7s-1's read of the allowance road is replaced by a read that makes no call (299 → 321); "
+                                            "Spec T32 adds S3's answer to C9B after C9 (1) and the Bitcoin stations — S3b after S3 (1), S5b-1 and S5b-2 after S5s (2 and 2), S6b after S6s (2), "
                                             "S7b-1 to S7b-4 after S7s-3 (2, 1, 2 and 1) — and nothing else moved (285 → 299); "
                                             "Spec T31 adds S3's head — the charter changes read, the approvals, the read after each and the conditional Finish the write (281 → 285); "
                                             "Spec T14 rewrote S7 (159 → 193); Spec T18 adds S7's conditional register read for a run resumed at S7 (193 → 194); Spec T19 adds S5's head — the ceremonies read and the conditional finish — and S14 (194 → 231); "
@@ -237,15 +240,21 @@ class DryRunTest(unittest.TestCase):
         # Spec T32: the Bitcoin stations' lines stand after the Solana stations' in each place — S5b-1 and S5b-2 (4) before S6, S6b (2) before S7, S7b-1 to S7b-4 (6) before S8
         self.assertEqual(stations.index("S5s"), stations.index("S6") - 8 - 4)
         self.assertEqual(stations.index("S6s"), stations.index("S7") - 12 - 2)
-        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6)
+        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6 - 11)
+        # Spec T35: the five stations for what the estate has gained stand together after the Bitcoin doors and before S8
+        today_stations = ("S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2")
+        self.assertEqual([s for s in stations if s in today_stations], ["S7p-1"] * 3 + ["S7p-2"] * 3 + ["S7h"] * 2 + ["S7t-1"] * 2 + ["S7t-2"])
+        self.assertEqual(stations.index("S7p-1"), stations.index("S7b-4") + 1)
+        self.assertEqual(stations.index("S8"), stations.index("S7t-2") + 1)
         bitcoin_stations = ("S3b", "S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3", "S7b-4")
         self.assertEqual([s for s in stations if s in bitcoin_stations], ["S3b"] + ["S5b-1"] * 2 + ["S5b-2"] * 2 + ["S6b"] * 2 + ["S7b-1"] * 2 + ["S7b-2"] + ["S7b-3"] * 2 + ["S7b-4"])
         self.assertEqual(stations.index("S3b"), stations.index("S4") - 1)
         self.assertEqual(stations.index("S5b-1"), stations.index("S5s") + 8)
         self.assertEqual(stations.index("S6b"), stations.index("S6s") + 12)
         self.assertEqual(stations.index("S7b-1"), stations.index("S7s-3") + 2)
-        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations]), 245,
-                         "the EVM stations' 240 lines of Spec T28 stand as they were, Spec T31's four of S3's head beside them, and Spec T32's one answer to C9B under S3")
+        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations + today_stations]), 256,
+                         "the EVM stations' 240 lines of Spec T28, Spec T31's four of S3's head, Spec T32's one answer to C9B under S3, and Spec T35's eleven: five answers under S3, "
+                         "PN2 under S5 and under S14, and four lines under S11")
         self.assertEqual([l for l in frozen if l.startswith(("S7b-2 — ", "S7b-4 — "))], ["S7b-2 — [not walked] POST /v1/imports/:importId/review", "S7b-4 — [not walked] POST /v1/deposits"],
                          "Spec T32: the two doors the harness does not walk print no call and say so")
         self.assertEqual(len([l for l in frozen if '"BTC"' in l]), 3, "Spec T32: the payee, the set's review and the run's creation, each offered and expected refused")
@@ -259,8 +268,10 @@ class DryRunTest(unittest.TestCase):
         ceilings = [i for i, l in enumerate(frozen) if '"questionId": "C2"' in l or '"questionId": "C3"' in l]
         self.assertEqual([frozen[i] for i in ceilings], ['S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C2", "value": {"cents": "10000"}}',
                                                          'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C3", "value": {"cents": "100000"}}'])
-        self.assertEqual(frozen[ceilings[0] - 1], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "Yes"}}',
-                         "Spec T32: C9B stands straight after C9 and before the ceilings")
+        self.assertEqual(frozen[ceilings[0] - 1], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "No"}}',
+                         "Spec T32: C9B stands straight after C9 and before the ceilings; Spec T35 answers it No (the foreman's decision), so C9C behind its Yes is not served")
+        self.assertEqual(frozen[ceilings[0] - 2], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}}',
+                         "Spec T35: the two networks the harness pays on, named by the charter (Spec AER360-ONE-1a)")
         self.assertIn('"questionId": "C9"', frozen[ceilings[0] - 2])
         self.assertIn('"questionId": "C10"', frozen[ceilings[1] + 1])
         self.assertEqual(calls_of(H.dry_lines()), frozen)
