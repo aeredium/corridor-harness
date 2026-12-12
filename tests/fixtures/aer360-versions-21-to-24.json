@@ -1,0 +1,108 @@
+{
+  "what": "The frozen record of what the answer book learned for Spec T35 (13 December 2026): what AER 360 catalog versions 21 to 24 added, changed or retired, and, because the book had answered version 20 from a specification and had never read versions 16 to 19 from the code, what versions 17 and 18 added as well. Read from aeredium/AERAccounts main 096ae1c9 (12 December 2026, version 0.170, CATALOG_VERSION = 24) in the files the session copied to reference/estate-at-096ae1c9/: apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts, and services/onboarding.ts for how each kind is validated on the wire. A prompt held in a constant of the shared package (SUCCESSOR_QUESTION_PROMPT, BITCOIN_FEE_SCALE_PROMPT, BITCOIN_FEE_SCALE_NOTE) is not among the reference files and is recorded as null: the book matches no prompt. The names of the parts are constants of that package too and are not recorded. The records of 21 September, of version 15 and of version 20 stay in their own files, untouched.",
+  "catalog": {
+    "version": 24,
+    "commit": "096ae1c9",
+    "source": "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 096ae1c9, as copied to reference/estate-at-096ae1c9/",
+    "addedByVersion": {
+      "17": {"policy": ["DP1", "DP2", "DP3", "A8D"], "wallet_account": []},
+      "18": {"policy": ["PS1"], "wallet_account": []},
+      "21": {"policy": ["C9C"], "wallet_account": []},
+      "22": {"policy": [], "wallet_account": []},
+      "23": {"policy": [], "wallet_account": []},
+      "24": {"policy": [], "wallet_account": []}
+    },
+    "changedByVersion": {
+      "19": "C9 and X1 offer the display name of every chain the platform serves (Spec AER360-NET-1); the list is computed from the chain table, which is not among the reference files, so no list is recorded here",
+      "21": "C9B's note amended (bitcoin is held here and may be sent to a payee on the whitelist); C9C added",
+      "22": "B1's sentence amended: it names no figure, and says one transaction may not exceed the estate's limit until AEREDIUM removes it",
+      "23": "every question's own sentence is the question and nothing else, and its explanation is its help, served behind \"Help with this\"; no note stands beside a question",
+      "24": "the helps of B1 and PN2: the two states are limited mode and production mode, and a named person's limits are enforced by AER 360; the people a question is answered from are chosen from a list on the page, and what is sent is what was sent"
+    },
+    "retiredSinceVersion20": []
+  },
+  "added": {
+    "policy": [
+      {
+        "questionId": "DP1",
+        "version": 17,
+        "specification": "AER360-DEPT-1",
+        "kind": "count",
+        "prompt": "How many departments does your company have?",
+        "required": true,
+        "servedAfter": "A5",
+        "wire": {"count": 1}
+      },
+      {
+        "questionId": "DP2",
+        "version": 17,
+        "specification": "AER360-DEPT-1",
+        "kind": "list",
+        "prompt": "Can you please list them?",
+        "listFields": ["name"],
+        "required": true,
+        "servedAfter": "DP1",
+        "wire": {"entries": [{"name": "Operations"}]}
+      },
+      {
+        "questionId": "DP3",
+        "version": 17,
+        "specification": "AER360-DEPT-1",
+        "kind": "multi_choice",
+        "prompt": "Can you point to those that will be onboarded on AER 360 that have to do with the moving of funds and approving clients’ fund movement or companies’ fund movement?",
+        "options": "the departments DP2 answered, dressed onto the page on its way out",
+        "required": true,
+        "servedAfter": "DP2",
+        "wire": {"choices": ["Operations"]}
+      },
+      {
+        "questionId": "PS1",
+        "version": 18,
+        "specification": "AER360-PRINCIPAL-1",
+        "kind": "list",
+        "prompt": null,
+        "help": [
+          "One row per wallet. The principal of each wallet was named when the wallet was created; where none was recorded, name one here.",
+          "If you do not know yet who would replace a principal, choose “not yet decided”. You can name a successor later by changing the charter."
+        ],
+        "listFields": ["wallet", "principal", "successor"],
+        "required": false,
+        "servedAfter": "DP3",
+        "wire": {"entries": "one row a wallet of the estate, as the page serves them; an estate with no wallet yet answers an empty list"}
+      },
+      {
+        "questionId": "A8D",
+        "version": 17,
+        "specification": "AER360-DEPT-1",
+        "kind": "list",
+        "prompt": "Which department is this person in?",
+        "listFields": ["name", "email", "department"],
+        "required": true,
+        "servedAfter": "A8",
+        "wire": {"entries": [{"name": "Harriet Founder", "email": "harness+harriet@aeredium.io", "department": "Operations"}]}
+      },
+      {
+        "questionId": "C9C",
+        "version": 21,
+        "specification": "AER360-BTC-2",
+        "kind": "fee_scale",
+        "prompt": null,
+        "required": false,
+        "servedAfter": "C9B",
+        "servedOnlyBehind": {"questionId": "C9B", "oneOf": ["Yes"]},
+        "wire": {"scale": null}
+      }
+    ],
+    "wallet_account": []
+  },
+  "answeredAnewInTheBook": {
+    "policy": {
+      "C9": {"choices": ["Arbitrum One", "Solana"]},
+      "C9B": {"choice": "No"}
+    },
+    "wallet_account": {
+      "PN1": {"choice": "Yes"},
+      "PN2": {"entries": [{"email": "harness+cora@aeredium.io", "area": "Entering day-to-day payments", "perPayment": "1", "dailyTotal": ""}]}
+    }
+  }
+}
