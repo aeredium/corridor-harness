@@ -214,7 +214,7 @@ export function journeyStepLabel(number: number): string {
 /**
  * THE BAR AT HOME — "Step 1 of N — Run the Policy Interview. You are here."
  *
- * Spec 34, count 1, on a named person Katz's second report from the Disruptix walk (the
+ * Spec 34, count 1, on a named person's second report from a client company's walk (the
  * first real client walk): "When starting the onboarding process, there is a
  * header with text that is redundant to the actual page text… It also has a
  * button ('Continue') — which is inactive (i.e. pressing it does nothing)."

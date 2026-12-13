@@ -26,7 +26,7 @@
 
 The security reader's finding of medium weight on `3b477a7`, verified at `7e03329` before I relied on it. `personOfCredential` (`services/approverseats.ts`) named a credential the register attaches to no address by the address the estate was opened under **where it was the only such credential of the estate**. Nothing ties that one credential to the founder; the function's own comment said no record shows which credential the estate was opened under. So when the founder takes an invitation of their own, another person's key enrolled under no invitation becomes the only one of its kind, was read as the founder's, and was looked up under the founder's address. That person's own limit passed with nothing refused and nothing written.
 
-The suite showed it before the repair, in the test "THE READER'S OWN CASE": the estate was opened under Ada's address; Ada and Cy each enrolled under no invitation; Ada takes an invitation of her own; the charter records five dollars for Cy and eight for Ada. On `7e03329`'s code Cy's key was read as `ada@meridian.example`: his six dollars, above his own five, were judged against Ada's eight, and counted in a day gathered under Ada's address.
+The suite showed it before the repair, in the test "THE READER'S OWN CASE": the estate was opened under Ada's address; Ada and a named person each enrolled under no invitation; Ada takes an invitation of her own; the charter records five dollars for a named person and eight for Ada. On `7e03329`'s code a named person's key was read as `ada@meridian.example`: his six dollars, above his own five, were judged against Ada's eight, and counted in a day gathered under Ada's address.
 
 It is closed in `personOfCredential` and nowhere else.
 
@@ -302,7 +302,7 @@ All in `services/specplain2.personlimit.test.ts`. No test was weakened, skipped 
 
 ### The ruling
 
-Bear, 12 December 2026, told that the limits a client sets for a named person were recorded and not enforced: "But that's not acceptable. Why would we set a limit and not enforce it?" And: "This has to be fixed immediately. You are able to tell who has made the payment by the mere fact that they have to sign into the wallet. Therefore, I reject this stupid [ruling;] we are enforcing everything that we say to the client or that the client has requested."
+A named person, 12 December 2026, told that the limits a client sets for a named person were recorded and not enforced: "But that's not acceptable. Why would we set a limit and not enforce it?" And: "This has to be fixed immediately. You are able to tell who has made the payment by the mere fact that they have to sign into the wallet. Therefore, I reject this stupid [ruling;] we are enforcing everything that we say to the client or that the client has requested."
 
 ### The finding, and how it is closed
 

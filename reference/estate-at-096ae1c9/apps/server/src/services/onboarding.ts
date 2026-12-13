@@ -12,7 +12,7 @@
  *
  * ─── THE STATE IS DERIVED, NEVER REMEMBERED (spec 47, count 1) ───────────────
  *
- * The founder's ruling of 28 August 2026, on the Disruptix founder's second
+ * The founder's ruling of 28 August 2026, on a client company's founder's second
  * blocked evening. His REOPENED wallet interview held every answer and stood
  * `in_progress` for two days, because the advance to `at_read_back` fired in
  * exactly one moment: inside the answer handler, when the page's question came
@@ -295,11 +295,11 @@ export async function standingCompanyFigures(odb: OnboardingDb, workspaceId: str
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * AMEND ASKS ONLY WHAT IS NEW (Spec AER360-116; Bear, 9 October 2026)
+ * AMEND ASKS ONLY WHAT IS NEW (Spec AER360-116; the first named person, 9 October 2026)
  *
  * "The two questions that you've added should be the only questions that he has
- * to answer, and you add them to whatever he had already done." Chaksu Digital
- * Assets, 8 October 2026: catalog version 15 asked C2 and C3 again, Arpit was
+ * to answer, and you add them to whatever he had already done." A client
+ * company, 8 October 2026: catalog version 15 asked C2 and C3 again, the second named person was
  * told to amend his charter and answer them, and the begin below handed him a
  * fresh interview at its FIRST question. He was asked everything again, never
  * reached the two, and walked Create Wallet Account looking for them.
@@ -337,7 +337,7 @@ export async function standingCompanyFigures(odb: OnboardingDb, workspaceId: str
  * account is not — an Account Creation Interview begun beside a written one
  * opens a NEW account ("run in full for every wallet account"), and copying one
  * account's purpose, people, limits and list into another would put answers in
- * its charter that nobody gave for it. That is exactly the second account Arpit
+ * its charter that nobody gave for it. That is exactly the second account the second named person
  * did not want, made worse.
  *
  * ─── HOW ─────────────────────────────────────────────────────────────────────
@@ -1093,7 +1093,7 @@ export function validateValue(q: CatalogRow, value: AnswerValue): void {
       // here, at the page, before it can be committed: the figure becomes the
       // limit of every signing entry the estate drew up, and a zero there is the
       // platform's wall on every payment of the account. "Founder-signs-nothing
-      // is a hold or a second-approver rule, never a zero" (Bear, 1 October 2026),
+      // is a hold or a second-approver rule, never a zero" (a named person, 1 October 2026),
       // and the page's note says the same.
       if (ceiling && BigInt(value.cents!) === 0n) {
         throw RefusalError.of('ANSWER_INVALID', {
@@ -2232,7 +2232,7 @@ export async function readback(
     }
     blocks.push({ from, to: lines.length, carried: carriedAnswer });
   }
-  /* SPEC AER360-116, ITEM 9 — AN AMENDMENT READS THE NEW FIRST. Arpit would have
+  /* SPEC AER360-116, ITEM 9 — AN AMENDMENT READS THE NEW FIRST. A named person would have
    * re-read thirty-four lines to find his two answers. The answers given now come
    * first, then the answers carried from the charter (the screen folds them),
    * each group in the order the interview asks, each answer with the reserved
@@ -2273,7 +2273,7 @@ export async function readback(
  * stands in a state where every action refuses: it is past the read-back so
  * nothing may be answered, past the confirm so it may not be deleted, and its
  * compile will fail again the same way until an answer changes. On 26 August
- * 2026 the estate Disruptix was returned to `in_progress` by hand, on the
+ * 2026 the estate of a client company was returned to `in_progress` by hand, on the
  * founder's word, with a database statement. This is that act, with a control on
  * it and a name.
  *

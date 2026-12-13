@@ -322,7 +322,7 @@ export async function registerAer360Routes(app: FastifyInstance, ctx: AppContext
    * Answered entirely from the latest complete daily close — AND, beside it,
    * THE REGISTER (spec 107a, item 4): the live count of active wallets in the
    * caller's sight and the rows the estate registered at their birth, present
-   * whether or not a close has completed. Nick read "0 wallets" the evening his
+   * whether or not a close has completed. A named person read "0 wallets" the evening his
    * funding wallet was born because the count was the close's alone; the page
    * now says the live count and names the close's beside it.
    */

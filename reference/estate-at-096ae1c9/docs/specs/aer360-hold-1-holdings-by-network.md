@@ -4,7 +4,7 @@ Branch `feat/aer360-hold-1-holdings-by-network`, made at main `46a71f82` (10 Dec
 
 ## The ruling
 
-Bear, 10 December 2026: "Insofar as the networks, they need to display the currency of the networks overall for the general view, but also they can be broken down by wallets and amounts. Example on Bitcoin: you can have 500 Bitcoins, and those 500 Bitcoins are, let's say, in 10 wallets. You can drill down and see which wallets have what."
+A named person, 10 December 2026: "Insofar as the networks, they need to display the currency of the networks overall for the general view, but also they can be broken down by wallets and amounts. Example on Bitcoin: you can have 500 Bitcoins, and those 500 Bitcoins are, let's say, in 10 wallets. You can drill down and see which wallets have what."
 
 ## What the repository held
 
