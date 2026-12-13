@@ -133,7 +133,7 @@ export const REFUSAL_CODES = [
   'WRITE_NOT_RESUMABLE',
   // THE WRITE THAT WAITS FOR APPROVALS (spec 109). Three codes, and none of
   // them is a failure of the write: each names a fact about where the write
-  // STANDS. Chaksu Digital Assets pressed "Finish the write" eleven times on 24
+  // STANDS. A client company pressed "Finish the write" eleven times on 24
   // September 2026 and read, every time, the platform's 409 — "mutation requires
   // multisig approval: whitelist_modify requires 0/2 approvals" — dressed as a
   // write that did not finish. The list's creation is a governed change on the
@@ -160,9 +160,9 @@ export const REFUSAL_CODES = [
   // ceremony at nought. 409, beside APPROVER_ALREADY_SIGNED: the request is well
   // formed and the record is past the point where the act means anything.
   'CEREMONY_CLOSED',
-  // A CHARTER CHANGE WAITS FOR ITS QUORUM (Spec AER360-118). Chaksu Digital
-  // Assets, 9 October 2026: the charter answers C12 with two, the read-back told
-  // Arpit that Deepak would be asked, and the write took one. Three codes, and
+  // A CHARTER CHANGE WAITS FOR ITS QUORUM (Spec AER360-118). A client
+  // company, 9 October 2026: the charter answers C12 with two, the read-back told
+  // the first named person that the second named person would be asked, and the write took one. Three codes, and
   // none of them is a failure of the write: each names a fact about where a
   // change STANDS.
   //
@@ -1704,7 +1704,7 @@ export const REFUSAL_ROADS = [
   // answering forward exactly as the first time.
   'continue_interview',
   // THE RUN THAT ALREADY CARRIES THE REFERENCE (Spec AER360-RUN-ROAD, item 5).
-  // Chaksu Digital Assets, 6 October 2026: a second press of the same run was
+  // A client company, 6 October 2026: a second press of the same run was
   // answered IDEMPOTENCY_KEY_REUSED seven times and named no run, so the
   // founder could not find the one he had made. The road is that run's own
   // page, named by `runId`.
@@ -1983,7 +1983,7 @@ export function personDayLimitSentence(args: {
 /* ══════════════════════════════════════════════════════════════════════════
  * THE ROOM YOU STAND IN (spec 40)
  *
- * The founder's ruling of 27 August 2026, on the Disruptix founder's report. A
+ * The founder's ruling of 27 August 2026, on a client company's founder's report. A
  * person holding passkeys for more than one estate signed in with the wrong key,
  * landed in a workspace where he is a viewer, and met "Your credential does not
  * carry this permission. Required author. Held viewer." — every word of it true,
@@ -2184,7 +2184,7 @@ export function approverSeatSentences(seat: ApproverSeatStanding | undefined): s
 /**
  * THE COMPLETE SENTENCE.
  *
- * "You are signed into Northbridge Holdings as a viewer. This action needs an
+ * "You are signed into a client company as a viewer. This action needs an
  * author — permissions come from your organisation’s policy, not from this
  * application. If you meant a different estate, sign out and choose that
  * estate’s key when your device offers the picker — each key is labelled with
@@ -2352,7 +2352,7 @@ export const THE_WRITE_IS_WHAT_REMAINS =
 /* ══════════════════════════════════════════════════════════════════════════
  * THE WRITE THAT WAITS FOR APPROVALS (spec 109)
  *
- * Chaksu Digital Assets, 24 September 2026, 23:24 to 23:30: eleven presses of
+ * A client company, 24 September 2026, 23:24 to 23:30: eleven presses of
  * "Finish the write", each answered with the platform's own 409 — the creation
  * of the account's approved-destinations list is a governed change on the NEW
  * account, collected on the roster the client's own answers wrote (WA1 at WQ),
@@ -2440,12 +2440,12 @@ function finishTheWriteBy(facts: Pick<InterviewCeremonySentenceFacts, 'callerIsA
  * author or not). The spec's own shapes:
  *
  *   awaiting, may sign      "The approved-destinations list — 1 of 2 approvals.
- *                            Signed by Arpit. Waiting for a named person."
+ *                            Signed by the first named person. Waiting for the second named person."
  *   awaiting, has signed    "… You have signed. A second person must sign; a
  *                            second press by you counts nothing."
- *   awaiting, not on roster "… Only Arpit and a named person may sign this."
+ *   awaiting, not on roster "… Only the first named person and the second named person may sign this."
  *   approved                "All approvals are in; press Finish the write" to an
- *                            author, "…; the author (Arpit) presses Finish the
+ *                            author, "…; the author (the first named person) presses Finish the
  *                            write" otherwise.
  *   expired / closed        "This ceremony no longer collects signatures (…).
  *                            Finish the write opens a new one." with the same tail.
@@ -2561,7 +2561,7 @@ export function confirmAlreadyConfirmedRefusal(state: string): Refusal {
 /* ══════════════════════════════════════════════════════════════════════════
  * THE RUNG THAT CANNOT BE MISSED, AND THE LOOP THAT MUST SPEAK (spec 47)
  *
- * The founder's ruling of 28 August 2026, on the Disruptix founder's second
+ * The founder's ruling of 28 August 2026, on a client company's founder's second
  * blocked evening. His reopened wallet interview held every answer and stood
  * `in_progress` for two days: the advance to the read-back fired in exactly one
  * moment — inside the answer handler, when the page's question came back null —
@@ -2672,7 +2672,7 @@ export function wizardPagesDisagreeRefusal(interviewId: string): Refusal {
 /* ══════════════════════════════════════════════════════════════════════════
  * A WRITTEN CHARTER SAYS SO (spec 43, count 3)
  *
- * a named person Katz, after his own charter was written: "If I go to onboarding, it lets
+ * a named person, after his own charter was written: "If I go to onboarding, it lets
  * me start the process from scratch, not informing me that it was done already."
  *
  * The screen was not lying in any sentence it said. It was lying by omission: it
@@ -2716,7 +2716,7 @@ export const CHARTER_AMENDED_BY_INTERVIEW =
  * pressing it does, so a person who has a charter already is never invited to
  * "begin" something they have finished.
  *
- * REWORDED BY SPEC AER360-116 (Bear, 9 October 2026, with the Customer Support
+ * REWORDED BY SPEC AER360-116 (a named person, 9 October 2026, with the Customer Support
  * hat). It read "Amend the charter with a new interview" — our words, not the
  * founder's: "a new interview" promised him the whole interview again, and on 8
  * October 2026 that is exactly what it gave him. The road is the same road (a
@@ -2745,7 +2745,7 @@ export function charterInForceSentence(date: string): string {
 /* ══════════════════════════════════════════════════════════════════════════
  * AMEND ASKS ONLY WHAT IS NEW (Spec AER360-116)
  *
- * Bear, 9 October 2026: "The two questions that you've added should be the only
+ * A named person, 9 October 2026: "The two questions that you've added should be the only
  * questions that he has to answer, and you add them to whatever he had already
  * done." A written charter's answers are carried into the interview that amends
  * it — the same question, the same kind, the same options — and the founder
@@ -2820,10 +2820,10 @@ export function approversWillBeAskedSentence(names: readonly string[]): string {
 /* ══════════════════════════════════════════════════════════════════════════
  * A CHARTER CHANGE WAITS FOR ITS QUORUM (Spec AER360-118)
  *
- * Chaksu Digital Assets, 9 October 2026. The charter answers C12 with a change
- * quorum of two and names Arpit Kumar and Deepak Kumar; Arpit amended it, the
- * read-back told him "Deepak Kumar will be asked to approve this change", and
- * the write took one. Nothing was ever put before Deepak. Arpit, 20:12: "Deepak
+ * A client company, 9 October 2026. The charter answers C12 with a change
+ * quorum of two and names the first named person and the second named person; the first named person amended it, the
+ * read-back told him "The second named person will be asked to approve this change", and
+ * the write took one. Nothing was ever put before the second named person. The first named person, 20:12: "The second named person
  * did not see any approval request in the Approver inbox on his system, and
  * there was no notification for him."
  *
@@ -2835,12 +2835,12 @@ export function approversWillBeAskedSentence(names: readonly string[]): string {
  * date this vocabulary says is, so the server says it in the reader's own zone.
  * ══════════════════════════════════════════════════════════════════════════ */
 
-/** "Deepak Kumar" / "Deepak Kumar and Vera Shah" / "A, B and C" — the way a person says a list. */
+/** "the second named person" / "the second named person and the third named person" / "A, B and C" — the way a person says a list. */
 function namesSaid(names: readonly string[]): string {
   return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** "Deepak Kumar’s approval" / "Deepak Kumar and Vera Shah’s approval" — whose approval the change waits for. */
+/** "the second named person’s approval" / "the second named person and the third named person’s approval" — whose approval the change waits for. */
 function approvalOf(names: readonly string[]): string {
   return names.length === 0 ? 'the approval of the people your charter names' : `${namesSaid(names)}’s approval`;
 }
@@ -2854,15 +2854,15 @@ export const APPROVE_CHANGE_CONTROL = 'Approve this change with passkey';
 /** The proposer's control on the home page and in the Onboarding room, under passkey. */
 export const WITHDRAW_CHANGE_CONTROL = 'Withdraw this change';
 
-/** The first line of the card: "Charter change, confirmed by Arpit Kumar on 9 Oct 2026 at 6:55 pm". */
+/** The first line of the card: "Charter change, confirmed by the first named person on 9 Oct 2026 at 6:55 pm". */
 export function charterChangeCardTitle(confirmedBy: string, when: string): string {
   return `Charter change, confirmed by ${confirmedBy} on ${when}`;
 }
 
 /**
  * THE COUNT, in the grammar of the pending-approval sentence (spec 89):
- * "0 of 2 approvals recorded for this change. One more is needed, from Deepak
- * Kumar." The confirmer's own agreement is the confirm itself and is never a
+ * "0 of 2 approvals recorded for this change. One more is needed, from the second named
+ * person." The confirmer's own agreement is the confirm itself and is never a
  * recorded approval, which is why "0 of 2" and "one more" stand together.
  */
 export function changeApprovalsSentence(args: {
@@ -2885,12 +2885,12 @@ function spelledCount(n: number): string {
   return ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n);
 }
 
-/** "Deepak Kumar or Vera Shah" — the people any one of whom may give the next approval. */
+/** "the second named person or the third named person" — the people any one of whom may give the next approval. */
 function orSaid(names: readonly string[]): string {
   return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
-/** The refusal where the reader is not one of the people the charter names: "This change is approved by Arpit Kumar and Deepak Kumar; you are not among them." */
+/** The refusal where the reader is not one of the people the charter names: "This change is approved by the first named person and the second named person; you are not among them." */
 export function changeApprovedBySentence(names: readonly string[]): string {
   const who = names.length === 0 ? 'the people your charter names' : namesSaid(names);
   return `This change is approved by ${who}; you are not among them.`;
@@ -2908,8 +2908,8 @@ export function confirmerAgreedSentence(waitingOn: readonly string[]): string {
 export const CHANGE_ALREADY_APPROVED_BY_YOU = 'You have already approved this change.';
 
 /**
- * ONE CHANGE IN FLIGHT: "A charter change confirmed by Arpit Kumar on 9 Oct
- * 2026 is waiting for Deepak Kumar’s approval. It must be approved or withdrawn
+ * ONE CHANGE IN FLIGHT: "A charter change confirmed by the first named person on 9 Oct
+ * 2026 is waiting for the second named person’s approval. It must be approved or withdrawn
  * before another is begun."
  */
 export function charterChangeWaitingSentence(args: {
@@ -2923,14 +2923,14 @@ export function charterChangeWaitingSentence(args: {
   );
 }
 
-/** THE COUNT THE ROSTER CAN NEVER REACH, refused at the confirm: "Your charter asks two people to agree to a change and names only Arpit Kumar; the charter’s people (A8) must be amended first." */
+/** THE COUNT THE ROSTER CAN NEVER REACH, refused at the confirm: "Your charter asks two people to agree to a change and names only the first named person; the charter’s people (A8) must be amended first." */
 export function charterChangeQuorumUnreachableSentence(args: { required: number; named: readonly string[] }): string {
   const people = `${spelledCount(args.required).toLowerCase()} ${args.required === 1 ? 'person' : 'people'}`;
   const named = args.named.length === 0 ? 'nobody' : `only ${namesSaid(args.named)}`;
   return `Your charter asks ${people} to agree to a change and names ${named}; the charter’s people (A8) must be amended first.`;
 }
 
-/** The proposer's home page: "Your charter change is waiting for Deepak Kumar’s approval." */
+/** The proposer's home page: "Your charter change is waiting for the second named person’s approval." */
 export function yourChangeWaitsSentence(waitingOn: readonly string[]): string {
   return `Your charter change is waiting for ${approvalOf(waitingOn)}.`;
 }
@@ -3057,7 +3057,7 @@ export function offCharterListRefusal(args: {
 
 /** The door's sentence, exactly as spec 92 writes it. */
 export function payeeIsVenueContractSentence(args: {
-  /** The venue's published name — "Uniswap v3" — never its bare id. */
+  /** The venue's published name — "a trading venue" — never its bare id. */
   venueName: string;
   chain: string;
   /** The catalog question that answered No: C19. */

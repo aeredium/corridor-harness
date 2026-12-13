@@ -528,7 +528,7 @@ import { ACCOUNT_WORDS, POLICY_WORDS, type QuestionWords } from './questioncatal
  */
 /**
  * Version 15 (8 October 2026): NO SIGNING ENTRY IS BORN OR LEFT AT ZERO — the
- * company's two ceilings are asked again (Spec AER360-115; Bear's ruling of 1
+ * company's two ceilings are asked again (Spec AER360-115; a named person's ruling of 1
  * October 2026, the estate's half of it).
  *
  * "No signing entry on an account is born or left at zero; founder-signs-nothing
@@ -537,7 +537,7 @@ import { ACCOUNT_WORDS, POLICY_WORDS, type QuestionWords } from './questioncatal
  * refuses every payment on its account at the front door, in the sentence
  * "<entry>'s per-payment limit has not been set to more than zero. Set it to a
  * figure above zero for the payment to be approved." Every entry this estate
- * drew up was born at zero, and on 7 October 2026 Chaksu Digital Assets' first
+ * drew up was born at zero, and on 7 October 2026 a client company's first
  * payment on Group 100 met that wall. The figures that lift it can only be the
  * client's own: the standing law forbids a default, a floor or a habit.
  *
@@ -1299,7 +1299,7 @@ const DERIVED_FROM_THE_DAY =
  * records what the client says the address is on, and the whitelist ceremony
  * is where an address on an unenabled network is dealt with.
  *
- * 'Arbitrum One' JOINED THE OFFER on 24 September 2026 (spec 106; Bear, 16:10:
+ * 'Arbitrum One' JOINED THE OFFER on 24 September 2026 (spec 106; a named person, 16:10:
  * "Let's move to Arbitrum."), after 'Ethereum'. Nothing else in the list
  * moved then: removing 'Bitcoin' is the questionnaire owner's ruling, not a
  * builder's. THE CATALOG VERSION STAYED 14 by the spec's own ruling — the
@@ -1407,7 +1407,7 @@ const TIER_NOTE =
 
 /**
  * The note beside the company's two ceilings (version 15, Spec AER360-115) —
- * "onboarding that explains why zero is not allowed", in Bear's list for the
+ * "onboarding that explains why zero is not allowed", in a named person's list for the
  * spec. Not `MONEY_NOTE`, deliberately: that note promises "left blank, there is
  * no limit" and says a zero is a wall nothing passes, and neither is an answer
  * here — the field is compulsory, and a zero is refused at the page. What is

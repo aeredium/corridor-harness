@@ -449,12 +449,17 @@ class ChangelogTest(unittest.TestCase):
 
     T35_TITLE = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
 
+    T37_TITLE = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
+
     def test_the_changelog_records_spec_t31_first_and_names_every_change(self):
         text = read("CHANGELOG.md")
-        # Spec T35's entry (the estate harness's, 13 December 2026) is the newest; Spec T34's (Pathfinder's, 28 November 2026) stands directly after it, and
+        # Spec T37's entry (the repair of the estate harness's reference copy and of the principal's match, 13 December 2026) is the newest; Spec T35's
+        # (the estate harness's, 13 December 2026) stands directly after it; Spec T34's (Pathfinder's, 28 November 2026) stands directly after that, and
         # Spec T33's (Pathfinder's, 27 November 2026) directly after that; Spec T32's, the estate harness's of 14 November 2026, stands directly after that,
         # and Spec T31's directly after that
-        self.assertEqual(text.index("## "), text.index(self.T35_TITLE), "the newest entry first")
+        self.assertEqual(text.index("## "), text.index(self.T37_TITLE), "the newest entry first")
+        self.assertLess(text.index(self.T37_TITLE), text.index(self.T35_TITLE))
+        self.assertNotIn("\n## ", text.split(self.T37_TITLE, 1)[1].split(self.T35_TITLE, 1)[0], "no entry stands between Spec T37's and Spec T35's")
         self.assertLess(text.index(self.T35_TITLE), text.index(self.T34_TITLE))
         self.assertNotIn("\n## ", text.split(self.T35_TITLE, 1)[1].split(self.T34_TITLE, 1)[0], "no entry stands between Spec T35's and Spec T34's")
         self.assertLess(text.index(self.T34_TITLE), text.index(self.T33_TITLE))
@@ -472,6 +477,21 @@ class ChangelogTest(unittest.TestCase):
         section = read("README.md")
         self.assertIn("**The estate harness learns AER360-118 and CAT-16, and never strands its estate (Spec T31, 1 November 2026).**", section)
         self.assertLess(section.index("(Spec T31, 1 November 2026).**"), section.index("**Running it.**"))
+
+    def test_the_changelog_and_the_readme_record_spec_t37(self):
+        """Spec T37 (13 December 2026): the entry names each file of the reference copy that differs and its count, and the README says it with the spec's number and date."""
+        text = read("CHANGELOG.md")
+        entry = text.split(self.T37_TITLE, 1)[1].split(self.T35_TITLE, 1)[0]
+        for words in ("`reference/estate-at-096ae1c9/`", "`reference/estate-at-096ae1c9/manifest.txt`", "`packages/shared/src/refusals.ts` 43", "`apps/server/src/services/onboarding.ts` 8",
+                      "`packages/shared/src/wire.ts` 5", "`apps/server/src/services/questioncatalog.ts` 4", "`packages/shared/src/journey.ts` 2", "`apps/server/src/routes/aer360.ts` 1",
+                      "70 replacements in all", "`_option_naming`", "`_holds_whole`", "`AnswerDoesNotFit`", "`test_the_principals_option_is_matched_whole`",
+                      "**Not verified by a run of the suite.**", "Not touched", "No secret"):
+            self.assertIn(words, entry, words)
+        section = read("README.md")
+        title = "**The reference copy names no real person and no client, and the principal's option is matched whole (Spec T37, 13 December 2026).**"
+        self.assertIn(title, section)
+        self.assertLess(section.index("(Spec T35, 13 December 2026).**"), section.index(title), "after Spec T35's paragraph")
+        self.assertLess(section.index(title), section.index("**Running it.**"))
 
     def test_the_changelog_records_spec_t29_and_hrw_2_and_names_every_change(self):
         text = read("CHANGELOG.md")

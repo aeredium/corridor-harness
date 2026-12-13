@@ -1831,7 +1831,7 @@ export interface ApproverSeatView {
   state: ApproverSeatState;
   /**
    * THE DEPARTMENT THIS PERSON IS IN NOW (Spec AER360-DEPT-1), shown after the
-   * role in the panel's own style ("Ada Lovelace, approver, Finance"). On a
+   * role in the panel's own style ("a named person, approver, Finance"). On a
    * Level 1 reader's panel only; null where the person is in no department.
    */
   department?: string | null;
@@ -2190,7 +2190,7 @@ export interface CharterChangeView {
   /** Who confirmed it, by the name the estate holds, and when — and the same moment in the reader's words. */
   confirmedBy: string;
   confirmedAt: string;
-  /** "Charter change, confirmed by Arpit Kumar on 9 Oct 2026 at 6:55 pm". */
+  /** "Charter change, confirmed by a named person on 9 Oct 2026 at 6:55 pm". */
   title: string;
   /** The read-back's *What you answered now*, line by line. */
   now: CharterChangeLine[];
@@ -2282,7 +2282,7 @@ export interface CharterChangeHomeView {
  *   that minted it. A type with no field for it is the cheapest way to keep that
  *   true across every future surface.
  *
- *   NO WORD "IMPORT" IN ANY LABEL. Nothing is imported from Anthropic — there is
+ *   NO WORD "IMPORT" IN ANY LABEL. Nothing is imported from the assistant's maker — there is
  *   no agent to export. The pairing is minted here and Claude connects to it, and
  *   the server proves that of every handout string before returning one.
  * ------------------------------------------------------------------------- */
@@ -2667,7 +2667,7 @@ export interface AgentDoorView {
 }
 
 /**
- * THE CONNECTOR'S OWN ADDRESS — the third copy row of the Claude and Anthropic
+ * THE CONNECTOR'S OWN ADDRESS — the third copy row of the Claude and the assistant's maker
  * section (spec 34, count 3).
  *
  * The two doors above are the addresses an AGENT is handed. This is the address
@@ -2830,7 +2830,7 @@ export interface AgentCornerView {
   /* --- the consolidation (the founder's walk of 24 August 2026) -----------
    *
    * "I was hoping this page was going to consolidate the agents as well as
-   * everything else regarding agents, especially subscribing to Anthropic." The
+   * everything else regarding agents, especially subscribing to the assistant's maker." The
    * four fields below are that room: what Claude costs and where the estate's
    * doors are, the twelve roles before the ceremony rather than inside it, the
    * corridor's own state, and what is honestly not here yet.

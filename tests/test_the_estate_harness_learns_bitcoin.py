@@ -1040,12 +1040,16 @@ class TheWords(unittest.TestCase):
     def test_the_changelog_records_spec_t32_first_and_names_every_change(self):
         text = read("CHANGELOG.md")
         title = "## Spec T32 — The estate harness learns that an estate holds bitcoin (14 November 2026)"
-        # Spec T35's entry (the estate harness's, 13 December 2026) is the newest; Spec T34's (Pathfinder's, 28 November 2026) and Spec T33's (Pathfinder's,
-        # 27 November 2026) the next two; this one stands directly after Spec T33's
+        # Spec T37's entry (the repair of the reference copy and of the principal's match, 13 December 2026) is the newest; Spec T35's (the estate harness's,
+        # 13 December 2026) stands directly after it; Spec T34's (Pathfinder's, 28 November 2026) and Spec T33's (Pathfinder's, 27 November 2026) the next
+        # two; this one stands directly after Spec T33's
         t33 = "## Spec T33 — The Pathfinder's owner lists the contract its agent's key delegates to (27 November 2026)"
         t34 = "## Spec T34 — The Pathfinder reads a trade made of two operations (28 November 2026)"
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
-        self.assertEqual(text.index("## "), text.index(t35), "the newest entry first")
+        t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
+        self.assertEqual(text.index("## "), text.index(t37), "the newest entry first")
+        self.assertLess(text.index(t37), text.index(t35))
+        self.assertNotIn("\n## ", text.split(t37, 1)[1].split(t35, 1)[0], "no entry stands between Spec T37's and Spec T35's")
         self.assertLess(text.index(t35), text.index(t34))
         self.assertNotIn("\n## ", text.split(t35, 1)[1].split(t34, 1)[0], "no entry stands between Spec T35's and Spec T34's")
         self.assertLess(text.index(t34), text.index(t33))
