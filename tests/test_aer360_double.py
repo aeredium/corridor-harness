@@ -5856,7 +5856,8 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         self.assertEqual(page["question"]["priorValue"], {"cents": "100"}, "the figure that arrives written: one dollar, as the value on record")
         self.assertEqual(page["question"]["note"], V14_ADDED["WO3"]["note"])
         self.assertEqual(page["question"]["part"], "The wallet’s people")
-        self.assertEqual(page["progress"]["of"], 18)
+        self.assertEqual(page["progress"]["of"], 19, "Spec T35 group 5: the 18 of Spec T11 and PN2, served behind the book's Yes at PN1 (Cora Clerk's limit)")
+        self.assertEqual(page["progress"]["of"], len(A.expected_walk("wallet_account")))
         served = [row["questionId"] for row in self.double.answers[iv]]
         self.assertEqual(served[-2:], ["WO1", "WO2"])
         wo1 = self.double.latest(iv)["WO1"]["value"]
@@ -5901,7 +5902,7 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         nobody = self.request(self.founder, "POST", "/v1/onboarding/interviews/%s/answers" % iv, {"questionId": "WO1", "value": {"choice": A.HOLDER_NO_ONE}})
         self.assertEqual(nobody.status, 200)
         self.assertEqual(nobody.json["question"]["questionId"], "WO2", "a wallet held by no one is not asked WO3")
-        self.assertEqual(nobody.json["progress"]["of"], 17)
+        self.assertEqual(nobody.json["progress"]["of"], 18, "Spec T35 group 5: the walk of 19 (PN2 behind PN1's Yes) less WO3")
 
     def test_the_tiers_two_contradictions_are_refused_at_the_read_back_in_the_specs_sentences(self):
         self.runner.enrol_by_invite(self.founder, self.link, "test")
@@ -5938,9 +5939,20 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         self.assertFalse(any(q.id in A.ADDED_IN_V14["policy"] for q in older.catalog("policy")))
         self.assertFalse(any(q.id in A.ADDED_IN_V15["policy"] for q in older.catalog("policy")))
         self.assertEqual(len(older.catalog("wallet_account")), len(A.ACCOUNT_CATALOG) - 4)
-        self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - 3 - 2 - 1, "less the three of version 14, the two of version 15 and the one of version 20 (Spec T32)")
+        self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - 3 - 2 - 4 - 1 - 1 - 1,
+                         "less the three of version 14, the two of version 15, the one of version 20 (Spec T32), and the four of version 17, the one of version 18 and the one of version 21 (Spec T35)")
+        self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - sum(len(added["policy"]) for _, added in A.ADDED_BY_VERSION), "the book's own table of versions says the same")
         self.assertFalse(any(q.id in A.ADDED_IN_V20["policy"] for q in EstateDouble().catalog("policy")), "the default estate, version 15, is never asked C9B")
-        self.assertEqual([q.id for q in EstateDouble(catalog_version=20).catalog("policy")], [q.id for q in A.POLICY_CATALOG], "an estate at version 20 is asked every question the book carries")
+        default_ids = [q.id for q in EstateDouble().catalog("policy")]
+        for later in (A.ADDED_IN_V17, A.ADDED_IN_V18, A.ADDED_IN_V21):
+            self.assertFalse(any(qid in default_ids for qid in later["policy"]), "nor what versions 17, 18 and 21 added (Spec T35)")
+        # Spec T35: the book carries version 24's catalogue, so an estate at version 20 is asked every question of it but the one version 21 added (C9C), and an
+        # estate at version 21 or later — today's, version 24 — every question the book carries
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=20).catalog("policy")], [q.id for q in A.POLICY_CATALOG if q.id not in A.ADDED_IN_V21["policy"]],
+                         "an estate at version 20 is asked every question the book carries but C9C")
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=21).catalog("policy")], [q.id for q in A.POLICY_CATALOG])
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=A.CATALOG_VERSION_ANSWERED).catalog("policy")], [q.id for q in A.POLICY_CATALOG],
+                         "an estate at the version the book answers is asked every question the book carries")
         charter = older.compile_charter("wallet_account", {qid: row["value"] for qid, row in self.double.latest(iv).items() if qid not in ("WO1", "WO2", "WO3", "WO4")}, 12)
         self.assertNotIn("holder", charter)
         self.assertNotIn("signingTiers", charter)
