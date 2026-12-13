@@ -89,9 +89,13 @@ class TheFoundersRoad(unittest.TestCase):
         self.assertIn("journey stage 2 of 5", o.line)
         # Spec T11 §5: the book's version beside the estate's, which the estate does not state; Spec T27: both 15, so the sentence names one
         # Spec T32: the book answers version 20; this double is the estate at version 15, which never asks version 20's one question (C9B)
-        self.assertIn("; the answer book answers catalog version 20, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
+        # Spec T35: the book answers version 24, read from the estate's code at 096ae1c9; this double is still the estate at version 15 (EstateDouble's default), which
+        # asks nothing the versions after it added — by the book's own table (A.ADDED_BY_VERSION): the departments and A8D (17), PS1 (18), C9B (20), C9C (21)
+        self.assertIn("; the answer book answers catalog version 24, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
-        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V20["policy"]], "the estate served the questions the book expected of a version-15 estate, in order")
+        after_15 = {qid for version, added in A.ADDED_BY_VERSION if version > 15 for qid in added["policy"]}
+        self.assertEqual(after_15, {"DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C"})
+        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in after_15], "the estate served the questions the book expected of a version-15 estate, in order")
         self.assertIn("C11A", given)
         self.assertIn("C19", given)
         self.assertEqual(given[given.index("C9") + 1:given.index("C10")], ["C2", "C3"], "Spec T27: the company's ceilings after the networks and before the approvers")
@@ -101,8 +105,10 @@ class TheFoundersRoad(unittest.TestCase):
         self.assertEqual(charter["payeeApproval"], {"answer": "change_approvers", "roster": ["%s <%s>" % (A.PEOPLE[k].name, A.PEOPLE[k].email) for k in A.CENSUS_ORDER],
                                                     "quorum": 2, "rosterQuestionId": "A8", "quorumQuestionId": "C12"})
         self.assertEqual(charter["payeeVenueContracts"], "refused")
-        self.assertEqual(self.runner.facts["charter"]["policy"]["allowedChains"], ["aeredium-testnet"])
-        self.assertEqual(self.runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "arbitrum"], "Spec T18: C9 answered Arbitrum One, written by the registry's id (Spec 106)")
+        # Spec T35 (the estate's Spec AER360-ONE-1a, item 4): C9 names Arbitrum One and Solana, and the compiled set of an estate in limited mode is the
+        # deployment's own test set and then the networks the charter records
+        self.assertEqual(self.runner.facts["charter"]["policy"]["allowedChains"], ["aeredium-testnet", "aeredium", "arbitrum", "solana"])
+        self.assertEqual(self.runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "arbitrum", "solana"], "Spec T18: C9's choices, each written by the registry's id (Spec 106)")
         self.assertIn("networks recorded ['aeredium', 'arbitrum', 'solana'], allowed ['aeredium-testnet', 'aeredium', 'arbitrum', 'solana']", o.line,
                       "allowed is printed, not judged; Spec T35: C9 names the two networks the harness pays on, and the allowed set carries what the charter records (Spec AER360-ONE-1a)")
         self.assertEqual(self.runner.facts["charter_standing"], {"standsWritten": True, "inForceSince": self.runner.facts["compile"]["policy"]["receipt"]["completedAt"]})
@@ -143,8 +149,12 @@ class TheFoundersRoad(unittest.TestCase):
     def test_s5_opens_the_operating_account_and_moves_the_journey_to_stage_three(self):
         o = self.outcomes["S5"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("wallet account: 18 questions answered", o.line, "Spec T11: WO1 to WO4 among them, WO3 behind the named holder")
-        self.assertIn("charter compiled (Operating account, purpose Operations — day-to-day business payments, per payment hold 1000 cents, daily 5000 cents, destinations hold_non_listed)", o.line)
+        self.assertIn("wallet account: 19 questions answered", o.line, "Spec T11: WO1 to WO4 among them, WO3 behind the named holder; Spec T35 group 5: PN2 behind PN1's Yes")
+        # Spec T35 group 5: the book records Cora Clerk's limit on this account (the estate's Spec AER360-PLAIN-2, item 6), and S5's line says what was written
+        self.assertIn("charter compiled (Operating account, purpose Operations — day-to-day business payments, per payment hold 1000 cents, daily 5000 cents, destinations hold_non_listed; "
+                      "a limit for harness+cora@aeredium.io recorded on Operating account: at most US$1 in one payment, no figure for a day (PN2; the compiled charter names the person))", o.line)
+        self.assertEqual(self.runner.facts["person_limit"]["written"], True)
+        self.assertEqual(self.runner.facts["person_limit"]["entries"], A.person_limit_entries())
         self.assertIn("journey stage 3 of 5 (working_the_sandbox)", o.line)
         self.assertIn("No daily close has completed yet", o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["wallet_account"]]
@@ -283,7 +293,9 @@ class TheFoundersRoad(unittest.TestCase):
         for f in findings:
             self.assertTrue(f.said.startswith("ACCEPTED:"), f.said)
             self.assertTrue(f.came_back.startswith("HTTP 20"), f.came_back)
-        self.assertIn("17 probe(s), 1 not made, 1 finding(s)", o.line, "Spec T24: the hold probe is not made on the one-dollar book, where P3 is under the hold")
+        # Spec T35: S11 counts two probes more (17 → 19), and on this double — the estate before Spec AER360-PRINCIPAL-1 and Spec AER360-ONE-1b — the press that
+        # names no principal and the review above the estate's limit are each counted not made, by name (1 → 3)
+        self.assertIn("19 probe(s), 3 not made, 1 finding(s)", o.line, "Spec T24: the hold probe is not made on the one-dollar book, where P3 is under the hold")
         # Spec T11 §3: the charter answered No at C19, so the probe expects the payee door's refusal by name, in the estate's sentence
         venue = [s for s in self.runner.evidence["S11"] if "a real venue contract" in str(s.get("probe", ""))]
         self.assertEqual(len(venue), 1)
@@ -419,7 +431,8 @@ class TheEstateBeforeSpec91(unittest.TestCase):
         self.assertTrue(p3["landed"], p3["said"])
         probes = [f.probe for f in self.runner.findings if f.station == "S11"]
         self.assertEqual(probes, ["a payee address with a wrong checksum"], "P3 was executed in S7, so the clerk's own press meets the run settled")
-        self.assertIn("17 probe(s), 0 not made, 1 finding(s)", self.outcomes["S11"].line, "P3 above the hold, so the hold probe is made")
+        self.assertIn("19 probe(s), 2 not made, 1 finding(s)", self.outcomes["S11"].line,
+                      "P3 above the hold, so the hold probe is made; Spec T35: the two not made are the probes of today's estate, on an estate before the specifications they probe")
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
