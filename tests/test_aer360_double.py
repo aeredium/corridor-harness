@@ -375,8 +375,8 @@ STATUS = {
     "CHARTER_CHANGE_WAITING": 409, "CHARTER_CHANGE_NOT_LISTED": 404,
     # Spec T35 (refusals.ts at 096ae1c9): a wallet with no principal, a payment above the estate's own limit, and a named person's limits — each 422
     "WALLET_PRINCIPAL_REQUIRED": 422, "SANDBOX_PAYMENT_CEILING": 422, "PERSON_LIMIT_EXCEEDED": 422, "PERSON_LIMIT_SIGN_IN_UNNAMED": 422,
-    # Spec T36: the payee door of today's estate refuses an address that does not spell its own checksum (the run of 13 December 2026 on production, kept in
-    # the reference folder, heard it at S11). The code and its sentence are refusals.ts's at 096ae1c9; its status is not among the reference files, so the
+    # Spec T36: the payee door of today's estate refuses an address that does not spell its own checksum (the run of 13 December 2026 on production
+    # heard it at S11; its output is not kept in this repository). The code and its sentence are refusals.ts's at 096ae1c9; its status is not among the reference files, so the
     # 422 here is this double's own, the status of the door's other judgments on an address (ADDRESS_MALFORMED): the harness holds the probe to a refusal
     # that says why, whatever its status
     "ADDRESS_CHECKSUM_MISMATCH": 422,
@@ -3897,7 +3897,7 @@ class EstateDouble:
                               {"field": "address", "chain": a["chain"], "address": address, "expected": expected}, provenance={"source": "chain_registry", "reference": a["chain"]})
             if self.today and a["chain"] != "solana":
                 # Spec T36 — TODAY'S ESTATE CHECKS THE CHECKSUM (refusals.ts ADDRESS_CHECKSUM_MISMATCH at 096ae1c9, the estate's spec 88, count 4; and the harness's
-                # own run on production of 13 December 2026, in the reference folder: "a payee address with a wrong checksum: ADDRESS_CHECKSUM_MISMATCH: This
+                # own run on production of 13 December 2026, whose output is not kept here: "a payee address with a wrong checksum: ADDRESS_CHECKSUM_MISMATCH: This
                 # address does not match its own checksum…"). An EVM address written in both cases carries a checksum, and one that does not spell its own is
                 # refused before anything is saved; an address in one case alone carries none and is judged by its shape, as before. The estate of the older
                 # suites (the default double) lower-cased and saved such an address, which is the finding those suites hold at S11.

@@ -1,7 +1,9 @@
 # The estate, aeredium/AERAccounts, at main 096ae1c9 (tree 5fffc276), 12 December 2026: what the estate harness was taught from (Spec T35).
 # Each file is the estate's own, byte for byte, with one exception: one person's name is replaced by "a named person" (or "a client company")
 # in three files, because this repository forbids it in any tracked file: docs/specs/aer360-cat-16-amendment-the-derived-week-and-month-compile-into-no-rule.md (1), packages/shared/src/journey.ts (1), packages/shared/src/refusals.ts (4).
-# The last entry is the whole output of the estate harness's run on production of 13 December 2026.
+# The whole output of the estate harness's run on production of 13 December 2026 stood here as the last entry and was taken out on the owner's
+# ruling of that day, after the security reading of pull request 36: an output file is never committed, and it named the estate's identifiers.
+# What the harness was taught from that run is said in the tests' own words, with no identifier.
 # git blob id, two spaces, path:
 b05e9a9d9affef2b475a9599a3e059b025fbe030  apps/server/src/routes/actions.ts
 48a5ca9db444a47e68a6f9eddf28a644166b4bc9  apps/server/src/routes/aer360.ts
@@ -23,4 +25,3 @@ dcb396ca4f765f56b62318758d1dd8d038d0af17  packages/shared/src/journey.ts
 26e5f3ead68c16e86fbb1dfb50a06f1a7ff2ad1c  packages/shared/src/realm.ts
 09fb36d0a27f5a2a4c77fc665db6ba1ef40a3639  packages/shared/src/refusals.ts
 c61142f57bd43a876891ebaf9e9a4b91b3180339  packages/shared/src/wire.ts
-1ce34af2811fa91ad8088dd6fa6acd3919e654ef  the-harness-run-of-13-december-2026.txt
