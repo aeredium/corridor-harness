@@ -44,12 +44,39 @@ def fixture_lines():
         return json.load(handle)
 
 
+# Spec T36: THE READ-BACK OF 1 NOVEMBER IS A FROZEN RECORD, and it stays as the estate said it that day — its first line "This estate opens in the
+# sandbox.", its figure's line headed "…in the sandbox", its C9 line "Arbitrum One". What reads it is the live auditor, taught today's estate by Spec
+# T35, so the tests below say what today's book finds on that record: none of the three findings Spec T31 cured, and one the estate has earned since —
+# the first line, which its Spec AER360-PLAIN-2 reworded (realm.ts sandboxReadBackSentence, in reference/estate-at-096ae1c9/).
+FIRST_LINE_PROBE = "read-back: the estate's state, said first"
+FIRST_LINE_ON_1_NOVEMBER = "This estate opens in the sandbox."
+# What the auditor prints of that record and matches against nothing, in the order it meets them (S10's notes): what each ceiling becomes — in limited
+# mode the sentence is composed by a file that is not among the reference files — and the figure's line beside C3, which is expected only beside a
+# figure above an estate's own limit, and the record names none
+PRINTED_ON_THE_RECORD = ["read-back (policy) of C2: what the company ceiling becomes",
+                         "read-back (policy) of C3: what this figure does while your estate is in limited mode",
+                         "read-back (policy) of C3: what the daily total becomes"]
+
+
 def book_answers(interview_type="policy"):
     """
-    The answers as the harness records them, with no prompt, so the fixture's shorthand prompts are compared with nothing — for the walk of an estate
-    before catalog version 20: the read-back of 1 November is such an estate's and never asked version 20's one question (C9B, Spec T32).
+    The answers the harness gave the estate of 1 November, with no prompt, so the fixture's shorthand prompts are compared with nothing: the walk of
+    an estate at catalog version 15 — it never asked what the versions after it added (A.ADDED_BY_VERSION: the departments and A8D, PS1, C9B, C9C) —
+    each answer the book's, but C9's. The book named Arbitrum One alone that day, and Solana beside it since Spec T35; the record's C9 line is that
+    day's, so the answer it is held to is that day's.
     """
-    return [(q.id, A.ANSWERS[interview_type][q.id], "", q.kind) for q in A.expected_walk(interview_type) if q.id not in A.ADDED_IN_V20[interview_type]]
+    later = {qid for version, added in A.ADDED_BY_VERSION if version > 15 for qid in added[interview_type]}
+    on_that_day = {"policy": {"C9": {"choices": ["Arbitrum One"]}}}.get(interview_type, {})
+    return [(q.id, on_that_day.get(q.id, A.ANSWERS[interview_type][q.id]), "", q.kind) for q in A.expected_walk(interview_type) if q.id not in later]
+
+
+def findings_of(found):
+    """The findings proper: an entry the auditor marks not_compared is a line it printed and judged nothing of, which S10 writes as a note."""
+    return [f for f in found if not f.get("not_compared")]
+
+
+def printed_of(found):
+    return [f["probe"] for f in found if f.get("not_compared")]
 
 
 def ids_of(lines):
@@ -60,21 +87,44 @@ class TheBookLearnsCat16(unittest.TestCase):
     """§1.3: the book's lines beside C2, C3 and O1, and the read-back of 1 November held to them."""
 
     def test_the_book_speaks_the_lines_of_1_november_in_their_order(self):
-        c2 = A.lines_beside("policy", "C2", A.POLICY_ANSWERS["C2"], A.POLICY_ANSWERS["C3"], sandbox=True, amending=True)
-        self.assertEqual(c2, [{"questionId": "C2_WRITTEN", "prompt": "What the company ceiling becomes", "spoken": C2_WRITTEN_ON_1_NOVEMBER}])
-        c3 = A.lines_beside("policy", "C3", A.POLICY_ANSWERS["C3"], A.POLICY_ANSWERS["C2"], sandbox=True, amending=True)
+        """
+        Spec T36, after Spec T35 — THE ORDER OF 1 NOVEMBER STANDS, AND THE BOOK SPEAKS IT BY THE ESTATE'S OWN LIMIT. The lines and their order are Spec
+        AER360-CAT-16's still (services/onboarding.ts readback at 096ae1c9: the figure's line, the derived week and month, what the ceiling becomes). What
+        the estate's Spec AER360-ONE-1b moved is the bound of the first — a figure above the estate's own limit for one transaction, where it was a
+        figure above the sandbox's US$100 — and its heading and sentence (realm.ts figureRecordedSentence); and in limited mode the book gives no
+        sentence for what a ceiling becomes (it is composed by a file that is not among the reference files), keeping the sentence of 1 November as
+        the record of what the estate said that day.
+        """
+        on_1_november = A.ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS  # the bound of that day, US$100, standing in as an estate's limit of the same figure
+        c2 = A.lines_beside("policy", "C2", A.POLICY_ANSWERS["C2"], A.POLICY_ANSWERS["C3"], sandbox=True, amending=True, limit_cents=on_1_november)
+        self.assertEqual(c2, [{"questionId": "C2_WRITTEN", "prompt": "What the company ceiling becomes", "spoken": None}], "its place and heading held; its sentence printed, not matched")
+        c3 = A.lines_beside("policy", "C3", A.POLICY_ANSWERS["C3"], A.POLICY_ANSWERS["C2"], sandbox=True, amending=True, limit_cents=on_1_november)
         self.assertEqual([l["questionId"] for l in c3], ["SANDBOX_FIGURE", "DERIVED_WEEK_MONTH", "C3_WRITTEN"], "C3_WRITTEN three lines after C3")
-        self.assertEqual(c3[0], {"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in the sandbox",
-                                 "spoken": "Recorded as your production figure. In the sandbox this is replaced by US$100."})
+        self.assertEqual(c3[0], {"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in limited mode",
+                                 "spoken": "Recorded for production mode. Until then, one transaction may not exceed your estate’s limit of US$100."})
         self.assertEqual(c3[1]["spoken"], DERIVED_ON_1_NOVEMBER)
-        self.assertTrue(c3[2]["spoken"].startswith("Recorded as your production figure: US$1,000 per day. While your estate is in the sandbox,"), c3[2]["spoken"])
-        # C2's figure is the allowance itself, not above it, so no sandbox figure's line stands beside it (sandboxFigureRecorded: cents > allowance)
+        self.assertIsNone(c3[2]["spoken"])
+        self.assertEqual(c3[2]["prompt"], "What the daily total becomes")
+        # the sentence of 1 November is kept in the book as the record of what the estate said until its Spec AER360-ONE-1b, word for word
+        self.assertEqual(A.sandbox_ceiling_read_back_sentence("perPayment", A.POLICY_ANSWERS["C2"]["cents"]), C2_WRITTEN_ON_1_NOVEMBER)
+        self.assertTrue(A.sandbox_ceiling_read_back_sentence("perDay", A.POLICY_ANSWERS["C3"]["cents"]).startswith(
+            "Recorded as your production figure: US$1,000 per day. While your estate is in the sandbox,"))
+        # C2's figure is that limit itself, not above it, so no figure's line stands beside it (cents > limit)
         self.assertNotIn("SANDBOX_FIGURE", [l["questionId"] for l in c2])
-        # the wallet account's daily figure (O1, US$50) derives its week and month, and is within the allowance
-        self.assertEqual(A.lines_beside("wallet_account", "O1", A.ACCOUNT_ANSWERS["O1"], sandbox=True), [
-            {"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one",
-             "spoken": "US$50 per day, so US$350 per week and US$1,550 per month. To change the weekly or monthly figure, change the daily figure."}])
-        self.assertEqual(A.lines_beside("wallet_account", "O2", A.ACCOUNT_ANSWERS["O2"], sandbox=True), [], "the per-payment hold, US$10, is within the allowance")
+        # with the limit an estate carries today, two dollars, the figure's line stands beside C2 as well, before what the ceiling becomes
+        self.assertEqual([l["questionId"] for l in A.lines_beside("policy", "C2", A.POLICY_ANSWERS["C2"], A.POLICY_ANSWERS["C3"], sandbox=True, limit_cents=200)],
+                         ["SANDBOX_FIGURE", "C2_WRITTEN"])
+        # and where no limit is in hand nothing is said of a figure nobody read: the derived line and the ceiling's alone
+        self.assertEqual([l["questionId"] for l in A.lines_beside("policy", "C3", A.POLICY_ANSWERS["C3"], A.POLICY_ANSWERS["C2"], sandbox=True)], ["DERIVED_WEEK_MONTH", "C3_WRITTEN"])
+        # the wallet account's daily figure (O1, US$50) derives its week and month, and is within a limit of US$100
+        derived_o1 = {"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one",
+                      "spoken": "US$50 per day, so US$350 per week and US$1,550 per month. To change the weekly or monthly figure, change the daily figure."}
+        self.assertEqual(A.lines_beside("wallet_account", "O1", A.ACCOUNT_ANSWERS["O1"], sandbox=True, limit_cents=on_1_november), [derived_o1])
+        self.assertEqual(A.lines_beside("wallet_account", "O1", A.ACCOUNT_ANSWERS["O1"], sandbox=True), [derived_o1], "and where no limit is in hand")
+        self.assertEqual(A.lines_beside("wallet_account", "O2", A.ACCOUNT_ANSWERS["O2"], sandbox=True, limit_cents=on_1_november), [], "the per-payment hold, US$10, is within a limit of US$100")
+        # above the estate's two dollars, each is told the figure's line first (the finding of 13 December 2026, which was the book's: Spec T35 group 4)
+        self.assertEqual([l["questionId"] for l in A.lines_beside("wallet_account", "O1", A.ACCOUNT_ANSWERS["O1"], sandbox=True, limit_cents=200)], ["SANDBOX_FIGURE", "DERIVED_WEEK_MONTH"])
+        self.assertEqual([l["questionId"] for l in A.lines_beside("wallet_account", "O2", A.ACCOUNT_ANSWERS["O2"], sandbox=True, limit_cents=200)], ["SANDBOX_FIGURE"])
         self.assertEqual(A.lines_beside("wallet_account", "O1", {"cents": None}, sandbox=True)[0]["spoken"],
                          "No daily figure is written, so no weekly or monthly figure is derived from it. Write a daily figure and the weekly and monthly figures follow, "
                          "seven and thirty-one times it.")
@@ -88,28 +138,50 @@ class TheBookLearnsCat16(unittest.TestCase):
         lines = read["lines"]
         ids = ids_of(lines)
         self.assertEqual(ids[ids.index("C2"):ids.index("C3") + 4], ["C2", "C2_WRITTEN", "C3", "SANDBOX_FIGURE", "DERIVED_WEEK_MONTH", "C3_WRITTEN"])
+        self.assertEqual(next(l for l in lines if l["questionId"] == "REALM")["spoken"], FIRST_LINE_ON_1_NOVEMBER, "the record is as the estate said it that day")
         for amending in (True, False, None):  # in the sandbox the form does not depend on what stood before
-            self.assertEqual(H.audit_readback("policy", book_answers(), lines, amending, realm=read["realm"]), [], amending)
-        self.assertEqual(H.audit_readback("policy", book_answers(), lines, True), [], "the realm read off the read-back's own first line where none was recorded")
+            heard = H.audit_readback("policy", book_answers(), lines, amending, realm=read["realm"])
+            found = findings_of(heard)
+            # none of the three findings of the runs of 31 October and 1 November: nothing is found of C2, of C3 or of the lines beside them
+            self.assertEqual([f["probe"] for f in found if "C2" in f["probe"] or "C3" in f["probe"]], [], amending)
+            # Spec T36: what today's book does find on that record is the one thing the estate has changed since that it can tell — its first line
+            self.assertEqual([f["probe"] for f in found], [FIRST_LINE_PROBE], amending)
+            self.assertEqual(found[0]["said"], "the read-back's REALM line says %r" % FIRST_LINE_ON_1_NOVEMBER)
+            self.assertEqual(found[0]["expected"], A.sandbox_read_back_sentence(None))
+            self.assertEqual(printed_of(heard), PRINTED_ON_THE_RECORD, amending)
+        heard = H.audit_readback("policy", book_answers(), lines, True)
+        self.assertEqual(([f["probe"] for f in findings_of(heard)], printed_of(heard)), ([FIRST_LINE_PROBE], PRINTED_ON_THE_RECORD),
+                         "the realm read off the read-back's own first line where none was recorded")
 
     def test_the_book_of_before_is_gone_and_a_line_the_estate_speaks_otherwise_is_still_a_finding(self):
         read = fixture_lines()
+        # Spec T36, after Spec T35: the sentence the book expected before Spec T31, said in limited mode, is no longer matched there — it is printed, in the
+        # estate's words — so it raises nothing beyond the record's own first line; where the book still tells a line from another, it is a finding (below)
         old = [dict(l, spoken=WRITTEN_C2) if l["questionId"] == "C2_WRITTEN" else l for l in read["lines"]]
-        found = H.audit_readback("policy", book_answers(), old, True, realm="sandbox")
-        self.assertEqual([(f["probe"], f["said"]) for f in found], [("read-back (policy) of C2: what the company ceiling becomes", "the read-back's C2_WRITTEN line says %r" % WRITTEN_C2)])
-        # the two lines CAT-16 put between C3 and C3_WRITTEN are the book's now: without them, each is missing and C3_WRITTEN stands in the wrong place
+        heard = H.audit_readback("policy", book_answers(), old, True, realm="sandbox")
+        self.assertEqual([f["probe"] for f in findings_of(heard)], [FIRST_LINE_PROBE])
+        self.assertEqual(printed_of(heard), PRINTED_ON_THE_RECORD)
+        self.assertTrue(next(f for f in heard if f.get("not_compared"))["said"].startswith("printed, not matched — the estate says (C2_WRITTEN): %r" % WRITTEN_C2))
+        # the derived week and month CAT-16 put between C3 and C3_WRITTEN is the book's: without it and the figure's line, it is missing and C3_WRITTEN stands
+        # in the wrong place. The figure's line is the book's beside a figure above the estate's own limit, so it is missing where a limit is in hand
         without = [l for l in read["lines"] if l["questionId"] not in ("SANDBOX_FIGURE", "DERIVED_WEEK_MONTH")]
-        probes = [f["probe"] for f in H.audit_readback("policy", book_answers(), without, True, realm="sandbox")]
-        self.assertEqual(probes, ["read-back (policy) of C3: what this figure does while your estate is in the sandbox",
+        probes = [f["probe"] for f in findings_of(H.audit_readback("policy", book_answers(), without, True, realm="sandbox"))]
+        self.assertEqual(probes, [FIRST_LINE_PROBE,
                                   "read-back (policy) of C3: the weekly and monthly figures, derived from this one",
                                   "read-back (policy) of C3: what the daily total becomes (where it stands)"])
+        with_a_limit = findings_of(H.audit_readback("policy", book_answers(), without, True, realm="sandbox", limit_cents=A.ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS))
+        self.assertEqual([f["probe"] for f in with_a_limit], [FIRST_LINE_PROBE,
+                                                              "read-back (policy) of C3: what this figure does while your estate is in limited mode",
+                                                              "read-back (policy) of C3: the weekly and monthly figures, derived from this one",
+                                                              "read-back (policy) of C3: what the daily total becomes (where it stands)"])
+        self.assertEqual(with_a_limit[3]["expected"], "the line directly after C3's line and its SANDBOX_FIGURE and DERIVED_WEEK_MONTH lines")
         # a synthetic line the book carries, moved, is found where it stands
         moved = [l for l in read["lines"] if l["questionId"] != "DERIVED_WEEK_MONTH"] + [next(l for l in read["lines"] if l["questionId"] == "DERIVED_WEEK_MONTH")]
         probes = [f["probe"] for f in H.audit_readback("policy", book_answers(), moved, True, realm="sandbox")]
         self.assertIn("read-back (policy) of C3: the weekly and monthly figures, derived from this one (where it stands)", probes)
         # an answer's line the book does not know remains a finding, as before
         extra = read["lines"] + [{"questionId": "C4W", "prompt": "…", "spoken": "US$7,000 and 00 cents."}]
-        self.assertEqual([f["probe"] for f in H.audit_readback("policy", book_answers(), extra, True, realm="sandbox")], ["read-back (policy) of C4W"])
+        self.assertEqual([f["probe"] for f in findings_of(H.audit_readback("policy", book_answers(), extra, True, realm="sandbox"))], ["read-back (policy) of C4W", FIRST_LINE_PROBE])
 
     def test_the_sentences_are_the_estates(self):
         self.assertEqual(A.ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS, 10000, "realm.ts SANDBOX_PAYMENT_CEILING_USD_CENTS at a80ac13: ruling four, US$100 — the record of it; the estate's "
