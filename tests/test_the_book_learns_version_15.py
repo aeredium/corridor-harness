@@ -78,6 +78,33 @@ def ceiling_findings(runner):
     return [f for f in runner.findings if f.station == "S10" and ("C2" in f.probe or "C3" in f.probe or "ceiling" in f.probe)]
 
 
+# SPEC T36 (13 December 2026), ON WHAT THIS FILE HOLDS SINCE SPEC T35. The book is the live one and answers catalog version 24; the doubles here are
+# estates that ASK what version 15 (or 14) asked, which is the double's dial and not the book's. The read-back book was taught today's estate, read
+# at 096ae1c9 in reference/estate-at-096ae1c9/, and two things of it reach this file:
+#
+#   IN LIMITED MODE THE SENTENCE OF A CEILING'S LINE IS PRINTED AND NOT MATCHED. services/onboarding.ts still lays C2_WRITTEN and C3_WRITTEN where it
+#   laid them, under the headings it gave them, and the auditor holds both; the sentence is composed by services/charterceilings.ts from the estate's
+#   realm and its own limit (onboarding.ts hands it both since Spec AER360-ONE-1b), and that file is not among the reference files. So what Spec T31
+#   matched word for word in the sandbox ("Recorded as your production figure: …") is today a line of S10's notes, and the tests that held the
+#   sentence there hold it now where the book still carries one: on a read-back said for the stored realm `live`.
+#
+#   THE FIGURE'S LINE STANDS BESIDE A FIGURE ABOVE THE ESTATE'S OWN LIMIT, and where this run read no limit — these doubles state none — one standing
+#   directly after a figure's own line is printed as a reading, neither expected nor refused.
+#
+# An entry the auditor marks not_compared is such a printed line: S10 writes it as a note and never as a finding.
+PRINTED_C2 = "read-back (policy) of C2: what the company ceiling becomes"
+PRINTED_FIGURE_BESIDE_C3 = "read-back (policy) of C3: what this figure does while your estate is in limited mode"
+PRINTED_C3 = "read-back (policy) of C3: what the daily total becomes"
+NO_LINE_EXPECTED_C2 = "a line (C2_WRITTEN) headed 'What the company ceiling becomes', in the estate's own words"
+NO_LINE_EXPECTED_C3 = "a line (C3_WRITTEN) headed 'What the daily total becomes', in the estate's own words"
+DERIVED_C3 = "US$1,000 per day, so US$7,000 per week and US$31,000 per month. To change the weekly or monthly figure, change the daily figure."  # derivedvolumes.ts, for the book's C3
+
+
+def printed_not_matched(line_id, spoken):
+    """How the auditor's note for a ceiling's line in limited mode begins: the estate's own words, quoted whole."""
+    return "printed, not matched — the estate says (%s): %r; in limited mode this sentence is composed by services/charterceilings.ts" % (line_id, spoken)
+
+
 class TheReadBackSentenceIsTheEstates(unittest.TestCase):
     """ceilingReadBackSentence, word for word, in the harness's re-statement and in the double's, held to the estate's literals."""
 
@@ -126,7 +153,8 @@ class AFreshEstateAtVersion15(unittest.TestCase):
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("policy interview: 25 questions answered", o.line)
         # Spec T32: the book answers version 20 since; the estate of this test stands at 15 and is never asked version 20's one question
-        self.assertIn("; the answer book answers catalog version 20, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
+        # Spec T35: the book answers version 24 since, read from the estate's code at 096ae1c9; the estate of this test still asks what version 15 asked
+        self.assertIn("; the answer book answers catalog version 24, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
         self.assertNotIn("asks neither", o.line, "the book's version and the interview's agree, so the sentence names one")
         given = {q: (value, prompt, kind) for q, value, prompt, kind in self.runner.facts["answers"]["policy"]}
         self.assertEqual(given["C2"], ({"cents": "10000"}, "Is there an amount so large that no one in this company should ever make a payment of it — no approval, no exception?", "money"))
@@ -151,7 +179,15 @@ class AFreshEstateAtVersion15(unittest.TestCase):
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertEqual(ceiling_findings(self.runner), [])
         self.assertFalse(any("form was not judged" in n for n in self.runner.notes["S10"]))
-        self.assertEqual(H.audit_readback("policy", self.runner.facts["answers"]["policy"], lines_of(self.runner), False), [])
+        # Spec T36: the auditor finds nothing, and prints without matching the three lines it cannot judge in limited mode — what each ceiling becomes
+        # (the sentence is not among the reference files) and the figure's line beside C3 (this run read no limit of the estate's) — each a note of S10's
+        heard = H.audit_readback("policy", self.runner.facts["answers"]["policy"], lines_of(self.runner), False)
+        self.assertEqual([f for f in heard if not f.get("not_compared")], [])
+        self.assertEqual([f["probe"] for f in heard if f.get("not_compared")], [PRINTED_C2, PRINTED_FIGURE_BESIDE_C3, PRINTED_C3])
+        self.assertTrue(heard[0]["said"].startswith(printed_not_matched("C2_WRITTEN", SANDBOX_C2)), heard[0]["said"])
+        notes = self.runner.notes["S10"]
+        for probe in (PRINTED_C2, PRINTED_FIGURE_BESIDE_C3, PRINTED_C3):
+            self.assertEqual(len([n for n in notes if n.startswith(probe + ": ")]), 1, "S10 wrote it as a note, once: %s" % probe)
 
     def test_the_charter_carries_the_two_figures_and_s10_compares_them(self):
         charter = self.runner.facts["charter"]["policy"]
@@ -204,18 +240,26 @@ class AnEstateBeforeCat16(unittest.TestCase):
         cls.runner, cls.outcomes = run(cls.double, tempfile.mkdtemp())
 
     def test_the_written_form_in_the_sandbox_is_five_findings_in_the_estates_words(self):
+        """
+        Spec T36, after Spec T35 — THE NAME COUNTS THE FINDINGS OF SPEC T31'S BOOK, FIVE; TODAY'S BOOK FINDS TWO AND PRINTS TWO. Of the five, two were the
+        estate's sentences for what a ceiling becomes, said in the sandbox as "Written to the signing platform…": in limited mode that sentence is printed
+        and not matched since Spec T35 (it is composed by a file that is not among the reference files), so each is a note carrying the estate's words.
+        One was the figure's line missing beside C3: it is expected beside a figure above the estate's own limit, and this estate states none. The two
+        that stand are the ones the reference files still carry: the derived week and month missing beside the daily figure (Spec AER360-CAT-16), and
+        C3_WRITTEN standing one line early for want of it.
+        """
         self.assertEqual(self.outcomes["S10"].outcome, H.FAIL, self.outcomes["S10"].line)
         found = ceiling_findings(self.runner)
         self.assertEqual([f.probe for f in found], [
-            "read-back (policy) of C2: what the company ceiling becomes",
-            "read-back (policy) of C3: what this figure does while your estate is in the sandbox",
             "read-back (policy) of C3: the weekly and monthly figures, derived from this one",
-            "read-back (policy) of C3: what the daily total becomes",
             "read-back (policy) of C3: what the daily total becomes (where it stands)"])
-        self.assertEqual((found[0].expected, found[0].said), (SANDBOX_C2, "the read-back's C2_WRITTEN line says %r" % WRITTEN_C2))
-        self.assertEqual(found[1].said, "the read-back carries no line (SANDBOX_FIGURE) saying what this figure does while your estate is in the sandbox")
-        self.assertEqual(found[3].said, "the read-back's C3_WRITTEN line says %r" % WRITTEN_C3)
-        self.assertEqual(found[4].expected, "the line directly after C3's line and its SANDBOX_FIGURE and DERIVED_WEEK_MONTH lines")
+        self.assertEqual((found[0].expected, found[0].said), (DERIVED_C3, "the read-back carries no line (DERIVED_WEEK_MONTH) saying the weekly and monthly figures, derived from this one"))
+        self.assertEqual(found[1].expected, "the line directly after C3's line and its DERIVED_WEEK_MONTH line")
+        # the two sentences of before Spec AER360-CAT-16, in the estate's words, each printed once in S10's notes and matched against nothing
+        notes = self.runner.notes["S10"]
+        self.assertEqual(len([n for n in notes if n.startswith("%s: %s" % (PRINTED_C2, printed_not_matched("C2_WRITTEN", WRITTEN_C2)))]), 1, notes)
+        self.assertEqual(len([n for n in notes if n.startswith("%s: %s" % (PRINTED_C3, printed_not_matched("C3_WRITTEN", WRITTEN_C3)))]), 1, notes)
+        self.assertFalse(any(n.startswith(PRINTED_FIGURE_BESIDE_C3) for n in notes), "this estate says no figure's line, and none is expected where no limit was read")
         account = [f.probe for f in self.runner.findings if f.station == "S10" and f.probe.startswith("read-back (wallet_account)")]
         self.assertEqual(account, ["read-back (wallet_account) of O1: the weekly and monthly figures, derived from this one"])
 
@@ -233,10 +277,13 @@ class AVersion14Estate(unittest.TestCase):
         o = self.outcomes["S3"]
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("policy interview: 23 questions answered", o.line)
-        self.assertIn("; the answer book answers catalog version 20, and the estate served 23 question(s), every one known to the book%s (%s)" % (
+        # Spec T35: the book answers version 24; the clause still names the version this interview's questions show, 14
+        self.assertIn("; the answer book answers catalog version 24, and the estate served 23 question(s), every one known to the book%s (%s)" % (
             VERSION_14_CLAUSE, H.ESTATE_STATES_NO_CATALOG_VERSION), o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
-        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V15["policy"] + A.ADDED_IN_V20["policy"]])
+        after_14 = {qid for version, added in A.ADDED_BY_VERSION if version > 14 for qid in added["policy"]}
+        self.assertEqual(after_14, {"C2", "C3", "DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C"}, "what versions 15, 17, 18, 20 and 21 added, by the book's own table")
+        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in after_14])
 
     def test_the_read_back_carries_no_ceiling_line_and_s10_expects_none(self):
         self.assertFalse(any(l["questionId"] in ("C2", "C3", "C2_WRITTEN", "C3_WRITTEN") for l in lines_of(self.runner)))
@@ -265,8 +312,16 @@ class TheReadBackHeldToTheTwoLines(unittest.TestCase):
         cls.answers = cls.runner.facts["answers"]["policy"]
         cls.lines = lines_of(cls.runner)
 
+    def heard(self, lines, amending=False, realm=None):
+        """Everything the auditor returns that names C2 or C3: the findings, and the lines it printed and did not match."""
+        return [f for f in H.audit_readback("policy", self.answers, lines, amending, realm=realm) if "C2" in f["probe"] or "C3" in f["probe"]]
+
     def audit(self, lines, amending=False):
-        return [f for f in H.audit_readback("policy", self.answers, lines, amending) if "C2" in f["probe"] or "C3" in f["probe"]]
+        """The findings proper that name C2 or C3 (Spec T36: a line the auditor printed and did not match is S10's note, and is read by `printed`)."""
+        return [f for f in self.heard(lines, amending) if not f.get("not_compared")]
+
+    def printed(self, lines, amending=False):
+        return [f for f in self.heard(lines, amending) if f.get("not_compared")]
 
     def live(self, written_c2, written_c3):
         """The same read-back as the live realm says it (no realm line, no sandbox figure's line), each ceiling's line in the words given."""
@@ -279,18 +334,30 @@ class TheReadBackHeldToTheTwoLines(unittest.TestCase):
 
     def test_a_read_back_without_the_two_lines_is_two_findings(self):
         found = self.audit([l for l in self.lines if l["questionId"] not in ("C2_WRITTEN", "C3_WRITTEN")])
+        # Spec T35: in limited mode the book carries each line's place and heading and not its sentence, so what was expected is said as that
         self.assertEqual([(f["probe"], f["expected"], f["said"]) for f in found], [
-            ("read-back (policy) of C2: what the company ceiling becomes", SANDBOX_C2, "the read-back carries no line (C2_WRITTEN) saying what the company ceiling becomes"),
-            ("read-back (policy) of C3: what the daily total becomes", SANDBOX_C3, "the read-back carries no line (C3_WRITTEN) saying what the daily total becomes")])
+            ("read-back (policy) of C2: what the company ceiling becomes", NO_LINE_EXPECTED_C2, "the read-back carries no line (C2_WRITTEN) saying what the company ceiling becomes"),
+            ("read-back (policy) of C3: what the daily total becomes", NO_LINE_EXPECTED_C3, "the read-back carries no line (C3_WRITTEN) saying what the daily total becomes")])
 
     def test_a_figure_other_than_the_books_is_a_finding_carrying_the_estates_words(self):
-        other = SANDBOX_C2.replace("US$100 per payment. While", "US$1,000 per payment. While")
-        found = self.audit([dict(l, spoken=other) if l["questionId"] == "C2_WRITTEN" else l for l in self.lines])
+        # Spec T36, after Spec T35: the sentence of a ceiling's line is matched where the book carries one — on a read-back said for the stored realm `live`
+        # (charterceilings.ts as Spec T31 read it at a80ac13) — and there a figure other than the book's is the finding it was, carrying the estate's words
+        other = WRITTEN_C2.replace("US$100.", "US$1,000.")
+        found = [f for f in self.heard(self.live(other, WRITTEN_C3), False, realm="live") if not f.get("not_compared")]
         self.assertEqual([(f["probe"], f["sent"], f["expected"], f["said"]) for f in found], [
-            ("read-back (policy) of C2: what the company ceiling becomes", {"cents": "10000"}, SANDBOX_C2, "the read-back's C2_WRITTEN line says %r" % other)])
-        # Spec T31 §1.3: the sentence the book expected before Spec AER360-CAT-16 is a finding in the sandbox, whatever stood before
-        written_in_the_sandbox = self.audit([dict(l, spoken=WRITTEN_C3) if l["questionId"] == "C3_WRITTEN" else l for l in self.lines])
-        self.assertEqual([f["said"] for f in written_in_the_sandbox], ["the read-back's C3_WRITTEN line says %r" % WRITTEN_C3])
+            ("read-back (policy) of C2: what the company ceiling becomes", {"cents": "10000"}, WRITTEN_C2, "the read-back's C2_WRITTEN line says %r" % other)])
+        # in limited mode the same line with another figure is printed with the estate's words and judged by nothing: the sentence there is composed by a
+        # file that is not among the reference files of Spec T35. A finding stays a finding wherever the book can still tell one — its place and its heading
+        other_in_limited_mode = SANDBOX_C2.replace("US$100 per payment. While", "US$1,000 per payment. While")
+        lines = [dict(l, spoken=other_in_limited_mode) if l["questionId"] == "C2_WRITTEN" else l for l in self.lines]
+        self.assertEqual(self.audit(lines), [], "no finding: the sentence is not matched in limited mode")
+        printed = self.printed(lines)
+        self.assertEqual([f["probe"] for f in printed], [PRINTED_C2, PRINTED_FIGURE_BESIDE_C3, PRINTED_C3])
+        self.assertTrue(printed[0]["said"].startswith(printed_not_matched("C2_WRITTEN", other_in_limited_mode)), printed[0]["said"])
+        # Spec T31 §1.3 held the sentence of before Spec AER360-CAT-16 a finding in the sandbox; since Spec T35 it too is printed there, in the estate's words
+        written_in_limited_mode = [dict(l, spoken=WRITTEN_C3) if l["questionId"] == "C3_WRITTEN" else l for l in self.lines]
+        self.assertEqual(self.audit(written_in_limited_mode), [])
+        self.assertTrue(self.printed(written_in_limited_mode)[2]["said"].startswith(printed_not_matched("C3_WRITTEN", WRITTEN_C3)))
         # and on the live realm the kept form on a fresh estate is the finding it was
         kept_on_a_fresh_estate = [f for f in H.audit_readback("policy", self.answers, self.live(WRITTEN_C2, WRITTEN_C3 + " " + KEPT_118), False, realm="live")
                                   if "C2" in f["probe"] or "C3" in f["probe"]]
@@ -315,8 +382,12 @@ class TheReadBackHeldToTheTwoLines(unittest.TestCase):
         wrong = [f for f in H.audit_readback("policy", self.answers, self.live("Nothing is written.", WRITTEN_C3), None, realm="live") if "C2" in f["probe"]]
         self.assertEqual([f.get("not_compared") for f in wrong], [None], "a sentence of neither form is still a finding")
         self.assertEqual(wrong[0]["expected"], "%s — or, where an earlier Policy Interview stands written, %s" % (WRITTEN_C2, WRITTEN_C2 + " " + KEPT_118))
-        # in the sandbox there is one form, so nothing is left unjudged (Spec T31)
+        # in limited mode the form does not turn on what stood before (Spec T31), so not knowing it raises nothing; since Spec T35 the sentence there is
+        # printed and not matched whatever the harness saw, and the note is the printed line's, never "the form was not judged"
         self.assertEqual(self.audit(self.lines, amending=None), [])
+        printed = self.printed(self.lines, amending=None)
+        self.assertEqual([f["probe"] for f in printed], [PRINTED_C2, PRINTED_FIGURE_BESIDE_C3, PRINTED_C3])
+        self.assertFalse(any("the form was not judged" in f["said"] for f in printed))
 
     def test_a_run_resumed_at_s3_reads_the_sandboxs_one_form_and_judges_it(self):
         tmp = tempfile.mkdtemp()
@@ -352,10 +423,13 @@ class TheRefusalsTellTheTruth(unittest.TestCase):
             runner, outcomes = run(AnEstateAtALaterCatalog(), tempfile.mkdtemp())
         o = outcomes["S3"]
         self.assertEqual(o.outcome, H.FAIL, o.line)
-        self.assertIn("the answer book has no answer for policy question C4 (money): How much may this company pay in a week? — the answer book answers catalog version 20; "
-                      "%s, and it served a question the book does not know, so its catalog is later than 20 or is not the one the book read (%s)" % (
+        # Spec T35: the book answers version 24, and the catalog it names as the one it read is the estate's code at 096ae1c9 as copied to the reference folder
+        self.assertIn("the answer book has no answer for policy question C4 (money): How much may this company pay in a week? — the answer book answers catalog version 24; "
+                      "%s, and it served a question the book does not know, so its catalog is later than 24 or is not the one the book read (%s)" % (
                           H.ESTATE_STATES_NO_CATALOG_VERSION, A.CATALOG_SOURCE), o.line)
-        self.assertIn("b523cbf", o.line)
+        self.assertIn(A.CATALOG_COMMIT, o.line)
+        self.assertIn("096ae1c9", o.line)
+        self.assertIn("reference/estate-at-096ae1c9/", o.line)
         self.assertEqual([q for q, _, _, _ in runner.facts["answers"]["policy"]][-3:], ["C9", "C2", "C3"], "answered up to the question it does not know, and not past it")
 
     def test_a_zero_in_the_book_is_refused_at_the_page_in_the_estates_words(self):
