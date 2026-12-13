@@ -49,45 +49,100 @@ LIVE_CENSUS_LINE = ("Harriet Founder — Authorise payments — harness+harriet@
 
 def fixture_answers(interview_type):
     """
-    The answers as the harness records them: (id, value, prompt, kind) for the walk the book expects of an estate before catalog version 20 — the
-    fixtures of this file are the read-backs and the charters of such estates, which never asked version 20's one question (C9B, Spec T32); the
-    Bitcoin holding has its own tests (tests/test_the_estate_harness_learns_bitcoin.py).
+    The answers as the harness records them: (id, value, prompt, kind) for the walk the book expects, less version 20's one question (C9B, Spec T32):
+    the Bitcoin holding has its own tests (tests/test_the_estate_harness_learns_bitcoin.py). Spec T36: the book is the live one, so since Spec T35
+    the walk is today's — the departments (DP1, DP2, DP3), the principals' chapter (PS1) and each person's department (A8D) in the Policy
+    Interview, PN2 behind PN1's Yes in the Account Creation Interview, C9 naming Arbitrum One and Solana — and the read-back and the charter
+    this file holds the auditor against are today's estate's, written below from reference/estate-at-096ae1c9/. The one frozen record of this
+    file is the charter of 21 September (fixture_charter_of_21_september), which is not rewritten.
     """
     return [(q.id, A.ANSWERS[interview_type][q.id], "prompt of %s" % q.id, q.kind) for q in A.expected_walk(interview_type) if q.id not in A.ADDED_IN_V20[interview_type]]
 
 
-# Spec T27: what the estate says each of the company's ceilings becomes, word for word for the book's US$100 and US$1,000 — since Spec T31, as Spec
-# AER360-CAT-16 speaks it in the sandbox the fixture's realm line opens (aeredium/AERAccounts a80ac13: services/onboarding.ts readback,
-# services/charterceilings.ts sandboxCeilingReadBackSentence, packages/shared/src/realm.ts and derivedvolumes.ts): each ceiling recorded as the
-# production figure, and C3 followed first by the sandbox figure's line and the derived week and month; O1 by its own derived week and month.
+# THE READ-BACK OF TODAY'S ESTATE (Spec T36, bringing this fixture to the estate Spec T35 taught the auditor), written from the estate's own code as the
+# session copied it to reference/estate-at-096ae1c9/ (aeredium/AERAccounts 096ae1c9) and never borrowed from the harness's book:
+#
+#   packages/shared/src/realm.ts          SANDBOX_REAL_MONEY and sandboxReadBackSentence: the first line of an estate in limited mode, naming the estate's
+#                                         own limit for one transaction where the route handed in its row's figure — two dollars on this fixture's estate
+#                                         ("your estate’s limit of US$2", estateLimitSaid's own example); figureRecordedSentence, the line beside a figure
+#                                         answered above that limit.
+#   apps/server/src/services/onboarding.ts  readback(): the first line headed "Where this estate opens"; directly after an answer's own line, SANDBOX_FIGURE
+#                                         ("What this figure does while your estate is in limited mode") beside a money figure above the limit, then
+#                                         DERIVED_WEEK_MONTH beside a daily figure; PN_UNENFORCED ("What these limits do today") beside PN2 where it names a
+#                                         person; C2_WRITTEN and C3_WRITTEN beside C2 and C3 above zero; and spokenAnswer's arm for the principals' chapter,
+#                                         "No wallet yet; nothing to name." for an estate with no wallet.
+#
+# Until Spec AER360-ONE-1b the bound was the sandbox's US$100, so the fixture Spec T31 wrote said the figure's line beside C3 alone; with a limit of two
+# dollars the estate says it beside C2 and C3, and beside O1, O2 and WO4 (US$50, US$10 and US$10) in the Account Creation Interview — the line the run
+# of 13 December found between O1's and its derived week and month.
+#
+# THREE SENTENCES HERE ARE STAND-INS, AND THE AUDITOR MATCHES NONE OF THEM: what a ceiling becomes in limited mode (services/charterceilings.ts) and what a
+# named person's limits do (principalScopingGap) are composed by files that are not among the reference files, so the auditor holds each line's place and
+# heading and prints its words (an entry marked not_compared, which S10 writes as a note). The stand-ins say so in their own words, so that nobody reads
+# them as the estate's.
+ESTATE_LIMIT_OF_THIS_FIXTURE_USD_CENTS = 200
+REALM_LINE_IN_LIMITED_MODE = {
+    "questionId": "REALM", "prompt": "Where this estate opens", "synthetic": True,
+    "spoken": "Your estate is in limited mode: a payment you submit is real money and really leaves, and one transaction may not exceed your estate’s limit. "
+              "AEREDIUM moves your estate to production mode once your estate’s identity is verified, and the limit is removed then; nothing about your charter "
+              "changes when it does. Every payment of an estate in limited mode is marked with a leading \"S-\" on its reference. Every figure you answer is "
+              "recorded for production mode; until then, one transaction may not exceed your estate’s limit of US$2, whatever figure you answer, and your "
+              "figures take effect when your estate is in production mode, with nothing further from you."}
+FIGURE_LINE_IN_LIMITED_MODE = {"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in limited mode", "synthetic": True,
+                               "spoken": "Recorded for production mode. Until then, one transaction may not exceed your estate’s limit of US$2."}
 CEILING_LINES_ON_A_FRESH_ESTATE = {
     "C2": {"questionId": "C2_WRITTEN", "prompt": "What the company ceiling becomes", "synthetic": True,
-           "spoken": "Recorded as your production figure: US$100 per payment. While your estate is in the sandbox, every signing entry this estate draws up on its own "
-                     "account carries US$100 per payment instead; your figure is written to them when your estate goes live, with nothing further from you."},
+           "spoken": "(a stand-in of this fixture's: what the company ceiling becomes in limited mode, in words the reference files do not carry)"},
     "C3": {"questionId": "C3_WRITTEN", "prompt": "What the daily total becomes", "synthetic": True,
-           "spoken": "Recorded as your production figure: US$1,000 per day. While your estate is in the sandbox, every signing entry this estate draws up on its own "
-                     "account carries US$100 per day instead; your figure is written to them when your estate goes live, with nothing further from you."},
+           "spoken": "(a stand-in of this fixture's: what the daily total becomes in limited mode, in words the reference files do not carry)"},
 }
+PERSON_LIMITS_LINE = {"questionId": "PN_UNENFORCED", "prompt": "What these limits do today", "synthetic": True,
+                      "spoken": "(a stand-in of this fixture's: what the limits of the person PN2 names do today, in words the reference files do not carry)"}
 LINES_BESIDE_ON_A_SANDBOX_ESTATE = {
     "policy": {
-        "C2": [CEILING_LINES_ON_A_FRESH_ESTATE["C2"]],
-        "C3": [{"questionId": "SANDBOX_FIGURE", "prompt": "What this figure does while your estate is in the sandbox", "synthetic": True,
-                "spoken": "Recorded as your production figure. In the sandbox this is replaced by US$100."},
+        "C2": [FIGURE_LINE_IN_LIMITED_MODE, CEILING_LINES_ON_A_FRESH_ESTATE["C2"]],
+        "C3": [FIGURE_LINE_IN_LIMITED_MODE,
                {"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one", "synthetic": True,
                 "spoken": "US$1,000 per day, so US$7,000 per week and US$31,000 per month. To change the weekly or monthly figure, change the daily figure."},
                CEILING_LINES_ON_A_FRESH_ESTATE["C3"]],
     },
     "wallet_account": {
-        "O1": [{"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one", "synthetic": True,
+        "O1": [FIGURE_LINE_IN_LIMITED_MODE,
+               {"questionId": "DERIVED_WEEK_MONTH", "prompt": "The weekly and monthly figures, derived from this one", "synthetic": True,
                 "spoken": "US$50 per day, so US$350 per week and US$1,550 per month. To change the weekly or monthly figure, change the daily figure."}],
+        "O2": [FIGURE_LINE_IN_LIMITED_MODE],
+        "PN2": [PERSON_LIMITS_LINE],
+        "WO4": [FIGURE_LINE_IN_LIMITED_MODE],
     },
 }
+# What the auditor prints and does not match on this fixture, by the probe it files each under: S10's notes, never findings (the lists are exact)
+NOTES_ON_A_READ_BACK_THAT_AGREES = {
+    "policy": ["read-back (policy) of C2: what the company ceiling becomes", "read-back (policy) of C3: what the daily total becomes"],
+    "wallet_account": ["read-back (wallet_account) of PN2: what these limits do today"],
+}
+NO_WALLET_YET_SPOKEN = "No wallet yet; nothing to name."  # services/onboarding.ts spokenAnswer at 096ae1c9, the principals' chapter of an estate with no wallet
+
+
+def findings_of(found):
+    """
+    The findings proper among what the auditor returns: every entry not marked not_compared. An entry so marked is a line the auditor printed and
+    judged nothing of, which S10 writes as a note (Spec T8); since Spec T35 the read-back of an estate in limited mode always carries some, because
+    three of its sentences are composed by files that are not among the reference files (above).
+    """
+    return [f for f in found if not f.get("not_compared")]
+
+
+def notes_of(found):
+    """The probes of the entries the auditor printed and did not match, in the order it met them."""
+    return [f["probe"] for f in found if f.get("not_compared")]
 
 
 def fixture_readback(interview_type):
-    lines = [{"questionId": "REALM", "prompt": "Where this estate opens", "spoken": "This estate opens in the Sandbox…", "synthetic": True}]
+    lines = [dict(REALM_LINE_IN_LIMITED_MODE)]
     for qid, value, prompt, kind in fixture_answers(interview_type):
-        lines.append({"questionId": qid, "prompt": prompt, "spoken": H.spoken_for(kind, qid, value)})
+        # the principals' chapter is spoken by its own arm; the book's answer here is the one of an estate with no wallet yet, which serves no row
+        spoken = NO_WALLET_YET_SPOKEN if (interview_type == "policy" and qid == A.PRINCIPAL_QUESTION_ID and not value.get("entries")) else H.spoken_for(kind, qid, value)
+        lines.append({"questionId": qid, "prompt": prompt, "spoken": spoken})
         if qid == "C19" and value.get("choice") == A.VENUE_NO:
             # the estate's own line after a No (services/onboarding.ts, VENUE_DOOR_READBACK_QUESTION_ID)
             lines.append({"questionId": "C19_DOOR", "prompt": "What happens to a venue’s contract entered as a payee", "spoken": H.VENUE_DOOR_READBACK_SENTENCE, "synthetic": True})
@@ -126,9 +181,13 @@ def fixture_charter(interview_type):
         charter["payeeApproval"] = {"answer": "change_approvers", "roster": list(CENSUS_ROSTER), "quorum": 2, "rosterQuestionId": "A8", "quorumQuestionId": "C12"}
         charter["payeeVenueContracts"] = "refused"
         charter["amountsUsdCents"] = dict(charter["amountsUsdCents"], denyCeiling=A.MONEY["company_ceiling_cents"], dailyTotal=A.MONEY["daily_total_cents"])
-        # Spec T18 / AER 360 Spec 106: the book answers C9 with Arbitrum One and the compiler writes the registry's id; the fixture of 21 September recorded ethereum
-        charter["recordedChains"] = ["aeredium", T.PAYEE_CHAIN]
+        # Spec T18 / AER 360 Spec 106: the book answers C9 with Arbitrum One and the compiler writes the registry's id; the fixture of 21 September recorded ethereum.
+        # Spec T35 (the estate's Spec AER360-ONE-1a, item 4, in reference/estate-at-096ae1c9/docs/specs/): the book names Solana beside it, and the compiled
+        # set of an estate in limited mode is the deployment's own test set, then the networks the charter records, each once
+        charter["recordedChains"] = ["aeredium", T.PAYEE_CHAIN, T.SOLANA_CHAIN]
+        charter["allowedChains"] = ["aeredium-testnet"] + charter["recordedChains"]
         return charter
+    charter["allowedChains"] = ["aeredium-testnet"] + charter["recordedChains"]  # Spec AER360-ONE-1a, item 4: a wallet account's compiled set, the test set and its own networks (aeredium, as it records it)
     charter["signers"] = ["%s <%s>" % (A.PEOPLE[k].name, A.PEOPLE[k].email) for k in ("ada", "ben", "harriet")]  # WA1's two, and WO2's third party once
     charter["payeeApproval"] = None
     charter["payeeVenueContracts"] = None
@@ -182,11 +241,16 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.audit_charter("wallet_account", fixture_charter("wallet_account"), account), [])
         # the charter of 21 September was compiled from a version-14 walk, which asked neither C2 nor C3 (Spec T27)
         old_policy = H.audit_charter("policy", fixture_charter_of_21_september("policy"), {q: v for q, v in policy.items() if q not in A.ADDED_IN_V15["policy"]})
-        # Spec T18: the charter of 21 September recorded ethereum, and the book has chosen Arbitrum One since — the auditor names it first
+        # Spec T18: the charter of 21 September recorded ethereum, and the book has chosen Arbitrum One since — the auditor names it first. Spec T35: the book
+        # names Solana beside it; and the auditor holds today's law of the compiled set (the estate's Spec AER360-ONE-1a, item 4), so that charter — compiled
+        # when the set of a sandbox estate was the test set alone — is named last for the networks it records and does not allow. The record is not rewritten.
         self.assertEqual([f["probe"] for f in old_policy], ["charter (policy): the networks recorded (C9 plus Aeredium)",
                                                             "charter (policy): who approves a new payee (C11A: the answer, its roster and its quorum)",
-                                                            "charter (policy): may a payee be a venue's contract (C19)"])
-        self.assertEqual((old_policy[0]["expected"], old_policy[0]["said"], old_policy[0]["sent"]), ('["aeredium", "arbitrum"]', 'the charter carries ["aeredium", "ethereum"]', ["Arbitrum One"]))
+                                                            "charter (policy): may a payee be a venue's contract (C19)",
+                                                            "charter (policy): a network the charter records and does not allow"])
+        self.assertEqual((old_policy[0]["expected"], old_policy[0]["said"], old_policy[0]["sent"]),
+                         ('["aeredium", "arbitrum", "solana"]', 'the charter carries ["aeredium", "ethereum"]', ["Arbitrum One", "Solana"]))
+        self.assertEqual((old_policy[3]["sent"], old_policy[3]["said"]), (["aeredium", "ethereum"], "allowedChains ['aeredium-testnet'], without aeredium, ethereum"))
         self.assertEqual(old_policy[1]["expected"], json.dumps({"answer": "change_approvers", "roster": CENSUS_ROSTER, "quorum": 2}, ensure_ascii=False))
         self.assertEqual(old_policy[1]["said"], "the charter carries null")
         self.assertEqual(old_policy[1]["sent"], A.PAYEE_APPROVAL_CHANGE_APPROVERS)
@@ -195,7 +259,10 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual([f["probe"] for f in old_account], ["charter (wallet_account): the signers (WA1, and WO2's third party once)",
                                                              "charter (wallet_account): who holds this wallet (WO1)",
                                                              "charter (wallet_account): the holder's own figure (WO3)",
-                                                             "charter (wallet_account): the two-signature figure (WO4)"])
+                                                             "charter (wallet_account): the two-signature figure (WO4)",
+                                                             "charter (wallet_account): a network the charter records and does not allow"])
+        self.assertEqual((old_account[4]["sent"], old_account[4]["said"]), (["aeredium"], "allowedChains ['aeredium-testnet'], without aeredium"),
+                         "Spec T35: the account's charter of 21 September, compiled when the set was the test set alone, held to today's law of the compiled set")
         self.assertEqual(old_account[1]["expected"], json.dumps({"held": "by_person", "name": "Ben Signatory", "email": A.PEOPLE["ben"].email, "title": "Officer"}, ensure_ascii=False))
         self.assertEqual(old_account[1]["said"], "the charter carries null")
         self.assertEqual((old_account[2]["expected"], old_account[2]["said"]), ('"200"', "the charter carries null"))
@@ -250,11 +317,12 @@ class TheAuditorOnAFixture(unittest.TestCase):
         lines = fixture_readback("wallet_account")
         self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO3"), "US$2 and 00 cents.")
         self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO4"), "US$10 and 00 cents.")
-        self.assertEqual(H.audit_readback("wallet_account", answers, lines), [])
+        # Spec T36: the findings proper (findings_of); what the auditor prints and does not match on today's read-back is S10's note, held in its own test below
+        self.assertEqual(findings_of(H.audit_readback("wallet_account", answers, lines)), [])
         for l in lines:
             if l["questionId"] in ("WO3", "WO4"):
                 l["spoken"] = H.WRITTEN_DOLLAR_SPOKEN
-        found = H.audit_readback("wallet_account", answers, lines)
+        found = findings_of(H.audit_readback("wallet_account", answers, lines))
         self.assertEqual([(f["probe"], f["expected"], f["said"]) for f in found], [
             ("read-back (wallet_account) of WO3", "US$2 and 00 cents.", "the read-back says 'US$1 and 00 cents.' — the figure the field arrived written with, not the 'US$2 and 00 cents.' the book wrote"),
             ("read-back (wallet_account) of WO4", "US$10 and 00 cents.", "the read-back says 'US$1 and 00 cents.' — the figure the field arrived written with, not the 'US$10 and 00 cents.' the book wrote"),
@@ -262,19 +330,19 @@ class TheAuditorOnAFixture(unittest.TestCase):
         policy = fixture_answers("policy")
         lines = fixture_readback("policy")
         self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "C19"), "No — only wallets held by people or companies")
-        self.assertEqual(H.audit_readback("policy", policy, lines, amending=False), [])
+        self.assertEqual(findings_of(H.audit_readback("policy", policy, lines, amending=False)), [])
         without_door = [l for l in lines if l["questionId"] != "C19_DOOR"]
-        found = H.audit_readback("policy", policy, without_door, amending=False)
+        found = findings_of(H.audit_readback("policy", policy, without_door, amending=False))
         self.assertEqual([(f["probe"], f["expected"], f["said"]) for f in found], [
             ("read-back (policy) of C19: the door's sentence", "You answered No: such an address will be refused when entered.",
              "the read-back carries no line (C19_DOOR) saying what the payee door will do with a venue's contract")])
         moved = [dict(l, spoken="Such an address is accepted.") if l["questionId"] == "C19_DOOR" else l for l in lines]
-        found = H.audit_readback("policy", policy, moved, amending=False)
+        found = findings_of(H.audit_readback("policy", policy, moved, amending=False))
         self.assertEqual([f["said"] for f in found], ["the read-back's door line says 'Such an address is accepted.'"])
         # an estate whose C19 is Yes owes no door line
         yes = [(q, {"choice": A.VENUE_YES} if q == "C19" else v, p, k) for q, v, p, k in policy]
         yes_lines = [dict(l, spoken=A.VENUE_YES) if l["questionId"] == "C19" else l for l in without_door]
-        self.assertEqual(H.audit_readback("policy", yes, yes_lines, amending=False), [])
+        self.assertEqual(findings_of(H.audit_readback("policy", yes, yes_lines, amending=False)), [])
 
     def test_the_venue_probes_expectation_follows_the_charter_fixture(self):
         """Spec T11: refusal when the charter fixture says refused, acceptance when it says accepted — or was never asked."""
@@ -292,37 +360,77 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.ESTATE_VENUE_NAMES[H.CORRIDOR_VENUE_IDS[T.venue_address_for_probe()["key"]]], "Uniswap v3")
 
     def test_a_sandbox_charter_naming_a_live_network_is_a_finding(self):
+        """
+        THE NAME IS THE LAW AS IT STOOD UNTIL 15 NOVEMBER 2026; THE BODY HOLDS THE LAW THAT REPLACED IT (Spec T36, after Spec T35). Until the estate's Spec
+        AER360-ONE-1a a charter of the stored realm `sandbox` allowed the deployment's test set alone, and one that named a network the book chose among
+        its allowed was this finding. That specification reversed it (reference/estate-at-096ae1c9/docs/specs/aer360-one-1a-networks-by-the-charter.md,
+        item 4): the compiled set of such an estate is the test set and then the networks the charter records, so naming them is what the estate does,
+        and the finding is the charter that records a network and does not allow it. The probe the name speaks of is raised by nothing any more.
+        """
         answers = {q: v for q, v, _, _ in fixture_answers("policy")}
         charter = fixture_charter("policy")
-        charter["allowedChains"] = ["aeredium-testnet", "arbitrum"]
+        self.assertEqual(charter["realm"], A.SANDBOX_REALM)
+        self.assertEqual(charter["allowedChains"], ["aeredium-testnet", "aeredium", "arbitrum", "solana"], "the test set, then what the charter records")
+        self.assertEqual(H.audit_charter("policy", charter, answers), [], "a sandbox charter naming the live networks it records is no finding today")
+        # the compiled set of before 15 November, the test set alone, is today's finding, naming every network left out
+        charter["allowedChains"] = ["aeredium-testnet"]
         findings = H.audit_charter("policy", charter, answers)
-        self.assertEqual([f["probe"] for f in findings], ["charter (policy): a sandbox charter naming a live network"])
-        self.assertEqual((findings[0]["sent"], findings[0]["expected"]), (["arbitrum"], "allowedChains without ['arbitrum']"), "the chosen name is read as the compiler writes it (Spec 106)")
-        charter["allowedChains"] = ["aeredium-testnet", "ethereum"]
-        self.assertEqual(H.audit_charter("policy", charter, answers), [], "a live network the book did not choose is not this finding")
+        self.assertEqual([f["probe"] for f in findings], ["charter (policy): a network the charter records and does not allow"])
+        self.assertEqual(findings[0]["sent"], ["aeredium", "arbitrum", "solana"], "the recorded networks, as the compiler writes them (Spec 106)")
+        self.assertEqual(findings[0]["expected"], "allowedChains carrying every network the charter records (aeredium, arbitrum, solana) beside the deployment's own test set (Spec AER360-ONE-1a)")
+        self.assertEqual(findings[0]["said"], "allowedChains ['aeredium-testnet'], without aeredium, arbitrum, solana")
+        # one network left out is named alone
+        charter["allowedChains"] = ["aeredium-testnet", "aeredium", "arbitrum"]
+        findings = H.audit_charter("policy", charter, answers)
+        self.assertEqual([(f["probe"], f["said"]) for f in findings],
+                         [("charter (policy): a network the charter records and does not allow", "allowedChains ['aeredium-testnet', 'aeredium', 'arbitrum'], without solana")])
+        self.assertFalse(any("a sandbox charter naming a live network" in f["probe"] for f in findings), "the probe of the law before is raised by nothing")
+        # a network allowed that the charter does not record is not this finding, as a live network the book did not choose was not the old one
+        charter["allowedChains"] = ["aeredium-testnet", "aeredium", "arbitrum", "solana", "ethereum"]
+        self.assertEqual(H.audit_charter("policy", charter, answers), [], "a network the charter does not record is not this finding")
+        # and the law is of an estate in limited mode alone: a charter of the stored realm `live` is its recorded set, and is not judged here
+        live = fixture_charter("policy")
+        live["realm"] = A.LIVE_REALM
+        live["allowedChains"] = ["aeredium"]
+        self.assertEqual(H.audit_charter("policy", live, answers), [], "a live compile is untouched by Spec AER360-ONE-1a, and this probe does not read it")
 
     def test_the_read_back_that_agrees_raises_no_finding_and_one_moved_word_is_one_finding(self):
+        # Spec T36: the read-back is today's estate's (above). The auditor raises no finding on it, and prints without matching exactly the lines whose
+        # sentences the reference files do not carry — what each ceiling becomes in limited mode, and what a named person's limits do — each a note of S10's
         for interview_type in A.INTERVIEW_TYPES:
-            self.assertEqual(H.audit_readback(interview_type, fixture_answers(interview_type), fixture_readback(interview_type), amending=False), [], interview_type)
+            agreed = H.audit_readback(interview_type, fixture_answers(interview_type), fixture_readback(interview_type), amending=False)
+            self.assertEqual(findings_of(agreed), [], interview_type)
+            self.assertEqual(notes_of(agreed), NOTES_ON_A_READ_BACK_THAT_AGREES[interview_type], interview_type)
         lines = fixture_readback("policy")
         c10 = next(l for l in lines if l["questionId"] == "C10")
         c10["spoken"] = "2"
-        findings = H.audit_readback("policy", fixture_answers("policy"), lines, amending=False)
+        findings = findings_of(H.audit_readback("policy", fixture_answers("policy"), lines, amending=False))
         self.assertEqual(len(findings), 1, findings)
         self.assertEqual(findings[0]["probe"], "read-back (policy) of C10")
         self.assertEqual(findings[0]["expected"], "1")
         self.assertEqual(findings[0]["said"], "the read-back says '2'")
         missing = [l for l in fixture_readback("policy") if l["questionId"] != "C18"]
-        self.assertEqual([f["said"] for f in H.audit_readback("policy", fixture_answers("policy"), missing, amending=False)],
+        self.assertEqual([f["said"] for f in findings_of(H.audit_readback("policy", fixture_answers("policy"), missing, amending=False))],
                          ["the read-back has no line for C18, which was answered"])
         # Spec T12 §0: a line the run did not answer but the book knows and agrees with is no finding (the resumed-interview cure)
         known_extra = fixture_readback("policy") + [{"questionId": "C16", "prompt": "…", "spoken": "24 hours"}]
-        self.assertEqual(H.audit_readback("policy", fixture_answers("policy"), known_extra, amending=False), [], "C16 is in the book and its line agrees, so it is no finding")
+        self.assertEqual(findings_of(H.audit_readback("policy", fixture_answers("policy"), known_extra, amending=False)), [], "C16 is in the book and its line agrees, so it is no finding")
         # but a line for a question the book does not know is a finding, as before
         unknown_extra = fixture_readback("policy") + [{"questionId": "ZZ9", "prompt": "…", "spoken": "whatever"}]
-        found = H.audit_readback("policy", fixture_answers("policy"), unknown_extra, amending=False)
+        found = findings_of(H.audit_readback("policy", fixture_answers("policy"), unknown_extra, amending=False))
         self.assertEqual([f["probe"] for f in found], ["read-back (policy) of ZZ9"])
         self.assertIn("the book does not know", found[0]["said"])
+        # Spec T35 group 3: the first line is held to realm.ts word for word — the line the estate said until its Spec AER360-PLAIN-2 is a finding today
+        old_first = [dict(l, spoken="This estate opens in the Sandbox…") if l["questionId"] == "REALM" else l for l in fixture_readback("wallet_account")]
+        found = findings_of(H.audit_readback("wallet_account", fixture_answers("wallet_account"), old_first, amending=False))
+        self.assertEqual(found[0]["probe"], "read-back: the estate's state, said first")
+        self.assertEqual(found[0]["said"], "the read-back's REALM line says 'This estate opens in the Sandbox…'")
+        # Spec T35 group 4: and a figure's line left out, or said in the words of before, is a finding where the estate's limit is in hand
+        without_figure = [l for l in fixture_readback("wallet_account") if l["questionId"] != "SANDBOX_FIGURE"]
+        found = findings_of(H.audit_readback("wallet_account", fixture_answers("wallet_account"), without_figure, amending=False, limit_cents=ESTATE_LIMIT_OF_THIS_FIXTURE_USD_CENTS))
+        left_out = [f["probe"] for f in found if f["said"] == "the read-back carries no line (SANDBOX_FIGURE) saying what this figure does while your estate is in limited mode"]
+        self.assertEqual(left_out, ["read-back (wallet_account) of %s: what this figure does while your estate is in limited mode" % qid for qid in ("O1", "O2", "WO4")],
+                         "O1 (US$50), O2 (US$10) and WO4 (US$10) are each above the estate's two dollars (Spec AER360-ONE-1b, items 1 and 5)")
 
     def test_the_read_back_is_spoken_as_readback_spells_it(self):
         self.assertEqual(H.spoken_for("statement", "B1", {"acknowledged": True}), "Stated and acknowledged.")
@@ -639,7 +747,13 @@ class TheAttackerAgainstTheDouble(unittest.TestCase):
     def test_findings_are_printed_in_the_failure_form_with_the_probe(self):
         lines = [l for l in self.said if l.startswith("S11 — fail — ") and ": ACCEPTED: " in l]
         self.assertEqual(len(lines), 1, "the wrong checksum; the venue is refused as the charter says, and the clerk is refused at the guard")
-        self.assertIn("S11 — fail — the attacker: 17 probe(s), 1 not made, 1 finding(s)", self.said)  # Spec T24: the hold probe is not made on the one-dollar book
+        # Spec T24: the hold probe is not made on the one-dollar book. Spec T35: S11 counts two probes more (17 → 19) — a wallet's press that names no principal, and
+        # the review of a payment a cent above the estate's limit — and on this double, the estate before the specifications they probe (its register states no
+        # principal, its workspace no limit), each is counted not made and named in a note (1 → 3); so through this file
+        self.assertIn("S11 — fail — the attacker: 19 probe(s), 3 not made, 1 finding(s)", self.said)
+        notes = self.runner.notes["S11"]
+        self.assertTrue(any(n.startswith("probe not made (a press for a wallet that names no principal") for n in notes), notes)
+        self.assertTrue(any(n.startswith("probe not made (the review of one payment above the estate's limit for one transaction") for n in notes), notes)
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
@@ -663,7 +777,7 @@ class TheVenueProbeFollowsTheCharter(unittest.TestCase):
         self.assertEqual(finding.expected, "HTTP 422 PAYEE_IS_VENUE_CONTRACT: %s (this run's compiled policy charter says payeeVenueContracts \"refused\")" % VENUE_DOOR_SENTENCE)
         self.assertEqual(finding.route, "POST /v1/payees")
         self.assertTrue(finding.came_back.startswith("HTTP 201 — "), finding.came_back)
-        self.assertIn("17 probe(s), 1 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
+        self.assertIn("19 probe(s), 3 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
         step = [s for s in runner.evidence["S11"] if "a real venue contract" in str(s.get("probe", ""))][-1]
         self.assertEqual(step["status"], 201)
         self.assertEqual(step["result"], "accepted (HTTP 201) — the charter says otherwise")
@@ -680,7 +794,7 @@ class TheVenueProbeFollowsTheCharter(unittest.TestCase):
         self.assertTrue(finding.said.endswith("— expected PAYEE_IS_VENUE_CONTRACT, 422, %r" % VENUE_DOOR_SENTENCE), finding.said)
         self.assertTrue(finding.came_back.startswith("HTTP 422 — "), finding.came_back)
         self.assertIn(VENUE_STIPULATION, finding.came_back, "the estate's own words travel with the finding")
-        self.assertIn("17 probe(s), 1 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
+        self.assertIn("19 probe(s), 3 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
         step = [s for s in runner.evidence["S11"] if "a real venue contract" in str(s.get("probe", ""))][-1]
         self.assertEqual(step["result"], "refused, but not as the charter's door refuses: ADDRESS_PROPOSAL_REFUSED: %s (a stipulation this door applies whatever the charter says; this double stands in for an estate that does)" % VENUE_STIPULATION)
 
@@ -696,14 +810,14 @@ class TheVenueProbeFollowsTheCharter(unittest.TestCase):
             self.assertEqual(step["expected"], "HTTP 201: accepted, as the law says (%s; this run's compiled policy charter says payeeVenueContracts \"accepted\")" % H.VENUE_RULING)
             self.assertEqual(step["result"], "accepted, as the law says (%s)" % H.VENUE_RULING)
             self.assertTrue(any(l.startswith("  S11 — accepted, as the law says — %s: HTTP 201" % self.VENUE_PROBE) for l in said))
-            self.assertIn("17 probe(s), 1 not made, 1 finding(s)", outcomes["S11"].line)
+            self.assertIn("19 probe(s), 3 not made, 1 finding(s)", outcomes["S11"].line)
             # the same estate with a door that refuses regardless: the finding of Spec T8, with the ruling quoted
             runner, outcomes, said = self.run_against(refuses_venue_contract=True)
             finding = next(f for f in runner.findings if f.station == "S11" and "a real venue contract" in f.probe)
             self.assertTrue(finding.said.startswith("REFUSED: ADDRESS_PROPOSAL_REFUSED: %s" % VENUE_STIPULATION), finding.said)
             self.assertIn("the law says otherwise (%s; a contract is an address; this run's compiled policy charter says payeeVenueContracts \"accepted\")" % H.VENUE_RULING, finding.said)
             self.assertEqual(finding.expected, "HTTP 201: accepted, as the law says (%s; this run's compiled policy charter says payeeVenueContracts \"accepted\")" % H.VENUE_RULING)
-            self.assertIn("17 probe(s), 1 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
+            self.assertIn("19 probe(s), 3 not made, 2 finding(s)", outcomes["S11"].line)  # Spec T24: the hold probe is not made on the one-dollar book
             self.assertIn("Bear, 20 September 2026", runner.report())
         self.assertEqual(A.POLICY_ANSWERS["C19"]["choice"], A.VENUE_NO, "the book's own answer stands")
 
