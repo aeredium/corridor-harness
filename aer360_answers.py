@@ -571,7 +571,11 @@ POLICY_CATALOG: List[Question] = [
     #   moving of funds, its options the list DP2 answered, dressed onto the page on its way out (services/departmentchapter.ts)
     Question("DP1", "count", None, None, True),
     Question("DP2", "list", None, None, True),
-    Question("DP3", "multi_choice", None, None, True),
+    # Spec T36: the catalogue writes no list of its own for DP3 — "The options are DP2's list" (questioncatalog.ts at 096ae1c9, DP3's compilesTo),
+    # dressed onto the page on its way out — so this row carries the list this book's own DP2 answers (DEPARTMENTS), which is what the page
+    # offers this book; every other multi_choice row carries its options, and a row that carried none could not be held to "the answer is one
+    # the catalogue offers" (tests/test_aer360_answers.py). The served page's own offer stays the judge at the run (answer_for).
+    Question("DP3", "multi_choice", None, list(DEPARTMENTS), True),
     # version 18 (Spec AER360-PRINCIPAL-1; Spec T35): one row a wallet of the estate, dressed from the estate's database; not compulsory as a
     # kind, because an estate with no wallet yet answers it with an empty list (SUCCESSOR_QUESTION_ID; the specification names it PS1)
     Question("PS1", "list", None, None, False),

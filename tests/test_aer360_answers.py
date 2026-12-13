@@ -40,6 +40,11 @@ THE_SEVEN = {("policy", "C11A"), ("policy", "C11C"), ("policy", "C19"), ("wallet
              ("wallet_account", "WO3"), ("wallet_account", "WO4")}
 THE_TWO = {("policy", "C2"), ("policy", "C3")}  # Spec T27: what catalog version 15 added (Spec AER360-115)
 THE_ONE = {("policy", "C9B")}  # Spec T32: what catalog version 20 added (Spec AER360-BTC-1 §1)
+# Spec T35 (held here by Spec T36): what catalog versions 17, 18 and 21 added, read at 096ae1c9 in reference/estate-at-096ae1c9/ (questioncatalog.ts)
+THE_FOUR_OF_17 = {("policy", "DP1"), ("policy", "DP2"), ("policy", "DP3"), ("policy", "A8D")}  # Spec AER360-DEPT-1: the departments and each person's department
+THE_ONE_OF_18 = {("policy", "PS1")}  # Spec AER360-PRINCIPAL-1: who would replace each wallet's principal
+THE_ONE_OF_21 = {("policy", "C9C")}  # Spec AER360-BTC-2: the Bitcoin fee scale, behind C9B's Yes
+VERSIONS_17_TO_24 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "aer360-versions-21-to-24.json")
 
 
 def served_fixture():
@@ -113,12 +118,22 @@ class TheBookCoversTheCatalog(unittest.TestCase):
             for qid in book:
                 if (interview_type, qid) not in asked:
                     extra.add((interview_type, qid))
-        self.assertEqual(extra, THE_SEVEN | THE_TWO | THE_ONE,
-                         "the book answers nothing version 11 never asked, save the seven Spec 92 added (Spec T11), the two Spec AER360-115 added (Spec T27) "
-                         "and the one Spec AER360-BTC-1 added (Spec T32)")
+        self.assertEqual(extra, THE_SEVEN | THE_TWO | THE_ONE | THE_FOUR_OF_17 | THE_ONE_OF_18 | THE_ONE_OF_21,
+                         "the book answers nothing version 11 never asked, save the seven Spec 92 added (Spec T11), the two Spec AER360-115 added (Spec T27), "
+                         "the one Spec AER360-BTC-1 added (Spec T32), and the four of version 17, the one of version 18 and the one of version 21 (Spec T35)")
         self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V14.items() for q in qs}, THE_SEVEN)
         self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V15.items() for q in qs}, THE_TWO)
         self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V20.items() for q in qs}, THE_ONE)
+        self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V17.items() for q in qs}, THE_FOUR_OF_17)
+        self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V18.items() for q in qs}, THE_ONE_OF_18)
+        self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V21.items() for q in qs}, THE_ONE_OF_21)
+        # and the six are the frozen record's, version by version (tests/fixtures/aer360-versions-21-to-24.json, read at 096ae1c9)
+        with open(VERSIONS_17_TO_24, "r", encoding="utf-8") as handle:
+            frozen = json.load(handle)["catalog"]["addedByVersion"]
+        for version, the_added in (("17", THE_FOUR_OF_17), ("18", THE_ONE_OF_18), ("21", THE_ONE_OF_21)):
+            self.assertEqual({(t, q) for t, qs in frozen[version].items() for q in qs}, the_added, "version %s" % version)
+        for version in ("22", "23", "24"):
+            self.assertEqual(frozen[version], {"policy": [], "wallet_account": []}, "version %s added no question" % version)
 
     def test_every_choice_is_one_the_live_catalog_offers(self):
         for interview_type, book in A.ANSWERS.items():
@@ -183,7 +198,9 @@ class TheBookIsTheSpecsEstate(unittest.TestCase):
         self.assertEqual(A.POLICY_ANSWERS["A9"]["choice"], "No — this company stands alone", "no levels beneath")
         self.assertEqual(A.POLICY_ANSWERS["A11"]["choice"], "No", "no agents yet")
         self.assertEqual(A.POLICY_ANSWERS["R1"]["choice"], "No", "recovery: the least the catalog allows")
-        self.assertEqual(A.POLICY_ANSWERS["C9"]["choices"], [T.C9_NETWORK_CHOICE])
+        # Spec T35 (the estate's Spec AER360-ONE-1a): an estate uses the networks its own charter names, so C9 names the two the harness pays on
+        self.assertEqual(A.POLICY_ANSWERS["C9"]["choices"], [T.C9_NETWORK_CHOICE, T.C9_SOLANA_CHOICE])
+        self.assertEqual(A.POLICY_ANSWERS["C9"]["choices"], ["Arbitrum One", "Solana"])
         self.assertEqual(A.ACCOUNT_ANSWERS["WN"]["text"], "Operating account")
         self.assertEqual(A.ACCOUNT_ANSWERS["W1"]["choice"], "Operations — day-to-day business payments")
         self.assertEqual(A.ACCOUNT_ANSWERS["O3"]["choice"], "Yes", "pause the first payment to somewhere new (Spec 69)")
@@ -209,19 +226,29 @@ class TheBookIsTheSpecsEstate(unittest.TestCase):
         version-14 estate served 23 (the run of 21 September served 23 policy pages and 17 account pages before WO1 was answered); the wallet
         account's walk is unchanged at 18, WO3 opening behind a named holder.
         """
-        # Spec T32: a version-20 estate serves the book one page more — C9B straight after C9 — and an estate before version 20 the same walk less it
+        # Spec T35: a version-24 estate serves the book five pages more than a version-20 estate did — the departments' chapter (DP1, DP2, DP3) after
+        # A5, the principals' chapter (PS1) after it, and each person's department (A8D) after the census — in questioncatalog.ts's own order at
+        # 096ae1c9; C9C stands behind C9B's Yes, which the book does not give, and is not served
+        since_20 = A.ADDED_IN_V17["policy"] + A.ADDED_IN_V18["policy"] + A.ADDED_IN_V21["policy"]
         self.assertEqual([q.id for q in A.expected_walk("policy")],
+                         ["A1", "A4", "A5", "DP1", "DP2", "DP3", "PS1", "A8", "A8D", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C9B", "C2", "C3", "C10", "C11", "C11A", "C15",
+                          "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
+        # Spec T32: a version-20 estate serves the book one page more than a version-15 estate — C9B straight after C9 — and an estate before version 20 the same walk less it
+        self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in since_20],
                          ["A1", "A4", "A5", "A8", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C9B", "C2", "C3", "C10", "C11", "C11A", "C15", "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
-        self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V20["policy"]],
+        self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in since_20 + A.ADDED_IN_V20["policy"]],
                          ["A1", "A4", "A5", "A8", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C2", "C3", "C10", "C11", "C11A", "C15", "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
+        # Spec T35 group 5: the wallet account's walk carries PN2 behind PN1's Yes, the one page more of a book that records Cora Clerk's limit
         self.assertEqual([q.id for q in A.expected_walk("wallet_account")],
-                         ["W0", "WN", "W1", "O1", "O2", "O3", "O4", "PN0", "PN1", "WQ", "WA1", "WA2", "WO1", "WO2", "WO3", "WO4", "WCW", "WG1"])
+                         ["W0", "WN", "W1", "O1", "O2", "O3", "O4", "PN0", "PN1", "PN2", "WQ", "WA1", "WA2", "WO1", "WO2", "WO3", "WO4", "WCW", "WG1"])
+        self.assertEqual(A.ACCOUNT_ANSWERS["PN1"], {"choice": A.PN1_YES}, "PN2 is served only behind PN1's Yes")
         self.assertNotIn("C16", [q.id for q in A.expected_walk("policy")], "version 12 retired the pair, and version 15 never serves it")
         self.assertNotIn("C11C", [q.id for q in A.expected_walk("policy")], "C11C is asked only behind C11A's third answer, which the book does not choose")
-        self.assertEqual(len(A.expected_walk("policy")), 26, "23 + 2 + 1")
-        self.assertEqual(len(A.expected_walk("wallet_account")), 18)
-        # a version-14 estate serves the same walk less the two version 15 added and the one version 20 added, and the book answers it as before
-        self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V15["policy"] + A.ADDED_IN_V20["policy"]],
+        self.assertNotIn("C9C", [q.id for q in A.expected_walk("policy")], "C9C is asked only behind C9B's Yes, which the book does not give")
+        self.assertEqual(len(A.expected_walk("policy")), 31, "23 + 2 + 1 + 4 + 1")
+        self.assertEqual(len(A.expected_walk("wallet_account")), 19, "18 + PN2")
+        # a version-14 estate serves the same walk less what versions 15, 17, 18, 20 and 21 added, and the book answers it as before
+        self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in since_20 + A.ADDED_IN_V15["policy"] + A.ADDED_IN_V20["policy"]],
                          ["A1", "A4", "A5", "A8", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C10", "C11", "C11A", "C15", "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
 
     def test_the_whitelist_roster_is_the_a8_census_and_its_quorum_is_c12(self):
@@ -404,8 +431,9 @@ class TheBookAnswersCatalogVersion14(unittest.TestCase):
 
     def test_c9_is_arbitrum_one_which_spec_106_offers_and_the_page_of_21_september_did_not(self):
         """Spec T18 §1: the book answers C9 with Arbitrum One; OTHER_NETWORKS mirrors Spec 106's served list exactly; the page of 21 September offered three."""
-        self.assertEqual(A.POLICY_ANSWERS["C9"], {"choices": ["Arbitrum One"]})
-        self.assertEqual(A.ACCOUNT_ANSWERS["X1"], {"choices": ["Arbitrum One"]}, "X1 reads the same list and the book answers it the same")
+        # Spec T35 (the estate's Spec AER360-ONE-1a): C9 names Solana beside Arbitrum One, both of Spec 106's offer; X1, of the trading dialect the book does not walk, stands as it was
+        self.assertEqual(A.POLICY_ANSWERS["C9"], {"choices": ["Arbitrum One", "Solana"]})
+        self.assertEqual(A.ACCOUNT_ANSWERS["X1"], {"choices": ["Arbitrum One"]}, "X1 reads the same list and the book answers it with the chain the payments are made on")
         self.assertEqual(A.OTHER_NETWORKS, ["Ethereum", "Arbitrum One", "Solana", "Bitcoin"])
         self.assertEqual(A.question("policy", "C9").options, self.data["spec106"]["options"])
         self.assertEqual(A.question("wallet_account", "X1").options, self.data["spec106"]["options"])
@@ -417,7 +445,9 @@ class TheBookAnswersCatalogVersion14(unittest.TestCase):
             A.answer_for("policy", recorded)
         self.assertEqual(caught.exception.offered, ["Ethereum", "Solana", "Bitcoin"], "the book refuses to improvise on a page before Spec 106; S3 stops with its own sentence first")
         served_now = next(p for t, p in self.pages if p["questionId"] == "C9")
-        self.assertEqual(A.answer_for("policy", served_now), {"choices": ["Arbitrum One"]})
+        self.assertEqual(A.answer_for("policy", served_now), {"choices": ["Arbitrum One", "Solana"]})
+        for choice in A.POLICY_ANSWERS["C9"]["choices"]:
+            self.assertIn(choice, self.data["spec106"]["options"], "%s is of Spec 106's offer" % choice)
 
     def test_c19_is_no_only_wallets_held_by_people_or_companies(self):
         page = next(p for t, p in self.pages if p["questionId"] == "C19")
@@ -439,7 +469,9 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
 
     def test_the_fixture_is_the_two_pages_as_the_catalog_defines_them(self):
         self.assertEqual(self.data["catalog"]["version"], 15)
-        self.assertEqual(self.data["catalog"]["source"], A.CATALOG_SOURCE, "the book reads the catalog the fixture was copied from")
+        # Spec T35: the book reads version 24 at 096ae1c9 (A.CATALOG_SOURCE) and keeps what it read at version 15 on record beside it; this fixture is that record's
+        self.assertEqual(self.data["catalog"]["source"], A.CATALOG_SOURCE_AT_VERSION_15, "the book keeps the record of the catalog the fixture was copied from")
+        self.assertNotEqual(A.CATALOG_SOURCE, A.CATALOG_SOURCE_AT_VERSION_15, "and reads a later one since")
         self.assertEqual(self.data["catalog"]["addedInVersion15"], {"policy": ["C2", "C3"], "wallet_account": []})
         self.assertEqual((self.data["catalog"]["servedAfter"], self.data["catalog"]["servedBefore"]), ("C9", "C10"))
         self.assertEqual(self.data["added"]["wallet_account"], [], "version 15 adds nothing to the wallet account's interview")
@@ -463,8 +495,10 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
     def test_the_book_states_version_15(self):
         self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24, "Spec T35: the book answers version 24, read from the estate's code at 096ae1c9")
         self.assertEqual(A.CATALOG_VERSION_READ, 24, "Spec T35: the version read from the estate's code and the version answered are one")
-        self.assertIn("b523cbf", A.CATALOG_SOURCE, "the merge commit of AERAccounts PR #137")
-        self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE)
+        self.assertIn("b523cbf", A.CATALOG_SOURCE_AT_VERSION_15, "the merge commit of AERAccounts PR #137, kept as the record of what Spec T27 read")
+        self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE_AT_VERSION_15)
+        self.assertIn(A.CATALOG_COMMIT, A.CATALOG_SOURCE, "the catalog read since Spec T35 names its own commit")
+        self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE)
         self.assertEqual(A.ADDED_IN_V15, {"policy": ("C2", "C3"), "wallet_account": ()})
         self.assertEqual(A.ADDED_IN_V14, {"policy": ("C11A", "C11C", "C19"), "wallet_account": ("WO1", "WO2", "WO3", "WO4")}, "the record of Spec T11 stands beside it")
 
@@ -487,10 +521,11 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
     def test_the_policy_walk_places_the_two_after_c9_and_before_c10(self):
         ids = [q.id for q in A.expected_walk("policy")]
         self.assertEqual(ids[ids.index("C9S"):ids.index("C10") + 1], ["C9S", "C9", "C9B", "C2", "C3", "C10"], "Spec T32: C9B stands straight after C9, before the two")
-        self.assertEqual(len(ids), 26)
-        self.assertEqual(len(A.expected_walk("wallet_account")), 18, "the wallet account's walk is unchanged")
+        self.assertEqual(len(ids), 31, "Spec T35: the 26 of version 20 and the five that versions 17 and 18 added, none of them between C9 and C10")
+        self.assertEqual(len([q for q in A.expected_walk("wallet_account") if q.id != "PN2"]), 18, "version 15 left the wallet account's walk unchanged")
+        self.assertEqual(len(A.expected_walk("wallet_account")), 19, "Spec T35: and PN2, behind PN1's Yes, since the book records Cora Clerk's limit")
         catalog_ids = [q.id for q in A.POLICY_CATALOG]
-        self.assertEqual(catalog_ids[catalog_ids.index("C9") + 1:catalog_ids.index("C10")], ["C9B", "C2", "C3"])
+        self.assertEqual(catalog_ids[catalog_ids.index("C9") + 1:catalog_ids.index("C10")], ["C9B", "C9C", "C2", "C3"], "Spec T35: C9C (version 21) stands behind C9B's Yes, before the two")
 
     def test_the_company_ceilings_are_never_beneath_the_wallets_own_figures(self):
         """Spec T27 §2, the Attacker: the book cannot answer the company's ceilings beneath its own wallet's figures."""
