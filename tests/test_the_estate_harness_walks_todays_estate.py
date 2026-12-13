@@ -460,7 +460,18 @@ class TheWalkOnTodaysEstate(unittest.TestCase):
         self.assertEqual(self.runner.facts["completed"]["found"], self.runner.facts["completed"]["wanted"])
 
     def test_s11s_two_new_probes_are_refused_as_expected_and_nothing_is_born_or_created(self):
-        self.passed("S11")
+        line = self.passed("S11")
+        # Spec T36: on today's estate every probe S11 makes is refused — the wrong checksum among them, which the estate has refused by name since its spec 88
+        # (refusals.ts ADDRESS_CHECKSUM_MISMATCH; the run of 13 December on production heard it) — so the station passes, as it did on production that day;
+        # the one probe not made is the hold probe, which the one-dollar book cannot make (Spec T24)
+        self.assertEqual(line, "the attacker: 19 probe(s), 1 not made, 0 finding(s)")
+        self.assertEqual([f.probe for f in self.runner.findings if f.station == "S11"], [])
+        checksum = [s for s in self.runner.evidence["S11"] if str(s.get("probe", "")) == "a payee address with a wrong checksum"]
+        self.assertEqual([s["status"] for s in checksum], [422])
+        self.assertIn("ADDRESS_CHECKSUM_MISMATCH", checksum[0]["came_back"])
+        self.assertIn("This address does not match its own checksum, so it is a mistyped or altered address. Nothing was saved.", checksum[0]["came_back"])
+        for probe in ("a press for a wallet that names no principal", "the review of one payment above the estate's limit for one transaction"):
+            self.assertFalse(any(n.startswith("probe not made (%s" % probe) for n in self.runner.notes.get("S11", [])), "made on today's estate: %s" % probe)
         self.assertEqual(len([w for w in self.double.pressed_wallets.values() if w["chain"] == T.SOLANA_CHAIN]), 2, "the press with no principal bore no wallet")
         self.assertFalse(any(A.ESTATE_LIMIT_PROBE_INVOICE in json.dumps(s, default=str) for s in self.double.sets.values()))
         self.assertFalse(any(T.SANDBOX_ALLOWANCE_ROUTE in call.route for call in self.runner.calls), "no allowance road is asked")

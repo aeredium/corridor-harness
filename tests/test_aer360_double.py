@@ -375,6 +375,11 @@ STATUS = {
     "CHARTER_CHANGE_WAITING": 409, "CHARTER_CHANGE_NOT_LISTED": 404,
     # Spec T35 (refusals.ts at 096ae1c9): a wallet with no principal, a payment above the estate's own limit, and a named person's limits — each 422
     "WALLET_PRINCIPAL_REQUIRED": 422, "SANDBOX_PAYMENT_CEILING": 422, "PERSON_LIMIT_EXCEEDED": 422, "PERSON_LIMIT_SIGN_IN_UNNAMED": 422,
+    # Spec T36: the payee door of today's estate refuses an address that does not spell its own checksum (the run of 13 December 2026 on production, kept in
+    # the reference folder, heard it at S11). The code and its sentence are refusals.ts's at 096ae1c9; its status is not among the reference files, so the
+    # 422 here is this double's own, the status of the door's other judgments on an address (ADDRESS_MALFORMED): the harness holds the probe to a refusal
+    # that says why, whatever its status
+    "ADDRESS_CHECKSUM_MISMATCH": 422,
 }
 MESSAGES = {
     "NOT_AUTHENTICATED": "You are not signed in.",
@@ -446,6 +451,8 @@ MESSAGES = {
     # refusals.ts REFUSAL_MESSAGES at a80ac13 (Spec AER360-118), word for word
     "CHARTER_CHANGE_WAITING": "A charter change is waiting for the approval of the people your charter names. It must be approved or withdrawn before another is begun.",
     "CHARTER_CHANGE_NOT_LISTED": "No charter change of this estate waits under that id. Nothing was signed.",
+    # refusals.ts REFUSAL_MESSAGES at 096ae1c9 (reference/estate-at-096ae1c9/packages/shared/src/refusals.ts; the estate's spec 88, count 4), word for word (Spec T36)
+    "ADDRESS_CHECKSUM_MISMATCH": "This address does not match its own checksum, so it is a mistyped or altered address. Nothing was saved. Check every character against the source and enter it again.",
 }
 # Spec AER360-118 (packages/shared/src/refusals.ts at a80ac13): the sentences a press on a charter change is refused in, word for word
 CHANGE_ALREADY_APPROVED_BY_YOU = "You have already approved this change."
@@ -1524,7 +1531,10 @@ class EstateDouble:
         self.person_limits_enforced = self.today if person_limits_enforced is None else person_limits_enforced
         self.estate_limit_enforced = estate_limit_enforced
         self.wallet_principals: Dict[str, Dict[str, Any]] = {}  # walletId → {email, name, successorEmail, successorName}, as the register's row states it
-        self.currency_spoken_as_code = currency_spoken_as_code  # False: main's default arm (JSON); True: Spec 88's code
+        # False: main's default arm (JSON); True: Spec 88's code. Spec T36: today's estate speaks a currency as its code — services/onboarding.ts spokenAnswer at
+        # 096ae1c9, "case 'currency': return v.text?.trim() || 'Left blank.'", in reference/estate-at-096ae1c9/ — so a double of today's estate does, whatever the
+        # dial says; the default double stays the estate that spoke JSON, whose read-back of A5 is the finding the older suites hold
+        self.currency_spoken_as_code = bool(currency_spoken_as_code or self.today)
         # Spec T31's dials. `cat16`: the read-back as Spec AER360-CAT-16 speaks it (aeredium/AERAccounts a80ac13, services/onboarding.ts readback) — in the
         # sandbox each ceiling "Recorded as your production figure", the sandbox figure's line beside a figure above the US$100 allowance, the week and the
         # month derived beside every daily figure; False is the estate before it (b523cbf), which spoke "Written to the signing platform…". `change_quorum`:
@@ -3885,6 +3895,15 @@ class EstateDouble:
                             else "an address is 32 to 44 base58 characters, and base58 leaves out the digit zero, capital O, capital I and lower-case L")
                 raise Refusal("ADDRESS_MALFORMED", "That is not an address %s can pay, so nothing was saved. On %s, %s." % (named, named, expected),
                               {"field": "address", "chain": a["chain"], "address": address, "expected": expected}, provenance={"source": "chain_registry", "reference": a["chain"]})
+            if self.today and a["chain"] != "solana":
+                # Spec T36 — TODAY'S ESTATE CHECKS THE CHECKSUM (refusals.ts ADDRESS_CHECKSUM_MISMATCH at 096ae1c9, the estate's spec 88, count 4; and the harness's
+                # own run on production of 13 December 2026, in the reference folder: "a payee address with a wrong checksum: ADDRESS_CHECKSUM_MISMATCH: This
+                # address does not match its own checksum…"). An EVM address written in both cases carries a checksum, and one that does not spell its own is
+                # refused before anything is saved; an address in one case alone carries none and is judged by its shape, as before. The estate of the older
+                # suites (the default double) lower-cased and saved such an address, which is the finding those suites hold at S11.
+                digits = address[2:]
+                if digits != digits.lower() and digits != digits.upper() and not T.is_checksummed(address):
+                    raise Refusal("ADDRESS_CHECKSUM_MISMATCH", detail={"field": "address", "chain": a["chain"], "address": address}, provenance={"source": "chain_registry", "reference": a["chain"]})
             if a["chain"] == "solana":
                 # Spec AER360-SOL-114 §3.4 (shared/payeeaddress.ts solanaKeyRefusal): the shape passed, so the module's judgment can only fail on the bytes' length or the curve —
                 # one code, ADDRESS_MALFORMED, the fault named in the detail; the sentences are the harness's table's, held to the source by Spec T29's tests
