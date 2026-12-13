@@ -20,6 +20,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import aer360_answers as A  # noqa: E402
@@ -258,18 +259,30 @@ class TheBookAtVersion20(unittest.TestCase):
         self.assertNotIn("C9B", [q.id for q in A.CATALOGS["wallet_account"]])
 
     def test_the_book_states_version_20_and_keeps_the_record_of_what_was_read_from_the_code(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 20)
-        self.assertEqual(A.CATALOG_VERSION_READ, 15)
-        self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE)
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24)  # Spec T35: version 24, read from the estate's code at 096ae1c9
+        self.assertEqual(A.CATALOG_VERSION_READ, 24)
+        # Spec T35: what was read from the code at version 15 keeps its record beside the catalog read since (version 24 at 096ae1c9), and version 20's one
+        # question keeps the record of the specification it was first read from
+        self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE_AT_VERSION_15)
+        self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE)
         self.assertEqual(A.ADDED_IN_V20, {"policy": ("C9B",), "wallet_account": ()})
         self.assertIn("Spec AER360-BTC-1", A.CATALOG_VERSION_20_SOURCE)
         self.assertIn("not read from questioncatalog.ts", A.CATALOG_VERSION_20_SOURCE)
 
     def test_c9b_stands_straight_after_c9_and_the_walk_is_26(self):
+        # Spec T36, after Spec T35: the book carries version 24's catalogue, and this module walks it under Spec T32's answer to C9B, Yes (setUpModule). So the
+        # walk the book expects of today's estate carries C9C, which version 21 put behind that Yes; an estate at version 20 — this module's double — is asked
+        # everything but C9C; and the 26 of the name is that walk as Spec T32 knew it, before the book had read what versions 17 and 18 added
         ids = [q.id for q in A.expected_walk("policy")]
-        self.assertEqual(ids[ids.index("C9"):ids.index("C2") + 1], ["C9", "C9B", "C2"])
-        self.assertEqual(len(ids), 26)
-        self.assertEqual(len([q for q in ids if q not in A.ADDED_IN_V20["policy"]]), 25, "an estate before version 20 serves the walk of Spec T27")
+        self.assertEqual(A.POLICY_ANSWERS["C9B"], {"choice": "Yes"}, "this module's book")
+        self.assertEqual(ids[ids.index("C9"):ids.index("C2") + 1], ["C9", "C9B", "C9C", "C2"])
+        at_version_20 = [q for q in ids if q not in A.ADDED_IN_V21["policy"]]
+        self.assertEqual(at_version_20[at_version_20.index("C9"):at_version_20.index("C2") + 1], ["C9", "C9B", "C2"])
+        self.assertEqual(at_version_20, [q.id for q in BitcoinEstate().catalog("policy") if q.id in ids], "what an estate at version 20 serves this book")
+        self.assertEqual(len(at_version_20), 31, "the 26 of Spec T32 and the five of versions 17 and 18, which stand before version 20")
+        as_spec_t32_knew_it = [q for q in at_version_20 if q not in A.ADDED_IN_V17["policy"] + A.ADDED_IN_V18["policy"]]
+        self.assertEqual(len(as_spec_t32_knew_it), 26)
+        self.assertEqual(len([q for q in as_spec_t32_knew_it if q not in A.ADDED_IN_V20["policy"]]), 25, "an estate at version 15 serves the walk of Spec T27")
 
     def test_the_double_asks_c9b_from_version_20_and_never_before(self):
         self.assertNotIn("C9B", [q.id for q in EstateDouble().catalog("policy")], "the default double is the estate at version 15")
@@ -859,10 +872,14 @@ class TheWholeLegOnAnEstateThatHoldsBitcoin(unittest.TestCase):
     def test_s3_answers_c9b_from_the_book_and_names_version_20(self):
         o = self.outcomes["S3"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("policy interview: 26 questions answered", o.line)
-        self.assertIn("; the answer book answers catalog version 20, and the estate served 26 question(s), every one known to the book", o.line)
+        # Spec T35: the book answers version 24, and by its own table of versions an estate at version 20 asks what versions 17 and 18 added before it — the
+        # departments, the principals' chapter and each person's department — so it serves 31 pages where Spec T32's book knew 26; it never asks C9C (version 21)
+        self.assertIn("policy interview: 31 questions answered", o.line)
+        self.assertIn("; the answer book answers catalog version 24, and the estate served 31 question(s), every one known to the book", o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
-        self.assertEqual(given, [q.id for q in A.expected_walk("policy")])
+        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V21["policy"]])
+        self.assertEqual(given[given.index("C9") + 1], "C9B")
+        self.assertEqual(dict((q, v) for q, v, _, _ in self.runner.facts["answers"]["policy"])["C9B"], {"choice": "Yes"})
         self.assertEqual(self.runner.facts["charter"]["policy"]["heldNetworks"], ["bitcoin-testnet"])
 
     def test_s3b_reads_the_question_the_read_back_and_the_charter(self):
@@ -955,8 +972,10 @@ class TheDryRunPrintsTheEight(unittest.TestCase):
         self.assertEqual(seen, [s for s, _ in H.STATIONS])
         self.assertEqual([s for s, _ in H.STATIONS if s in BITCOIN_STATIONS], list(BITCOIN_STATIONS))
         ids = [s for s, _ in H.STATIONS]
+        # Spec T35: the five stations of today's estate stand after the Bitcoin doors and before S8 (S7p-1, S7p-2, S7h, S7t-1, S7t-2)
         self.assertEqual((ids[ids.index("S3") + 1], ids[ids.index("S5s") + 1], ids[ids.index("S6s") + 1], ids[ids.index("S7s-3") + 1], ids[ids.index("S7b-4") + 1]),
-                         ("S3b", "S5b-1", "S6b", "S7b-1", "S8"))
+                         ("S3b", "S5b-1", "S6b", "S7b-1", "S7p-1"))
+        self.assertEqual(ids[ids.index("S7b-4") + 1:ids.index("S8")], ["S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"], "and S8 stands directly after the five")
 
     def test_the_doors_expect_the_estates_sentence_and_the_two_not_walked_say_why(self):
         expectation = "expect 422 BITCOIN_HELD_NOT_PAID: \"%s\" followed by what the door did not do, matched with the harness's sentence matcher" % SPEC_HELD_NOT_PAID
@@ -1021,11 +1040,14 @@ class TheWords(unittest.TestCase):
     def test_the_changelog_records_spec_t32_first_and_names_every_change(self):
         text = read("CHANGELOG.md")
         title = "## Spec T32 — The estate harness learns that an estate holds bitcoin (14 November 2026)"
-        # Spec T34's entry (Pathfinder's, 28 November 2026) is the newest and Spec T33's (Pathfinder's, 27 November 2026) the next; this one, the
-        # estate harness's newest, stands directly after Spec T33's
+        # Spec T35's entry (the estate harness's, 13 December 2026) is the newest; Spec T34's (Pathfinder's, 28 November 2026) and Spec T33's (Pathfinder's,
+        # 27 November 2026) the next two; this one stands directly after Spec T33's
         t33 = "## Spec T33 — The Pathfinder's owner lists the contract its agent's key delegates to (27 November 2026)"
         t34 = "## Spec T34 — The Pathfinder reads a trade made of two operations (28 November 2026)"
-        self.assertEqual(text.index("## "), text.index(t34), "the newest entry first")
+        t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
+        self.assertEqual(text.index("## "), text.index(t35), "the newest entry first")
+        self.assertLess(text.index(t35), text.index(t34))
+        self.assertNotIn("\n## ", text.split(t35, 1)[1].split(t34, 1)[0], "no entry stands between Spec T35's and Spec T34's")
         self.assertLess(text.index(t34), text.index(t33))
         self.assertNotIn("\n## ", text.split(t33, 1)[1].split(title, 1)[0], "no entry stands between Spec T33's and Spec T32's")
         entry = text.split(title, 1)[1].split("## Spec T31", 1)[0]
@@ -1034,6 +1056,20 @@ class TheWords(unittest.TestCase):
                       "`read_bitcoin_wallet`", "`judge_held_not_paid`", "`skip_the_bitcoin_stations`", "`bitcoin_summary_lines`", "`BITCOIN_SOURCES_SILENT`", "285 → 299",
                       "8bff50e", "**Not run by the builder.**", "rule 189", "CONTESTED", "Not touched", "No dependency added", "No secret"):
             self.assertIn(words, entry, words)
+
+
+# Spec T35 (13 December 2026): the book answers C9B "No" since that spec — the foreman's decision, which the owner may overrule — because the estate's
+# Spec AER360-BTC-2 reversed what these stations expect and is not among the reference files. This module is the record of Spec T32's teaching,
+# against a double of an estate at Spec AER360-BTC-1, so it walks under the book as Spec T32 wrote it: C9B "Yes", for this module alone.
+_THE_BOOK_OF_SPEC_T32 = unittest.mock.patch.dict(A.POLICY_ANSWERS, {A.HOLD_BITCOIN_QUESTION_ID: {"choice": A.HOLD_BITCOIN_YES}})
+
+
+def setUpModule():
+    _THE_BOOK_OF_SPEC_T32.start()
+
+
+def tearDownModule():
+    _THE_BOOK_OF_SPEC_T32.stop()
 
 
 if __name__ == "__main__":

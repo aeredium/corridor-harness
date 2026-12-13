@@ -53,9 +53,15 @@ class TheHarnessPressesForTheFundingWallet(unittest.TestCase):
     def test_s5_reads_the_absence_presses_with_the_step_up_and_reads_the_wallet_back(self):
         o = self.outcomes["S5"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("funding wallet: %s on double-stack-1, key %s (born by this run's press)" % (self.wallet["address"], self.wallet["keyId"]), o.line)
+        # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1): the press names the wallet's principal, Ben Signatory, by his work email, and the line says whom it named
+        self.assertIn("funding wallet: %s on double-stack-1, key %s (born by this run's press; principal Ben Signatory (harness+ben@aeredium.io) named at the press, no successor named)" % (
+            self.wallet["address"], self.wallet["keyId"]), o.line)
         routes = [c.route for c in self.runner.calls if c.station == "S5" and c.path.startswith("/v1/workspace")]
         self.assertEqual(routes, ["GET /v1/workspace", "POST /v1/workspace/funding-wallet/options", "POST /v1/workspace/funding-wallet", "GET /v1/workspace"])
+        # the principal travels on both steps of the press, and no successor on either ("not yet decided" by default)
+        both_steps = [c.sent for c in self.runner.calls if c.station == "S5" and c.route in ("POST /v1/workspace/funding-wallet/options", "POST /v1/workspace/funding-wallet")]
+        self.assertEqual([s.get(A.PRINCIPAL_EMAIL_FIELD) for s in both_steps], [A.PEOPLE[A.WALLET_PRINCIPAL].email] * 2)
+        self.assertFalse(any(A.SUCCESSOR_EMAIL_FIELD in s for s in both_steps))
         # the step-up: the challenge the estate derived from funding-wallet:<id>:<ms> under the purpose, and the assertion verified against it
         options, press = self.double.funding_presses
         self.assertEqual((options["step"], press["step"]), ("options", "press"))
@@ -146,7 +152,10 @@ class AWalletAlreadyBorn(unittest.TestCase):
         wallet = double.funding_wallet_view()
         o = outcomes["S5"]
         self.assertEqual(o.outcome, H.PASS, o.line)
-        self.assertIn("funding wallet: %s on double-stack-1, key %s (already born; not pressed for again)" % (wallet["address"], wallet["keyId"]), o.line)
+        # Spec T35 group 2: nobody is named at a wallet already born; the line says what the register's row states of its principal — on this double, the
+        # estate before Spec AER360-PRINCIPAL-1, the row states none
+        self.assertIn("funding wallet: %s on double-stack-1, key %s (already born; not pressed for again; the register's row states no principal "
+                      "(a reader below Level 1, or an estate before Spec AER360-PRINCIPAL-1))" % (wallet["address"], wallet["keyId"]), o.line)
         self.assertEqual([c.route for c in runner.calls if "/funding-wallet" in c.path], [], "FUNDING_WALLET_ALREADY_BORN is never met: the harness reads before it presses")
         self.assertEqual(double.funding_presses, [])
         self.assertIsNone(runner.facts["funding_press"])

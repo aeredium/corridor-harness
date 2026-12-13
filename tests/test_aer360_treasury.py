@@ -195,8 +195,10 @@ class TheTreasuryPaysAndTheThreePaymentsLand(unittest.TestCase):
         self.assertTrue(all(c.sent["params"][0]["to"] == self.double.chain.token for c in rpc_calls))
         self.assertEqual(self.runner.facts["usdc_token"], self.double.chain.token)
         self.assertEqual(self.double.chain.calls[0]["body"]["params"][0]["data"], T.balance_of_call_data(OWNER_WALLET_FOR_TESTS))
-        self.assertEqual(self.outcomes["S11"].line, "the attacker: 17 probe(s), 1 not made, 1 finding(s)",
-                         "the settled runs answer S11's probes as refusals; the hold probe is not made on the one-dollar book, where P3 is under the hold (Spec T24)")
+        self.assertEqual(self.outcomes["S11"].line, "the attacker: 19 probe(s), 3 not made, 1 finding(s)",
+                         "the settled runs answer S11's probes as refusals; the hold probe is not made on the one-dollar book, where P3 is under the hold (Spec T24); "
+                         "Spec T35: S11 counts two probes more, the press that names no principal and the review above the estate's limit, each counted not made on "
+                         "this double, the estate before the specifications they probe")
 
     def test_s10_counts_the_money_to_the_cent(self):
         notes = [n for n in self.runner.notes["S10"] if n.startswith("money moved (Spec T14 §5)")]
@@ -577,7 +579,14 @@ class TheBirthRunStopsWithTheFundSentence(unittest.TestCase):
         self.assertIn("payments: %s — " % H.TREASURY_NOT_FUNDED, o.line, "the summary line names the scenario and the missing prerequisite")
         # Spec T27: the Treasury's Policy Interview is asked C2 and C3 at catalog version 15 and the book answers them, so 25 where it was 23
         self.assertIn("the interviews walked from the book with the Treasury's own name, approver and account approvers (25 and 18 questions)", o.line)
-        self.assertIn("funding wallet: %s on double-stack-1, key %s (born by this run's press)" % (address, double.treasury.custody_key_id), o.line)
+        # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1): the press names the wallet's principal by work email. At Harness Treasury nobody but its founder
+        # is ever brought in, so the one person named is the founder under the address that estate is opened under (Runner.wallet_principal) — and its Account
+        # Creation Interview records no limit for a named person (PN1 No, Runner.treasury_overrides), so its walk stays at 18 questions
+        self.assertEqual((T.TREASURY["short"], T.TREASURY["email"]), ("Harness Treasury", "harness+treasury@aeredium.io"))
+        self.assertIn("funding wallet: %s on double-stack-1, key %s (born by this run's press; principal Harriet Founder (Harness Treasury) (harness+treasury@aeredium.io) "
+                      "named at the press, no successor named)" % (address, double.treasury.custody_key_id), o.line)
+        both_steps = [c.sent for c in runner.calls if c.station == "S7" and c.route in ("POST /v1/workspace/funding-wallet/options", "POST /v1/workspace/funding-wallet")]
+        self.assertEqual([s.get(A.PRINCIPAL_EMAIL_FIELD) for s in both_steps], [T.TREASURY["email"]] * 2, "the principal travels on both steps of the press")
         self.assertTrue(any(n.startswith("%s — the estate's own words: Fund this account with USDC on arbitrum. Gas is bought separately, below." % sentence) for n in runner.notes["S7"]), runner.notes["S7"])
         self.assertEqual(credit_posts(double.platform), [], "nothing credited")
         self.assertEqual(double.chain.transfers, [], "nothing sent")

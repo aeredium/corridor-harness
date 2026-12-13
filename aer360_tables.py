@@ -51,6 +51,12 @@ SEED = "aer360-harness test addresses — Spec T7, 19 September 2026"
 # charter names.
 PAYEE_CHAIN = "arbitrum"
 C9_NETWORK_CHOICE = "Arbitrum One"
+# Spec T35 (13 December 2026; the estate's Spec AER360-ONE-1a): since 15 November 2026 an estate uses the networks its own charter names and
+# is refused any other at its doors (NETWORK_NOT_OFFERED, in a sentence that names question C9), whatever its realm. The harness pays on two:
+# PAYEE_CHAIN, for the three payments, and Solana, for the Solana payee and the SOL payment (Spec T29). So the book answers C9 with both, each
+# by the display name the page offers, and the compiled charter records the registry's id of each after Aeredium's.
+C9_SOLANA_CHOICE = "Solana"
+C9_NETWORK_CHOICES = (C9_NETWORK_CHOICE, C9_SOLANA_CHOICE)
 
 # Spec 106's rule, mirrored for the auditor's read-back of the networks (packages/shared/src/chains.ts, chainIdForName;
 # onboardingcompiler.ts, chainAllowlist): after a trim, a case-insensitive exact match on a served display name or on the id of
@@ -648,7 +654,7 @@ WALLET_PRESS_OPTIONS_ROUTE = "/v1/workspace/wallets/options"   # step one of the
 WALLET_PRESS_ROUTE = "/v1/workspace/wallets"                   # step two: the same answers, the assertion, issuedAtMs, walletId → born, wallet, signingGroup
 WALLETS_REGISTER_ROUTE = "/v1/aer360/wallets"                  # the register: wallets [{walletId, walletNumber, name, address, chains, keyed, level, …}]
 PLAN_ROUTE = "/v1/aer360/plan"                                 # the plan, and signingGroup {accountId, assigned, standing, sentence}, read live from the platform
-SANDBOX_ALLOWANCE_ROUTE = "/v1/workspace/sandbox-allowance"    # {realm, allowance: {allowanceUsdCents, spentUsdCents, leftUsdCents, said} | null}
+SANDBOX_ALLOWANCE_ROUTE = "/v1/workspace/sandbox-allowance"    # {realm, allowance: {allowanceUsdCents, spentUsdCents, leftUsdCents, said} | null} — NO LONGER ASKED (Spec T35): the estate holds no allowance in all since its Spec AER360-PLAIN-2 (item 2), and removed the read with its line; kept as the record of the road Spec T29 §0a.6 read, for a double of that estate
 REFRESH_ROUTE = "/v1/aer360/refresh"                           # POST (author): every wallet's holdings read live; {holdings: {taken, skipped: [{holder, wallet, asset, reason}], source}, …}
 OVERVIEW_ROUTE = "/v1/aer360/overview"                         # {holders: [{name, wallets: [{id, walletNumber, name, holdingBaseMinor, absence, holdings: [{asset, chain, amountMinor, …}]}]}]}
 READINESS_ROUTE = "/v1/workspace/readiness"                    # {transactable, reason, workspace}
@@ -878,7 +884,10 @@ WAITING_FOR_SOL_SENTENCE = ("waiting for the owner's SOL: the Solana wallet %s h
                             "holdings road; the owner sends it once, at his amount, from his own wallet; the wait of %d s under --funds-wait ran out and nothing was sent")
 NO_ROOM_UNDER_THE_DOLLAR_SENTENCE = ("no room under the one-dollar total (Spec T24): the book's payments on %s come to %s and the Solana payment is worth %s at the estate's "
                                      "own valuation, %s in all; the harness refuses to exceed one dollar in a run, and nothing was sent")
-ALLOWANCE_SHORT_SENTENCE = "the sandbox allowance is short: the estate says \"%s\", and the Solana payment is worth %s at the estate's valuation; nothing was sent (Spec T29 §0a.6)"
+ALLOWANCE_SHORT_SENTENCE = "the sandbox allowance is short: the estate says \"%s\", and the Solana payment is worth %s at the estate's valuation; nothing was sent (Spec T29 §0a.6)"  # said by no station of the estate harness since Spec T35; kept for Harness Real World's R7s-1, which that spec does not touch
+ABOVE_THE_ESTATE_LIMIT_SENTENCE = ("the Solana payment is worth %s at the estate's own valuation, above the estate's limit of %s for one transaction, which its own row carries "
+                                   "while it is in limited mode; the estate would refuse it at its review, so nothing was sent (Spec T35; the allowance in all that Spec T29 "
+                                   "§0a.6 read here is gone from the estate, Spec AER360-PLAIN-2 item 2)")
 SOLANA_SKIPPED_SENTENCE = "the Solana stations after S5s are skipped by name: %s"
 SOLANA_NOT_ALLOWED_SENTENCE = ("the account's allowed chains lack solana: the platform's entries in force name %s, so the cluster's party 0 would refuse every Solana "
                                "payment with no rule named; the owner adds solana by the admin road before the Solana stations walk (Spec T29 §0a.4); nothing was pressed")
@@ -1133,4 +1142,84 @@ BITCOIN_DEPOSIT_NOT_WALKED_SENTENCE = (
     "and no body for a deposit in bitcoin; a door that records rather than refuses would write down a deposit that never arrived, so the harness "
     "types none. Nothing was offered and nothing is claimed of this door (Spec T32, CONTESTED: the brief asks a refusal and the specification "
     "names none; the owner's to rule)")
+# Spec T35 (13 December 2026), the foreman's decision of that day on the builder's question, which the owner may overrule: the book answers C9B
+# No, and the Bitcoin stations wait for a spec of their own. They were taught to the estate's Spec AER360-BTC-1; its Spec AER360-BTC-2 has since
+# reversed what they expect, and that specification is not among the reference files of Spec T35 (reference/estate-at-096ae1c9/).
+BITCOIN_ANSWERED_NO_SENTENCE = (
+    "skipped by name: the harness answers %s \"%s\" since Spec T35 (the foreman's decision of 13 December 2026, which the owner may overrule), so this charter "
+    "names no bitcoin and there is nothing of Spec AER360-BTC-1's naming to read here. The estate's Spec AER360-BTC-2 has since reversed what the "
+    "harness's Bitcoin stations expect — the payee door, a run's review and its creation now admit a Bitcoin row for an estate that holds bitcoin — "
+    "and that specification is not among the reference files, so the stations wait for a spec of their own and Harness Holdings holds no bitcoin "
+    "meanwhile; S10 still holds the compiled charter to carrying no held network")
+BITCOIN_HELD_NOT_WALKED_WORDS = (
+    "the estate answers that it holds bitcoin (GET %s: held true) though the harness answers C9B No since Spec T35; the harness's Bitcoin stations were "
+    "taught to the estate's Spec AER360-BTC-1 and the estate's Spec AER360-BTC-2, which reversed what they expect, is not among the reference files, so "
+    "nothing of the holding was judged and no Bitcoin row was offered to any door")
+
+
+# ---------------------------------------------------------------------------
+# TODAY'S ESTATE (Spec T35, 13 December 2026): the roads, the words and the sentences of the five stations that walk what the estate has gained
+# since the harness last learned it — a named person's limits (S7p-1, S7p-2), Holdings by network (S7h), the Actions page (S7t-1) and the
+# inbox's Completed list (S7t-2). Read at aeredium/AERAccounts main 096ae1c9 (12 December 2026, version 0.170) in the files the session copied
+# to reference/estate-at-096ae1c9/:
+#
+#   apps/server/src/routes/aer360.ts     GET /v1/aer360/holdings: Aer360HoldingsView — baseCurrency, baseDecimals, realm, closeDate, asOf, absence,
+#                                        unreadNotPlaced, groups, display; and the one sentence said where no close has completed.
+#   apps/server/src/routes/actions.ts    GET /v1/actions: ActionsView — requests, nextCursor, people, file. Read by whoever may read the `audit`
+#                                        register, the root of the estate. The names of the query it is narrowed and paged by are parsed in
+#                                        services/actionstrail.ts, which is not among the reference files, so the harness asks for the first page
+#                                        alone and names no parameter.
+#   apps/server/src/routes/approvals.ts  GET /v1/approvals/completed: requests, nextCursor, kinds, people, asClient; paged by `cursor`. The shape of
+#                                        one completed request is typed in a file that is not among the reference files, so a request is found
+#                                        by the id the estate gave what was signed, wherever the row carries it, and its words are printed.
+#   packages/shared/src/wire.ts          the Holdings views, and HOLDINGS_OF_THIS_ESTATE; packages/shared/src/actions.ts, the table of words
+#                                        (read by aer360_actions.py); packages/shared/src/refusals.ts and realm.ts, the refusals' sentences
+#                                        (carried in aer360_answers.py beside the read-back book).
+#   docs/specs/                          aer360-hold-1, aer360-trail-1 and aer360-plain-2, the estate's own records of the three.
+# ---------------------------------------------------------------------------
+ESTATE_READ_AT = "aeredium/AERAccounts main 096ae1c9 (12 December 2026, version 0.170), as copied to reference/estate-at-096ae1c9/"
+HOLDINGS_ROUTE = "/v1/aer360/holdings"                 # routes/aer360.ts: one line for each asset on each network, each with the wallets that hold it, from the latest complete close
+HOLDINGS_ESTATE_GROUP = "estate"                       # wire.ts HoldingsGroupView.key: "`estate` is the estate's own wallets"
+HOLDINGS_OF_THIS_ESTATE = "Wallets of this estate"     # wire.ts HOLDINGS_OF_THIS_ESTATE: the heading the estate's own wallets stand under
+HOLDINGS_NO_CLOSE_SENTENCE = "No daily close has completed yet, so there is nothing to show. The first close gives the first figures."  # routes/aer360.ts readHoldings
+ACTIONS_ROUTE = "/v1/actions"                          # routes/actions.ts: every administrative act of the estate, read from the trail, newest first
+COMPLETED_ROUTE = "/v1/approvals/completed"            # routes/approvals.ts: every request of the kinds the inbox shows that has reached its end, newest first
+COMPLETED_PAGES_AT_MOST = 5                            # the harness's own bound: the list is followed by its cursor for at most this many pages of the road's own size
+# The sentences the five stations say, word for word, so a test holds each.
+PERSON_LIMIT_NOT_WRITTEN_SENTENCE = (
+    "skipped by name: the charter with a named person's limit is not written by this run — %s — so no payment was offered to the estate's review and "
+    "nothing is claimed of a person's limit (Spec T35; the estate's Spec AER360-PLAIN-2, item 6); counted as skipped and never as passed")
+PERSON_LIMIT_NOT_PROVABLE_SENTENCE = (
+    "skipped by name: %s's limit for one payment is %s and the estate's own limit for one transaction is %s, so no payment stands above hers and within the "
+    "estate's; a payment the estate's limit refuses is not also said to be above a person's figure (Spec AER360-PLAIN-2, item 6), so nothing here is "
+    "provable and nothing was offered; counted as skipped and never as passed")
+NO_UNNAMED_SIGN_IN_SENTENCE = (
+    "skipped by name: %s, so the harness holds no sign-in that no invitation names and the prerequisite did not arise; nothing was offered to the estate's "
+    "review (Spec T35; the estate's Spec AER360-PLAIN-6: \"a person is named by the invitation their sign-in redeemed, or by nothing\"); counted as skipped "
+    "and never as passed")
+ROAD_NOT_KNOWN_SENTENCE = "skipped by name: the estate answers no such road (GET %s: %s), so it stands before %s; nothing was read and nothing is claimed"
+ACTIONS_BEYOND_THE_FIRST_PAGE_NOTE = (
+    "%d act(s) of this run of kinds the page shows stand beyond the page's first page and were not read: the names of the query the road is paged by are "
+    "parsed in the estate's services/actionstrail.ts, which is not among the reference files of Spec T35, and the harness sends the estate no parameter "
+    "from memory; they are counted and judged by nothing")
+NOTHING_SIGNED_SENTENCE = (
+    "skipped by name: %s; this run's people signed no request of the kinds the list shows — no payee's address was promoted on their presses, no run "
+    "asked a signature of them and no change to the charter waited for them — so there is nothing of this run to read back as completed; counted as "
+    "skipped and never as passed")
+
+
+def row_words(row: Any, at_most: int = 320) -> str:
+    """
+    One row of an answer in its own words, for a row whose shape the reference files do not carry: every string it holds that is not bare
+    hexadecimal or an id of dashes and digits, in the order found, joined by " | " and cut at a bound. Printed for a person; matched by nothing.
+    """
+    kept: List[str] = []
+    for text in deep_strings(row):
+        plain = text.strip()
+        if not plain or (any(ch.isdigit() for ch in plain) and all(ch in "0123456789abcdefABCDEF-x:.TZ+" for ch in plain)):
+            continue  # an id, a hash or a moment: digits among hexadecimal letters, dashes and a clock's marks, and no word
+        if plain not in kept:
+            kept.append(plain)
+    said = " | ".join(kept)
+    return said if len(said) <= at_most else said[:at_most].rstrip() + "…"
 

@@ -99,11 +99,15 @@ class TheBookAnswersC9WithArbitrumOne(unittest.TestCase):
     def test_the_chain_is_one_word_and_c9_is_arbitrum_one(self):
         self.assertEqual(T.PAYEE_CHAIN, "arbitrum")
         self.assertEqual(T.C9_NETWORK_CHOICE, "Arbitrum One")
-        self.assertEqual(A.POLICY_ANSWERS["C9"], {"choices": ["Arbitrum One"]})
+        # Spec T35 (the estate's Spec AER360-ONE-1a): an estate uses the networks its own charter names, so C9 names the payments' chain first — still the
+        # one word, T.C9_NETWORK_CHOICE — and Solana beside it, for the Solana payee and the SOL payment; the charter records each by the registry's id
+        self.assertEqual(A.POLICY_ANSWERS["C9"], {"choices": ["Arbitrum One", "Solana"]})
+        self.assertEqual(A.POLICY_ANSWERS["C9"]["choices"][0], T.C9_NETWORK_CHOICE, "the payments' chain is the book's first choice")
+        self.assertEqual(tuple(A.POLICY_ANSWERS["C9"]["choices"]), T.C9_NETWORK_CHOICES)
         self.assertEqual(A.OTHER_NETWORKS, ["Ethereum", "Arbitrum One", "Solana", "Bitcoin"], "Spec 106's served list, mirrored exactly")
         self.assertEqual(A.question("policy", "C9").options, A.OTHER_NETWORKS)
         self.assertEqual(A.question("wallet_account", "X1").options, A.OTHER_NETWORKS)
-        self.assertEqual(H.expected_recorded_networks(), ["aeredium", "arbitrum"])
+        self.assertEqual(H.expected_recorded_networks(), ["aeredium", "arbitrum", "solana"])
         self.assertEqual(T.public_rpc_url(T.PAYEE_CHAIN), "https://arb1.arbitrum.io/rpc", "the corridor's skeleton names Arbitrum One's public RPC")
         # the pinned keys keep their minted names, so no address moved (the amendment of 16:55)
         self.assertEqual([p["key"] for p in T.PAYEES], ["NORTHWIND_ETHEREUM", "CONTOSO_ETHEREUM"])
@@ -126,14 +130,17 @@ class TheBookAnswersC9WithArbitrumOne(unittest.TestCase):
         self.assertEqual(chain_allowlist(["Arbitrum One"], before_spec_106=True), ["aeredium", "arbitrum one"], "the compiler before Spec 106: a chain nothing knows")
 
     def test_a_charter_double_recording_aeredium_and_arbitrum_passes_and_the_two_others_fail_naming_the_difference(self):
-        self.assertIsNone(H.recorded_networks_difference(["aeredium", "arbitrum"]))
-        self.assertEqual(H.recorded_networks_difference(["aeredium", "ethereum"]),
-                         "the charter records the networks ['aeredium', 'ethereum'], not ['aeredium', 'arbitrum']: ethereum is recorded and not expected; arbitrum is expected and not recorded")
-        self.assertEqual(H.recorded_networks_difference(["aeredium", "ethereum", "arbitrum"]),
-                         "the charter records the networks ['aeredium', 'ethereum', 'arbitrum'], not ['aeredium', 'arbitrum']: ethereum is recorded and not expected")
+        # Spec T35: C9 names the two networks the harness pays on, so the charter records Aeredium, arbitrum and solana (Spec AER360-ONE-1a)
+        self.assertIsNone(H.recorded_networks_difference(["aeredium", "arbitrum", "solana"]))
+        self.assertEqual(H.recorded_networks_difference(["aeredium", "arbitrum"]),
+                         "the charter records the networks ['aeredium', 'arbitrum'], not ['aeredium', 'arbitrum', 'solana']: solana is expected and not recorded")
+        self.assertEqual(H.recorded_networks_difference(["aeredium", "ethereum", "solana"]),
+                         "the charter records the networks ['aeredium', 'ethereum', 'solana'], not ['aeredium', 'arbitrum', 'solana']: ethereum is recorded and not expected; arbitrum is expected and not recorded")
+        self.assertEqual(H.recorded_networks_difference(["aeredium", "ethereum", "arbitrum", "solana"]),
+                         "the charter records the networks ['aeredium', 'ethereum', 'arbitrum', 'solana'], not ['aeredium', 'arbitrum', 'solana']: ethereum is recorded and not expected")
         self.assertEqual(H.recorded_networks_difference(["aeredium"]),
-                         "the charter records the networks ['aeredium'], not ['aeredium', 'arbitrum']: arbitrum is expected and not recorded")
-        self.assertEqual(H.recorded_networks_difference(None), "the charter records no networks (recordedChains null), not ['aeredium', 'arbitrum']")
+                         "the charter records the networks ['aeredium'], not ['aeredium', 'arbitrum', 'solana']: arbitrum, solana are expected and not recorded")
+        self.assertEqual(H.recorded_networks_difference(None), "the charter records no networks (recordedChains null), not ['aeredium', 'arbitrum', 'solana']")
         self.assertEqual(H.SPEC_106_NOT_LIVE % (["Ethereum", "Solana", "Bitcoin"],), NOT_LIVE)
 
 
@@ -143,8 +150,8 @@ class TheChainIsOneWordInOnePlace(unittest.TestCase):
     def test_with_payee_chain_set_to_a_double_value_everything_moves_together(self):
         evidence = single_source_evidence("base")
         self.assertEqual(evidence[0], "PAYEE_CHAIN = 'base'")
-        self.assertEqual(evidence[1], "S3 expects the recorded networks ['aeredium', 'base']")
-        self.assertEqual(evidence[2], "S3 on ['aeredium', 'arbitrum']: the charter records the networks ['aeredium', 'arbitrum'], not ['aeredium', 'base']: arbitrum is recorded and not expected; base is expected and not recorded")
+        self.assertEqual(evidence[1], "S3 expects the recorded networks ['aeredium', 'base', 'solana']")  # Spec T35: Solana, the other network the book names, beside the payments' chain
+        self.assertEqual(evidence[2], "S3 on ['aeredium', 'arbitrum']: the charter records the networks ['aeredium', 'arbitrum'], not ['aeredium', 'base', 'solana']: arbitrum is recorded and not expected; base, solana are expected and not recorded")
         creates = [l for l in evidence if l.startswith("S6 creates: ")]
         self.assertEqual(len(creates), 2)
         for line in creates:
@@ -157,7 +164,7 @@ class TheChainIsOneWordInOnePlace(unittest.TestCase):
         self.assertTrue(any(l.startswith("S11's venue probe: POST /v1/payees ") and '"chain": "base"' in l for l in evidence), evidence)
         self.assertFalse(any("arbitrum" in l for l in evidence if not l.startswith("S3 on") and "left alone" not in l), evidence)
         # and with the word back in its place, the same roads name arbitrum
-        self.assertEqual(single_source_evidence("arbitrum")[1], "S3 expects the recorded networks ['aeredium', 'arbitrum']")
+        self.assertEqual(single_source_evidence("arbitrum")[1], "S3 expects the recorded networks ['aeredium', 'arbitrum', 'solana']")
         self.assertIn("S7's note: fund Harness Treasury: <address> on arbitrum, then rerun", single_source_evidence("arbitrum"))
 
     def test_the_resolution_is_by_name_and_chain_and_a_record_on_another_chain_is_never_paid(self):
@@ -203,10 +210,14 @@ class TheBookPaysOnArbitrum(unittest.TestCase):
         o = self.outcomes["S3"]
         self.assertEqual(o.outcome, H.PASS, o.line)
         c9 = next(s for s in self.runner.evidence["S3"] if s["route"].endswith("/answers") and (s["sent"] or {}).get("questionId") == "C9")
-        self.assertEqual(c9["sent"]["value"], {"choices": ["Arbitrum One"]})
-        self.assertEqual(self.runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "arbitrum"])
-        self.assertEqual(self.runner.facts["charter"]["policy"]["allowedChains"], ["aeredium-testnet"])
-        self.assertIn("networks recorded ['aeredium', 'arbitrum'], allowed ['aeredium-testnet']", o.line, "allowed is printed, not judged")
+        # Spec T35 (the estate's Spec AER360-ONE-1a, item 4, read in reference/estate-at-096ae1c9/docs/specs/): C9 names Arbitrum One and Solana; the charter
+        # records Aeredium and the two by the registry's ids; and the compiled set of an estate in limited mode is the deployment's own test set, then what
+        # the charter records
+        self.assertEqual(c9["sent"]["value"], {"choices": ["Arbitrum One", "Solana"]})
+        self.assertEqual(self.runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "arbitrum", "solana"])
+        self.assertEqual(self.runner.facts["charter"]["policy"]["allowedChains"], ["aeredium-testnet", "aeredium", "arbitrum", "solana"])
+        self.assertIn("networks recorded ['aeredium', 'arbitrum', 'solana'], allowed ['aeredium-testnet', 'aeredium', 'arbitrum', 'solana']", o.line,
+                      "allowed is printed, not judged; Spec T35: the two networks the book names, and the allowed set carrying what the charter records")
         self.assertNotIn("the charter records the networks", o.line)
         self.assertEqual([n for n in self.runner.notes["S3"] if n.startswith("Spec 106 is not live")], [])
 
@@ -239,7 +250,9 @@ class TheBookPaysOnArbitrum(unittest.TestCase):
 
     def test_the_venue_probe_expects_payee_is_venue_contract_on_arbitrum_and_the_checksum_probe_is_unchanged(self):
         o = self.outcomes["S11"]
-        self.assertEqual(o.line, "the attacker: 17 probe(s), 1 not made, 1 finding(s)")  # Spec T24: the hold probe is not made on the one-dollar book
+        # Spec T24: the hold probe is not made on the one-dollar book. Spec T35: S11 counts two probes more (19), the press that names no principal and the
+        # review above the estate's limit, and on this double — the estate before the specifications they probe — each is counted not made, by name
+        self.assertEqual(o.line, "the attacker: 19 probe(s), 3 not made, 1 finding(s)")
         venue = [s for s in self.runner.evidence["S11"] if "a real venue contract" in str(s.get("probe", ""))]
         self.assertEqual(len(venue), 1)
         self.assertEqual(venue[0]["sent"]["addresses"][0], {"chain": "arbitrum", "address": SWAPROUTER02_ON_ARBITRUM_ONE})
@@ -276,16 +289,19 @@ class S3JudgesTheRecordedNetworks(unittest.TestCase):
         double, runner, outcomes = run_against(recorded_chains=["aeredium", "ethereum"])
         o = outcomes["S3"]
         self.assertEqual(o.outcome, H.FAIL, o.line)
-        self.assertIn("networks recorded ['aeredium', 'ethereum'], allowed ['aeredium-testnet']", o.line)
-        self.assertIn("; the charter records the networks ['aeredium', 'ethereum'], not ['aeredium', 'arbitrum']: ethereum is recorded and not expected; arbitrum is expected and not recorded", o.line)
+        # Spec T35 (the estate's Spec AER360-ONE-1a, item 4): the compiled set carries what the charter records after the deployment's own test set; printed, not judged here
+        self.assertIn("networks recorded ['aeredium', 'ethereum'], allowed ['aeredium-testnet', 'aeredium', 'ethereum']", o.line)
+        self.assertIn("; the charter records the networks ['aeredium', 'ethereum'], not ['aeredium', 'arbitrum', 'solana']: ethereum is recorded and not expected; arbitrum, solana are expected and not recorded", o.line)
         self.assertEqual(runner.facts["charter"]["policy"]["recordedChains"], ["aeredium", "ethereum"])
         self.assertEqual(outcomes["S6"].outcome, H.PASS, "the payee door judges the registry, not the charter's list (Spec 106): the payees are still created on arbitrum")
 
     def test_a_charter_recording_ethereum_beside_arbitrum_fails_s3_naming_the_extra(self):
-        double, runner, outcomes = run_against(recorded_chains=["aeredium", "ethereum", "arbitrum"])
+        # Spec T35: the book names Arbitrum One and Solana, so a charter that records every network expected and Ethereum beside them is the one whose only
+        # difference is the extra — the law this test held when the book named Arbitrum One alone (Spec T36: the recording carries solana, as the book does)
+        double, runner, outcomes = run_against(recorded_chains=["aeredium", "ethereum", "arbitrum", "solana"])
         o = outcomes["S3"]
         self.assertEqual(o.outcome, H.FAIL, o.line)
-        self.assertIn("; the charter records the networks ['aeredium', 'ethereum', 'arbitrum'], not ['aeredium', 'arbitrum']: ethereum is recorded and not expected", o.line)
+        self.assertIn("; the charter records the networks ['aeredium', 'ethereum', 'arbitrum', 'solana'], not ['aeredium', 'arbitrum', 'solana']: ethereum is recorded and not expected", o.line)
         self.assertNotIn("expected and not recorded", o.line)
 
     def test_a_served_c9_without_arbitrum_one_stops_s3_with_the_sentence_and_nothing_is_amended(self):
@@ -398,7 +414,8 @@ class TheRegisterDouble(unittest.TestCase):
         self.assertIn(first_northwind, paid_ids, "the first run's whitelisted record on arbitrum")
         self.assertNotIn(on_ethereum["id"], paid_ids)
         self.assertEqual({double.addresses[i]["chain"] for i in paid_ids}, {"arbitrum"})
-        self.assertEqual(len(H.dry_lines()), 299, "Spec T32 adds S3's answer to C9B and the Bitcoin stations' thirteen lines (285 → 299); "
+        self.assertEqual(len(H.dry_lines()), 321, "Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D, PN2 in S5 and in S14, the eleven lines of the five stations after S7b-4 and S11's four "
+                                                   "for its two new probes (299 → 321); Spec T32 adds S3's answer to C9B and the Bitcoin stations' thirteen lines (285 → 299); "
                                                    "the conditional register read is one dry line under S7 (193 → 194); Spec T19 adds S5's head and S14 (194 → 231); Spec T24 adds the payee.env reads and the one-off's register read (231 → 234); "
                                                    "Spec T26 drops the three standing gas credits for two conditional cures (234 → 233); Spec T27 adds S3's answers to C2 and C3 (233 → 235); "
                                                    "Spec T28 adds S7's five conditional second reviews, each with the founder's acknowledgement (235 → 240); Spec T29 adds the Solana road's five stations (240 → 281); "

@@ -1,0 +1,27 @@
+# The estate, aeredium/AERAccounts, at main 096ae1c9 (tree 5fffc276), 12 December 2026: what the estate harness was taught from (Spec T35).
+# Each file is the estate's own, byte for byte, with one exception: one person's name is replaced by "a named person" (or "a client company")
+# in three files, because this repository forbids it in any tracked file: docs/specs/aer360-cat-16-amendment-the-derived-week-and-month-compile-into-no-rule.md (1), packages/shared/src/journey.ts (1), packages/shared/src/refusals.ts (4).
+# The whole output of the estate harness's run on production of 13 December 2026 stood here as the last entry and was taken out on the owner's
+# ruling of that day, after the security reading of pull request 36: an output file is never committed, and it named the estate's identifiers.
+# What the harness was taught from that run is said in the tests' own words, with no identifier.
+# git blob id, two spaces, path:
+b05e9a9d9affef2b475a9599a3e059b025fbe030  apps/server/src/routes/actions.ts
+48a5ca9db444a47e68a6f9eddf28a644166b4bc9  apps/server/src/routes/aer360.ts
+87ced0b3b7a53988d09bb9545d2afe1f59f67f08  apps/server/src/routes/approvals.ts
+508036e69dce37caba72402055ca94fca4b76629  apps/server/src/services/onboarding.ts
+b197c6d0a31718ddb4fff159d35a42f4d5674b3e  apps/server/src/services/questioncatalog.ts
+00a48ac7f2cef54de2a5b29d427b1083406c7bbf  apps/server/src/services/questioncatalog.words.ts
+ea5db756904058dccc71a3b7ecaf60ff60a8b409  docs/specs/aer360-cat-16-amendment-the-derived-week-and-month-compile-into-no-rule.md
+dbf333042a7e8bceba43c2bf580692e23724d104  docs/specs/aer360-dept-1-departments-on-level-1.md
+d163e6b4336f858e8de0f7cd4bdd44d9c28965b6  docs/specs/aer360-hold-1-holdings-by-network.md
+27160bd46578b59acbd6b85aa1508a70c4a4fbf4  docs/specs/aer360-one-1a-networks-by-the-charter.md
+c1157f7a18c02f6ffd4122d812c37061a32ae9aa  docs/specs/aer360-one-1b-the-limit-and-going-live.md
+a2a2524350d5fa3b04761edfbf5027acd5516dca  docs/specs/aer360-plain-2-limited-mode-and-choices.md
+8d6aa9ae12c7b298292ca8854f3cf00a12eb3d23  docs/specs/aer360-principal-1-the-principal-can-be-replaced.md
+c2c874a77fc1073396c65a76d8bda3dd8031a057  docs/specs/aer360-short-1-the-essential-on-the-page.md
+03335ecc8b04e6162089435976d136010830eb1f  docs/specs/aer360-trail-1-completed-and-actions.md
+037645d81d6c753cb0ed5d2c757c015d6393a725  packages/shared/src/actions.ts
+dcb396ca4f765f56b62318758d1dd8d038d0af17  packages/shared/src/journey.ts
+26e5f3ead68c16e86fbb1dfb50a06f1a7ff2ad1c  packages/shared/src/realm.ts
+09fb36d0a27f5a2a4c77fc665db6ba1ef40a3639  packages/shared/src/refusals.ts
+c61142f57bd43a876891ebaf9e9a4b91b3180339  packages/shared/src/wire.ts

@@ -160,6 +160,60 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
   whose Policy Interview does not ask C9B stands before version 20 and is answered as before. Nothing else in the book changes: no figure, no
   person, no payee, no payment; bitcoin is held, not paid, so the book writes no payment in it. The words the Bitcoin stations offer the
   estate's payment doors, each expected refused, are at the end of the Solana section below.
+
+  SPEC T35 (13 December 2026, on the owner's words of that day: "Let's fix the harness completely."): THE BOOK LEARNS CATALOG VERSION 24, FROM
+  THE ESTATE'S OWN CODE. The run of 13 December on production stopped at S3 — "the answer book has no answer for policy question DP1" — because
+  the estate had shipped versions 17 to 24 since the book last read its code. For this spec the session copied the estate's files, byte for
+  byte, to reference/estate-at-096ae1c9/ (aeredium/AERAccounts main 096ae1c9, 12 December 2026, version 0.170), and every answer named below
+  was read there at that commit: apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts (CATALOG_VERSION = 24), and
+  services/onboarding.ts for how an answer is validated on the wire (validateValue) and read back (spokenAnswer, readback). CATALOG_SOURCE and
+  CATALOG_VERSION_READ say so; what was read at version 15 and at version 20 keeps its record beside them. What versions 17 to 24 are, as the
+  catalogue's own headers tell them (ADDED_IN_V17, ADDED_IN_V18, ADDED_IN_V21, CHANGED_SINCE_V20; the frozen record is
+  tests/fixtures/aer360-versions-21-to-24.json):
+
+    version 17 (Spec AER360-DEPT-1)       the chapter "Your departments" before the people — DP1 (count), DP2 (list), DP3 (multi_choice, its options
+                                          the list DP2 answered) — and A8D after the census (list: each person's one department). Harness Holdings has
+                                          ONE department, "Operations" (DEPARTMENTS), it moves funds, and each of the four people is placed in it.
+    version 18 (Spec AER360-PRINCIPAL-1)  the chapter "If something happens to a principal": PS1 (list), one row a wallet of the estate, dressed onto
+                                          the page from the estate's own database. The book cannot know the rows before the page serves them, so the
+                                          answer is composed at the run from the rows served (principal_chapter_answer): the principal of a row that
+                                          records none is Ben Signatory — the principal the estate already records for Harness Holdings' funding
+                                          wallet, WO1's holder — and the successor stays as the page served it, which is "not yet decided" wherever
+                                          the estate offers that; nothing of a row the estate served is changed but those two fields.
+    version 19 (Spec AER360-NET-1)        C9 and X1 offer the display name of every chain the platform serves. The catalogue computes that list from
+                                          the chain table, which is not among the reference files, so the book writes no closed list for the two
+                                          (OTHER_NETWORKS stays version 18's four, the literal the catalogue itself keeps as OTHER_NETWORKS_V18): the
+                                          page's own offer is the judge, as it always was (answer_for refuses a choice the page does not offer).
+                                          C9 IS ANSWERED WITH THE NETWORKS THE HARNESS PAYS ON, "Arbitrum One" and "Solana" (Spec AER360-ONE-1a: an
+                                          estate uses the networks its own charter names, so the Solana payee and the SOL payment need Solana named).
+    version 20 (Spec AER360-BTC-1)        C9B, as Spec T32 learned it. IT IS ANSWERED "No" SINCE THIS SPEC, by the foreman's decision of 13 December
+                                          2026 on the builder's question, which the owner may overrule: the estate's Spec AER360-BTC-2 (version 21)
+                                          reversed what the harness's Bitcoin stations expect — the payee door, a run's review and its creation now
+                                          admit a Bitcoin row for an estate that holds bitcoin, and a Yes makes the charter's write name bitcoin and a
+                                          destination allowlist on the signing entry the harness's three payments are signed under — and that
+                                          specification is not among the reference files. So the production estate stays as it stands (the run of 13
+                                          December read it holding no bitcoin), the Bitcoin stations stay skipped by name as on 13 December, and
+                                          re-teaching them waits for a spec of its own.
+    version 21 (Spec AER360-BTC-2)        C9C (its own kind, fee_scale), served only behind C9B's Yes and so not served to this book; it is written
+                                          all the same, as no scale ({scale: null}, which validateValue takes as an answer), so a walk that reaches
+                                          it is answered and reported rather than stopped. C9B's note was amended; its id, kind and options stand.
+    version 22 (Spec AER360-ONE-1b)       B1's sentence amended; no question added. The limit for one transaction is the estate's own row's figure.
+    version 23 (Spec AER360-SHORT-1)      every question says the essential and the rest is its help: the same questions, ids, kinds, options and
+                                          order, in other words. The book matches no prompt, so nothing of it moves.
+    version 24 (Spec AER360-PLAIN-2)      the same questions; the helps of B1 and PN2 changed. The people a question is answered from are a pull-down
+                                          on the page now (C11, P4, O4, AG6, the person of PN2; A4's country), and WHAT IS SENT IS WHAT WAS SENT:
+                                          validateValue at 096ae1c9 takes roster_single and roster_multi as {people: [work emails]}, a list as
+                                          {entries}, text as {text} — the kinds and shapes this book has always sent — and wire.ts says of the
+                                          page's people that "what an answer sends is the email, as it always was". Verified there; nothing changes.
+
+  AND THE BOOK RECORDS A LIMIT FOR A NAMED PERSON (Spec T35 group 5; the estate's Spec AER360-PLAIN-2, item 6, with its repairs PLAIN-4 to
+  PLAIN-6): in the Account Creation Interview's part "Areas of responsibility", PN1 is answered Yes and PN2 names Cora Clerk, who enters the
+  payments, with one US dollar as the most she may pay in one payment from the Operating account and no figure for a day (PERSON_LIMIT). The
+  book's three payments on a real chain are 0.50, 0.01 and 0.49, so each stays within it. The limit is recorded only by a book whose own
+  payments stay within it (person_limit_in_force): T14's testnet figures (1.25, 4.99 and 12.00) cannot stand inside any figure a person may
+  carry under the account's own hold of 10.00, so where that book is in force PN1 is answered No, as before this spec. WHAT RECORDING IT
+  CHANGES is said in the README and in the pull request: from the first run that writes it, AER 360 refuses from the funding wallet every
+  payment Cora enters above one dollar, and every payment entered under a sign-in that no invitation names, the founder's first key among them.
 """
 from __future__ import annotations
 
@@ -170,13 +224,18 @@ from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aer360_tables as T  # noqa: E402
 
-CATALOG_SOURCE = "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts at b523cbf (Spec AER360-115, PR #137), CATALOG_VERSION = 15"
-CATALOG_VERSION_READ = 15
-# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32). S3 reports it beside what the estate serves; a question the
-# estate serves that the book does not know is reported with this figure in the sentence, so a moved catalog names the two versions it stands
-# between. CATALOG_SOURCE and CATALOG_VERSION_READ above stay what was read from the estate's code; version 20's one question was read from the
-# estate's specification (CATALOG_VERSION_20_SOURCE), which says version 19 changed options alone and version 20 added C9B and nothing else.
-CATALOG_VERSION_ANSWERED = 20
+CATALOG_COMMIT = "096ae1c9"  # aeredium/AERAccounts main, 12 December 2026 (tree 5fffc276), version 0.170: the commit every answer new with Spec T35 was read at
+CATALOG_REFERENCE = "reference/estate-at-096ae1c9/"  # where the session copied the estate's files to, in this repository, byte for byte (manifest.txt)
+CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 096ae1c9 (main, 12 December 2026, "
+                  "version 0.170), CATALOG_VERSION = 24, as copied to reference/estate-at-096ae1c9/")
+CATALOG_VERSION_READ = 24
+# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32; 24 since Spec T35). S3 reports it beside what the estate serves;
+# a question the estate serves that the book does not know is reported with this figure in the sentence, so a moved catalog names the two
+# versions it stands between. Since Spec T35 the version read from the estate's code and the version answered are one, 24. What the earlier
+# specs read stays on record: version 15 from the code at b523cbf (CATALOG_SOURCE_AT_VERSION_15), and version 20's one question from the estate's
+# specification (CATALOG_VERSION_20_SOURCE), since confirmed in the code at 096ae1c9.
+CATALOG_VERSION_ANSWERED = 24
+CATALOG_SOURCE_AT_VERSION_15 = "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts at b523cbf (Spec AER360-115, PR #137), CATALOG_VERSION = 15"
 CATALOG_VERSION_20_SOURCE = ("Spec AER360-BTC-1 (aeredium/AERAccounts), section 1 \"The question (catalog version 20)\", and Finding 8 of its security "
                              "reading of 12 November 2026 for the note's words, as the builder brief of Spec T32 carries the specification whole "
                              "(14 November 2026); not read from questioncatalog.ts")
@@ -185,8 +244,25 @@ RETIRED_IN_V12 = ("C16", "C16C")
 ADDED_IN_V14 = {"policy": ("C11A", "C11C", "C19"), "wallet_account": ("WO1", "WO2", "WO3", "WO4")}
 # The two questions catalog version 15 added (Spec AER360-115; Spec T27): the company's ceilings, in the Policy Interview only.
 ADDED_IN_V15 = {"policy": ("C2", "C3"), "wallet_account": ()}
+# The four questions catalog version 17 added (Spec AER360-DEPT-1; Spec T35): the departments' chapter and each person's department.
+ADDED_IN_V17 = {"policy": ("DP1", "DP2", "DP3", "A8D"), "wallet_account": ()}
+# The one question catalog version 18 added (Spec AER360-PRINCIPAL-1; Spec T35): who would replace each wallet's principal.
+ADDED_IN_V18 = {"policy": ("PS1",), "wallet_account": ()}
 # The one question catalog version 20 added (Spec AER360-BTC-1 §1; Spec T32): the Bitcoin holding, in the Policy Interview only.
 ADDED_IN_V20 = {"policy": ("C9B",), "wallet_account": ()}
+# The one question catalog version 21 added (Spec AER360-BTC-2; Spec T35): the client's Bitcoin fee scale, behind C9B's Yes.
+ADDED_IN_V21 = {"policy": ("C9C",), "wallet_account": ()}
+# Every version that added questions, in order, for a double standing in for an estate at an earlier version and for S3's words.
+ADDED_BY_VERSION = ((14, ADDED_IN_V14), (15, ADDED_IN_V15), (17, ADDED_IN_V17), (18, ADDED_IN_V18), (20, ADDED_IN_V20), (21, ADDED_IN_V21))
+# What versions 21 to 24 changed without adding or retiring a question, as questioncatalog.ts's own headers tell it at 096ae1c9; and what
+# versions 16 and 19 changed, which the book had not read from the code before Spec T35. None retired a question.
+CHANGED_SINCE_V20 = {
+    21: "C9B's note amended (bitcoin is held here and may be sent to a payee on the whitelist); C9C added",
+    22: "B1's sentence amended: it names no figure, and says one transaction may not exceed the estate's limit until AEREDIUM removes it",
+    23: "every question's own sentence is the question and nothing else, and its explanation is its help, served behind \"Help with this\"; no note stands beside a question",
+    24: "the helps of B1 and PN2: the two states are limited mode and production mode, and a named person's limits are enforced by AER 360",
+}
+RETIRED_SINCE_V20: Tuple[str, ...] = ()
 
 # ---------------------------------------------------------------------------
 # The estate and its people.
@@ -231,6 +307,25 @@ RUNS_THE_ACCOUNT = "cora"
 
 def census_entries() -> List[Dict[str, str]]:
     return [{"name": PEOPLE[k].name, "email": PEOPLE[k].email, "role": PEOPLE[k].census or ""} for k in CENSUS_ORDER]
+
+
+# ---------------------------------------------------------------------------
+# The departments (Spec T35; the estate's Spec AER360-DEPT-1, catalog version 17, read at 096ae1c9).
+# ---------------------------------------------------------------------------
+# "A department is a container of people, not of money", born in the Policy Interview's chapter "Your departments" (DP1, DP2, DP3) and placed
+# per person after the census (A8D). Harness Holdings has ONE department, "Operations"; it has to do with the moving of funds (DP3 asks for at
+# least one that does); and each person the census names is placed in it. The chapter compiles into no rule, so no payment, quorum or roster
+# of the book moves with it. The wire shapes are questioncatalog.ts's own: DP1 is a `count` ({count: 1}; validateValue takes a whole number of
+# one or more), DP2 a `list` whose one field is `name`, DP3 a `multi_choice` whose options are DP2's list as the page serves them, and A8D a
+# `list` whose fields are `name`, `email` and `department`, the entries arriving filled with A8's people.
+DEPARTMENTS = ("Operations",)
+DEPARTMENTS_THAT_MOVE_FUNDS = ("Operations",)
+DEPARTMENT_OF = {key: "Operations" for key in CENSUS_ORDER}
+
+
+def department_entries() -> List[Dict[str, str]]:
+    """A8D's answer: each person of the census, by name and work email as A8 named them, with their one department."""
+    return [{"name": PEOPLE[k].name, "email": PEOPLE[k].email, "department": DEPARTMENT_OF[k]} for k in CENSUS_ORDER]
 
 
 # ---------------------------------------------------------------------------
@@ -287,6 +382,15 @@ WALLET_HOLDER_TITLE = "Officer"
 THIRD_PARTY = "harriet"
 THIRD_PARTY_TITLE = "CEO"
 THIRD_PARTY_TITLES = ("CEO", "CFO", "COO")  # questioncatalog.ts THIRD_PARTY_TITLES, WO2's title field
+# The principal of every wallet the harness bears (Spec T35; the estate's Spec AER360-PRINCIPAL-1, read at 096ae1c9): "every wallet is born with
+# its principal, one seated Level 1 person". He is Ben Signatory — WO1's holder, and so the principal the estate already records for Harness
+# Holdings' funding wallet (the Account Creation Interview's write makes WO1's holder the wallet's principal, and the back-fill wrote the same
+# for a wallet born before). The two presses that bear a wallet name him by his work email (`principalEmail`, "never a name typed free") and
+# name no successor, which the estate reads as "not yet decided"; the Policy Interview's chapter names him where a row records no principal.
+WALLET_PRINCIPAL = WALLET_HOLDER
+PRINCIPAL_QUESTION_ID = "PS1"                 # SUCCESSOR_QUESTION_ID, as Spec AER360-PRINCIPAL-1 and questioncatalog.ts's header name it
+PRINCIPAL_ROW_FIELDS = ("wallet", "principal", "successor")  # questioncatalog.ts, the listFields of the chapter's one question, in reading order
+SUCCESSOR_NOT_YET_DECIDED_WORDS = "not yet decided"          # the words the question's help and the specification use for a successor not named
 
 
 class Payment(NamedTuple):
@@ -351,6 +455,48 @@ def payments_total_minor(book: Optional[Sequence[Payment]] = None) -> int:
 PAYMENTS: List[Payment] = payments()
 
 # ---------------------------------------------------------------------------
+# A named person's limit (Spec T35 group 5; the estate's Spec AER360-PLAIN-2, item 6, and its repairs PLAIN-4 to PLAIN-6, read at 096ae1c9).
+# ---------------------------------------------------------------------------
+# The Account Creation Interview's part "Areas of responsibility" (PN0, PN1, PN2) lets a charter set, for one named person, the most they may
+# pay in one payment and in one day from that account, "tighter than this account's own and never wider". Since catalog version 24 AER 360
+# enforces the two figures itself — at a run's review, at its creation and again before anything is signed — for every run that person ENTERS
+# from the wallet that account's write receipt names (an account whose receipt names no wallet is read as naming the estate's funding wallet),
+# and refuses a run entered there under a sign-in that no invitation names (PERSON_LIMIT_EXCEEDED, PERSON_LIMIT_SIGN_IN_UNNAMED).
+#
+# THE BOOK RECORDS ONE: Cora Clerk, who enters the payments, may pay at most ONE US DOLLAR in one payment from the Operating account; no figure
+# is written for a day, which the page takes as no limit of that kind ("The most they may pay in one day may be [empty], meaning no limit of
+# that kind"), so a day of several runs is not refused for it. The figure is whole US dollars, as PN2's page asks ("in whole US dollars"), and
+# fits inside the account's own hold of 10.00 (O2), as "an area of responsibility tightens and never widens" requires. PN2's entry is sent with
+# the four fields of an account that does not trade — email, area, perPayment, dailyTotal — and the daily figure as an empty string: the
+# server's own reading of an entry takes a field that is absent or empty alike (validateValue; the read-back's trading bounds), and the
+# trading fields are a trading account's.
+PERSON_LIMIT = {
+    "person": PAYMENT_CLERK,                 # cora: the person the limit is set for, named by the work email the census gave her
+    "area": "Entering day-to-day payments",  # what she is responsible for, in the book's own words
+    "per_payment_usd": "1",                  # the most she may pay in one payment, in whole US dollars, as PN2's field takes it
+    "per_payment_cents": 100,                # the same figure in US cents, as the estate holds a payment to it
+    "daily_total_usd": "",                   # no figure for a day: no limit of that kind
+}
+PN1_YES = "Yes"
+PN1_NO = "No"
+
+
+def person_limit_entries() -> List[Dict[str, str]]:
+    """PN2's answer where the limit is recorded: one entry, Cora Clerk's, in the fields of an account that does not trade."""
+    return [{"email": PEOPLE[PERSON_LIMIT["person"]].email, "area": PERSON_LIMIT["area"],
+             "perPayment": PERSON_LIMIT["per_payment_usd"], "dailyTotal": PERSON_LIMIT["daily_total_usd"]}]
+
+
+def person_limit_in_force(book: Optional[Sequence[Payment]] = None) -> bool:
+    """
+    Whether the book in force records Cora's limit: only a book whose own payments each stay within it. The one-dollar book of a real chain
+    does (0.50, 0.01 and 0.49); T14's testnet figures do not (1.25, 4.99 and 12.00), and no figure a person may carry inside the account's
+    hold of 10.00 could hold them, so that book answers PN1 No, as it did before Spec T35. Read at call time, as `payments()` is.
+    """
+    cents_per_dollar = 10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2)
+    return all(int(p.amount_minor) <= PERSON_LIMIT["per_payment_cents"] * cents_per_dollar for p in (payments() if book is None else book))
+
+# ---------------------------------------------------------------------------
 # The catalog, as version 15 asks it: id, kind, the gate it hangs on, and its closed options — and, since Spec T32, the one
 # question version 20 added to it (C9B), read from the estate's specification and not from its code (ADDED_IN_V20).
 # Order is the catalog's own; the interview serves questions in this order, skipping the gated.
@@ -372,7 +518,13 @@ LEVELS_BENEATH = [
 # The networks C9 and X1 offer beside Aeredium, exactly as AER 360 Spec 106 serves them (questioncatalog.ts OTHER_NETWORKS, 24 September
 # 2026): Arbitrum One after Ethereum, and nothing else in the list moved. The book answers both with T.C9_NETWORK_CHOICE; a page still
 # offering the three of 21 September is an estate before Spec 106, and S3 stops at C9 before anything is amended (Spec T18 §4).
+# Spec T35: this is the offer of catalog versions 14 to 18, the literal questioncatalog.ts keeps at 096ae1c9 as OTHER_NETWORKS_V18. From
+# version 19 (Spec AER360-NET-1) the two questions offer the display name of every chain the platform serves — "Solana included, Bitcoin
+# struck" — a list the catalogue computes from the chain table, which is not among the reference files; so the book writes no list for
+# version 19 and later, and the page's own offer judges the choice (answer_for). "Arbitrum One" and "Solana", the two the book chooses, are
+# both of version 18's offer and both named by the reference files as networks of today's (Spec AER360-ONE-1a; questioncatalog.ts's header).
 OTHER_NETWORKS = ["Ethereum", "Arbitrum One", "Solana", "Bitcoin"]
+OTHER_NETWORKS_V18 = list(OTHER_NETWORKS)
 ONE_TO_FIVE = ["1", "2", "3", "4", "5"]
 PAYROLL = "Payroll — paying the people who work here"
 TREASURY = "Treasury — holding and protecting the company’s digital assets"
@@ -414,7 +566,22 @@ POLICY_CATALOG: List[Question] = [
     Question("A1", "text", None, None, True),
     Question("A4", "text", None, None, True),
     Question("A5", "currency", None, None, True),  # options dressed at run time from the currency registry
+    # version 17 (Spec AER360-DEPT-1; Spec T35): the chapter "Your departments", before the people are named —
+    #   DP1 "How many departments does your company have?"  DP2 "Can you please list them?"  DP3 the departments that have to do with the
+    #   moving of funds, its options the list DP2 answered, dressed onto the page on its way out (services/departmentchapter.ts)
+    Question("DP1", "count", None, None, True),
+    Question("DP2", "list", None, None, True),
+    # Spec T36: the catalogue writes no list of its own for DP3 — "The options are DP2's list" (questioncatalog.ts at 096ae1c9, DP3's compilesTo),
+    # dressed onto the page on its way out — so this row carries the list this book's own DP2 answers (DEPARTMENTS), which is what the page
+    # offers this book; every other multi_choice row carries its options, and a row that carried none could not be held to "the answer is one
+    # the catalogue offers" (tests/test_aer360_answers.py). The served page's own offer stays the judge at the run (answer_for).
+    Question("DP3", "multi_choice", None, list(DEPARTMENTS), True),
+    # version 18 (Spec AER360-PRINCIPAL-1; Spec T35): one row a wallet of the estate, dressed from the estate's database; not compulsory as a
+    # kind, because an estate with no wallet yet answers it with an empty list (SUCCESSOR_QUESTION_ID; the specification names it PS1)
+    Question("PS1", "list", None, None, False),
     Question("A8", "list", None, None, True),
+    # version 17: "Which department is this person in?", after the census, the entries arriving filled with A8's people
+    Question("A8D", "list", None, None, True),
     Question("A9", "single_choice", None, ["No — this company stands alone"] + LEVELS_BENEATH, True),
     Question("A11", "single_choice", None, ["No", "Yes"], True),
     Question("B1", "statement", None, None),
@@ -427,6 +594,9 @@ POLICY_CATALOG: List[Question] = [
     # version 20 (Spec AER360-BTC-1 §1; Spec T32): the Bitcoin holding, in Part C straight after C9 and not inside it, compulsory —
     #   C9B "Will this company hold bitcoin as a store of value?"
     Question("C9B", "single_choice", None, list(HOLD_BITCOIN_OPTIONS), True),
+    # version 21 (Spec AER360-BTC-2; Spec T35): the client's Bitcoin fee scale, its own kind, straight after C9B and asked only behind its
+    # Yes; not compulsory, and nothing arrives written. The book answers C9B No, so no estate serves this one to it.
+    Question("C9C", "fee_scale", _gate("C9B", [HOLD_BITCOIN_YES]), None, False),
     # version 15 (Spec AER360-115; Spec T27): the company's two ceilings, asked again after the networks and before the approvers —
     #   C2 "Is there an amount so large that no one in this company should ever make a payment of it — no approval, no exception?"
     #   C3 "How much is the maximum total of payments that can be made daily?"
@@ -542,7 +712,17 @@ POLICY_ANSWERS: Dict[str, Dict[str, Any]] = {
     "A1": {"text": ESTATE["company"]},
     "A4": {"text": ESTATE["country"]},
     "A5": {"text": ESTATE["display_currency"]},
+    # Spec T35 (catalog version 17, Spec AER360-DEPT-1): one department, Operations, which moves funds
+    "DP1": {"count": len(DEPARTMENTS)},
+    "DP2": {"entries": [{"name": name} for name in DEPARTMENTS]},
+    "DP3": {"choices": list(DEPARTMENTS_THAT_MOVE_FUNDS)},
+    # Spec T35 (catalog version 18, Spec AER360-PRINCIPAL-1): the rows are the estate's own wallets, which only the served page knows, so the
+    # answer sent is composed at the run from that page (principal_chapter_answer); what is written here is the answer of an estate that holds
+    # no wallet yet, which the page serves as an empty list
+    "PS1": {"entries": []},
     "A8": {"entries": census_entries()},
+    # Spec T35 (catalog version 17): each person of the census in the one department
+    "A8D": {"entries": department_entries()},
     "A9": {"choice": "No — this company stands alone"},
     "A11": {"choice": "No"},
     "B1": ACK,
@@ -550,9 +730,16 @@ POLICY_ANSWERS: Dict[str, Dict[str, Any]] = {
     "B3": ACK,
     "B4": {"choices": []},  # sight granted to no level beneath; not served while A9 is No
     "C9S": ACK,
-    "C9": {"choices": [T.C9_NETWORK_CHOICE]},
-    # Spec T32: Harness Holdings holds bitcoin as a store of value — held and read, never paid; the charter names it and the estate shows its address
-    "C9B": {"choice": HOLD_BITCOIN_YES},
+    # Spec T35 (Spec AER360-ONE-1a): the networks the harness pays on, named by the charter — Arbitrum One for the three payments, Solana for the
+    # Solana payee and the SOL payment; an estate uses the networks its own charter names and is refused any other at its doors
+    "C9": {"choices": list(T.C9_NETWORK_CHOICES)},
+    # Spec T32 answered Yes. Spec T35 answers No, by the foreman's decision of 13 December 2026 (the owner may overrule it): the estate's Spec
+    # AER360-BTC-2 reversed what the Bitcoin stations expect and is not among the reference files, so Harness Holdings holds no bitcoin for now,
+    # its signing entry is not touched, and the Bitcoin stations stay skipped by name
+    "C9B": {"choice": HOLD_BITCOIN_NO},
+    # Spec T35 (catalog version 21, Spec AER360-BTC-2): served only behind C9B's Yes, which the book does not give; written as no scale, which
+    # validateValue takes as an answer, so a walk that reaches it is answered and reported, not stopped
+    "C9C": {"scale": None},
     # Spec T27: the company ceiling and the daily total — the figures every signing entry of the harness estates already carries
     "C2": {"cents": MONEY["company_ceiling_cents"]},
     "C3": {"cents": MONEY["daily_total_cents"]},
@@ -613,8 +800,10 @@ ACCOUNT_ANSWERS: Dict[str, Dict[str, Any]] = {
     "AG5": {"choice": "Stop it cold — halt the account until a person restores it"},  # recommended
     "AG6": {"people": []},
     "PN0": ACK,
-    "PN1": {"choice": "No"},
-    "PN2": {"entries": []},
+    # Spec T35 group 5: Cora Clerk's limit on this account, one US dollar a payment (PERSON_LIMIT) — the answers of the book in force as this
+    # module was imported; `answer_in_force` gives PN1 No where the book in force is one whose payments do not stay within it (T14's testnet book)
+    "PN1": {"choice": PN1_YES},
+    "PN2": {"entries": person_limit_entries()},
     "WQ": {"choice": "1"},
     # Spec T11: Ben beside Ada, so the tiers name three people with WO2's Harriet and the read-back is not refused (tiersNeedThreePeople)
     "WA1": {"entries": [{"name": PEOPLE[PAYMENT_APPROVER].name, "email": PEOPLE[PAYMENT_APPROVER].email},
@@ -734,6 +923,21 @@ BITCOIN_RUN_KEY = "PB1"                                 # S7b-3: the run's key i
 
 
 # ---------------------------------------------------------------------------
+# The limits, offered to the estate's review and to nothing else (Spec T35, 13 December 2026).
+# ---------------------------------------------------------------------------
+# THE BOOK WRITES NO PAYMENT HERE. Three reviews, each of one payment that is never created and never paid, each under a reference of the harness's
+# own so that a run the estate wrongly made of one is found by it: a payment Cora Clerk enters one cent above her limit for one payment (S7p-1,
+# expected refused PERSON_LIMIT_EXCEEDED); a payment of one cent entered under a sign-in that no invitation names, where the harness holds one
+# (S7p-2, expected refused PERSON_LIMIT_SIGN_IN_UNNAMED — "one cent is refused as six dollars is": it is the sign-in that is refused); and a payment
+# one cent above the estate's own limit for one transaction (S11, expected refused SANDBOX_PAYMENT_CEILING in the sentence that names the limit).
+# The payee offered is the book's first listed payee — on a real chain the owner's own wallet, as for every payment of the book.
+PERSON_LIMIT_PROBE_INVOICE = "HH-L001"                  # S7p-1: the payment offered to the review as Cora, above her limit, never created
+UNNAMED_SIGN_IN_PROBE_INVOICE = "HH-L002"               # S7p-2: the payment offered to the review under a sign-in no invitation names, never created
+ESTATE_LIMIT_PROBE_INVOICE = "HH-L003"                  # S11: the payment offered to the review above the estate's limit for one transaction, never created
+PROBE_ONE_CENT = 1                                      # how far above a limit a probe stands, and the whole of S7p-2's payment: one US cent
+
+
+# ---------------------------------------------------------------------------
 # The shape an answer takes once the estate has stored it (Spec T8).
 # ---------------------------------------------------------------------------
 def _stored_key(key: str) -> tuple:
@@ -798,13 +1002,100 @@ SHAPE_OF_KIND = {
     "roster_single": "people",
     "roster_multi": "people",
     "person_or_none": "choice",  # Spec 92: {choice, person} behind the first option, {choice} alone behind "No one"
+    "fee_scale": "scale",        # Spec AER360-BTC-2, C9C: {scale: [bands]} or {scale: null}, no scale set (onboarding.ts, AnswerValue; Spec T35)
 }
+
+
+def answer_in_force(interview_type: str, question_id: str) -> Optional[Dict[str, Any]]:
+    """
+    The book's answer to a question as the book in force gives it, or None where the book knows no such question. Every answer is the one
+    written in ANSWERS but PN1's: the limit for a named person is recorded only by a book whose own payments stay within it
+    (person_limit_in_force), so where T14's testnet figures are in force PN1 is answered No and PN2 is not served. Read at call time.
+    """
+    book = ANSWERS.get(interview_type, {})
+    if question_id not in book:
+        return None
+    if interview_type == "wallet_account" and question_id == "PN1" and not person_limit_in_force():
+        return {"choice": PN1_NO}
+    return book[question_id]
+
+
+def _served_rows(served: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    The rows a served page of the principals' chapter carries: the entries it arrives filled with (the page's prior value, as A8D's entries
+    arrive), or, where the page carries them under another name, the first list of rows found on it that name a wallet. The estate dresses
+    them in routes/onboarding.ts, which is not among the reference files, so they are found by the one field questioncatalog.ts names for
+    every row (`wallet`) and nothing of their shape is assumed beyond it.
+    """
+    prior = served.get("priorValue")
+    if isinstance(prior, dict) and isinstance(prior.get("entries"), list):
+        return [dict(row) for row in prior["entries"] if isinstance(row, dict)]
+    for key, inner in served.items():
+        if key in ("listFields", "options") or not isinstance(inner, list):
+            continue
+        rows = [dict(row) for row in inner if isinstance(row, dict) and PRINCIPAL_ROW_FIELDS[0] in row]
+        if rows:
+            return rows
+    return []
+
+
+def _choice_options(served: Dict[str, Any], field_key: str) -> List[str]:
+    """The options a list question's page offers for one field of an entry (listFields), or none where it offers none."""
+    for field in served.get("listFields") or []:
+        if isinstance(field, dict) and field.get("key") == field_key and isinstance(field.get("options"), list):
+            return [str(option) for option in field["options"]]
+    return []
+
+
+def _option_naming(options: Sequence[str], person: Person) -> Optional[str]:
+    """The option that names a person, by their work email first and their name second, compared without case; None where none does."""
+    for wanted in (person.email.lower(), person.name.lower()):
+        for option in options:
+            if option.strip().lower() == wanted:
+                return option
+    for option in options:
+        if person.email.lower() in option.lower():
+            return option
+    return None
+
+
+def principal_chapter_answer(served: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    PS1's answer, composed from the page the estate served (Spec T35; Spec AER360-PRINCIPAL-1). One row a wallet, each as the estate served
+    it — nothing of a row is changed but the two fields the question asks. THE PRINCIPAL: a row whose principal the estate already records is
+    kept as served ("read-only where the birth recorded one"); a row that records none names Ben Signatory (WALLET_PRINCIPAL), by the option
+    the page offers for him where it offers options, else by his work email, as every person is sent on this wire. THE SUCCESSOR: kept as
+    served, which is the page's own "not yet decided" where no successor was ever named; a row served with no successor field at all is sent
+    an empty one, which the read-back speaks as not yet decided (spokenAnswer). An estate that serves no row — no wallet yet — is answered
+    with an empty list, as the page offers. The page's choice among options is checked: where the page offers principals and none names Ben,
+    the book's answer does not fit and the station stops, as for any choice the page does not offer.
+    """
+    principal = PEOPLE[WALLET_PRINCIPAL]
+    wallet_key, principal_key, successor_key = PRINCIPAL_ROW_FIELDS
+    options = _choice_options(served, principal_key)
+    entries: List[Dict[str, Any]] = []
+    for row in _served_rows(served):
+        recorded = row.get(principal_key)
+        if not (isinstance(recorded, str) and recorded.strip()):
+            named = _option_naming(options, principal) if options else principal.email
+            if named is None:
+                raise AnswerDoesNotFit(str(served.get("questionId", "")), str(served.get("prompt", "")), str(served.get("kind", "")),
+                                       "the book names %s (%s) the principal of %r, whom the page does not offer" % (
+                                           principal.name, principal.email, row.get(wallet_key)), list(options))
+            row[principal_key] = named
+        if not isinstance(row.get(successor_key), str):
+            row[successor_key] = ""
+        entries.append(row)
+    return {"entries": entries}
 
 
 def answer_for(interview_type: str, served: Dict[str, Any]) -> Dict[str, Any]:
     """
     The book's answer for the question a page served (`page.question`), after checking that the
-    served kind is the book's kind and that a choice is among the options the page offers.
+    served kind is the book's kind and that a choice is among the options the page offers. Spec T35: the
+    answer is the book in force's (answer_in_force); the principals' chapter is composed from the rows the
+    page serves (principal_chapter_answer); and a department A8D places a person in is checked against the
+    departments the page offers for that field.
     """
     question_id = str(served.get("questionId", ""))
     prompt = str(served.get("prompt", ""))
@@ -815,7 +1106,15 @@ def answer_for(interview_type: str, served: Dict[str, Any]) -> Dict[str, Any]:
     known = question(interview_type, question_id)
     if known is not None and kind and kind != known.kind:
         raise AnswerDoesNotFit(question_id, prompt, kind, "the estate serves it as %s; the book knows it as %s" % (kind, known.kind))
-    value = book[question_id]
+    if interview_type == "policy" and question_id == PRINCIPAL_QUESTION_ID:
+        return principal_chapter_answer(served)
+    value = answer_in_force(interview_type, question_id) or book[question_id]
+    if interview_type == "policy" and question_id == "A8D":
+        offered_departments = _choice_options(served, "department")
+        for entry in value.get("entries") or []:
+            if offered_departments and entry.get("department") not in offered_departments:
+                raise AnswerDoesNotFit(question_id, prompt, kind, "the book places %s in %r, which the page does not offer" % (
+                    entry.get("name"), entry.get("department")), offered_departments)
     field = SHAPE_OF_KIND.get(kind)
     if field is not None and field not in value:
         raise AnswerDoesNotFit(question_id, prompt, kind, "the book's answer carries no %r for a %s question" % (field, kind))
@@ -852,8 +1151,8 @@ def _visible(q: Question, answers: Dict[str, Dict[str, Any]]) -> bool:
 
 def expected_walk(interview_type: str) -> List[Question]:
     """
-    The questions a version-20 estate serves for this book, in order (an estate before version 20 serves the same less ADDED_IN_V20, and a
-    version-14 estate less ADDED_IN_V15 as well).
+    The questions a version-24 estate serves for this book, in order (an estate at an earlier version serves the same less what the versions
+    after it added: ADDED_BY_VERSION). The book is the one in force as this module was imported, so the walk carries PN2 behind PN1's Yes.
     """
     answers = ANSWERS[interview_type]
     return [q for q in CATALOGS[interview_type] if _visible(q, answers)]
@@ -898,11 +1197,40 @@ def kind_of(interview_type: str, question_id: str) -> Optional[str]:
 # The allowance is the realm's law, read from its one home in the estate, and no figure of the owner's; the book answers C2 and C3 as Spec T27
 # set them, and this section writes no answer. A line here the estate does not speak, or a line the estate speaks in other words or in another
 # place, is a finding of S10 (aer360_harness.audit_lines_beside); the comparison is strict, as Spec T27's was.
-READBACK_BOOK_SOURCE = ("aeredium/AERAccounts main at a80ac13 (PR #144, Spec AER360-CAT-16 and its amendment of 30 October 2026): services/onboarding.ts "
-                        "readback, services/charterceilings.ts, services/sandboxlaw.ts, packages/shared/src/realm.ts, derivedvolumes.ts, money.ts")
-SANDBOX_REALM = "sandbox"                    # packages/shared/src/realm.ts SANDBOX_REALM: the word the read-back's `realm` carries
-REALM_READBACK_QUESTION_ID = "REALM"         # services/onboarding.ts: the synthetic first line, said only in the sandbox
-SANDBOX_ALLOWANCE_USD_CENTS = 10000          # realm.ts SANDBOX_PAYMENT_CEILING_USD_CENTS (Spec AER360-CAT-16, ruling four): US$100
+#
+# SPEC T35 (13 December 2026): THE READ-BACK BOOK LEARNS THE LIMIT FOR ONE TRANSACTION AND THE TWO STATES' NAMES, read at 096ae1c9 in
+# reference/estate-at-096ae1c9/ (services/onboarding.ts readback; packages/shared/src/realm.ts), with the estate's own records beside them
+# (docs/specs: aer360-cat-16-amendment, aer360-one-1b, aer360-plain-2). What moved, and by which specification:
+#
+#   THE ALLOWANCE IS GONE AND THE BOUND IS THE ESTATE'S OWN LIMIT (Spec AER360-ONE-1b, items 1 and 5; Spec AER360-PLAIN-2, item 2). Until
+#   Spec AER360-ONE-1b the line beside a figure stood where the figure was above a constant of the code, the sandbox's US$100. Since it, the
+#   read-back says the line beside "a figure above the estate's limit", the limit being the figure on the estate's own row (two dollars
+#   unless AEREDIUM set another), handed to the read-back by the route; where no figure was handed in, "nothing is said of a figure nobody
+#   read". Its sentence is realm.ts's figureRecordedSentence and its heading "What this figure does while your estate is in limited mode".
+#   THIS IS THE AUDITOR'S FINDING OF 13 DECEMBER, EXPLAINED: O1 is US$50 a day, which is not above US$100 and is above US$2, so the estate
+#   now says that line directly after O1's own (line 6) and the derived week and month after it (line 7), exactly as its specifications have
+#   it. The order of the three was Spec AER360-CAT-16's and has not moved; the line between them is Spec AER360-ONE-1b's. The estate is right
+#   and the book was behind: `lines_beside` now takes the estate's limit, and expects the line wherever the figure is above it.
+#
+#   THE TWO STATES HAVE ONE NAME EACH (Spec AER360-PLAIN-2, item 1): "limited mode" and "production mode" in everything a person reads. The
+#   stored value of the realm is unchanged (`sandbox`, `live`), and SANDBOX_REALM stays the stored value the read-back's `realm` carries.
+#
+#   WHAT A CEILING BECOMES IN LIMITED MODE IS PRINTED AND NOT MATCHED. The line's place and its heading are onboarding.ts's and are held as
+#   before; its sentence is composed by services/charterceilings.ts, which is not among the reference files, and Spec AER360-PLAIN-2 (item 3)
+#   changed what the entries of an estate in limited mode carry, so the sentence Spec T31 read at a80ac13 ("... While your estate is in the
+#   sandbox ...") is no longer the estate's. The book gives no sentence for it there (`spoken` None), and the auditor prints the estate's.
+#   The sentences of an estate in production mode stand as Spec T31 read them; no harness estate is in production mode.
+READBACK_BOOK_SOURCE = ("aeredium/AERAccounts main at 096ae1c9 (12 December 2026), as copied to reference/estate-at-096ae1c9/: services/onboarding.ts "
+                        "readback and packages/shared/src/realm.ts, with docs/specs aer360-cat-16-amendment, aer360-one-1b and aer360-plain-2; and, for "
+                        "what those files do not carry (services/charterceilings.ts, derivedvolumes.ts, money.ts), main at a80ac13 as Spec T31 read it")
+SANDBOX_REALM = "sandbox"                    # packages/shared/src/realm.ts SANDBOX_REALM: the STORED value the read-back's `realm` carries
+LIVE_REALM = "live"                          # realm.ts LIVE_REALM: the other stored value
+LIMITED_MODE = "limited mode"                # realm.ts LIMITED_MODE: what a person reads of an estate whose stored realm is `sandbox`
+PRODUCTION_MODE = "production mode"          # realm.ts PRODUCTION_MODE: what a person reads of an estate whose stored realm is `live`
+REALM_READBACK_QUESTION_ID = "REALM"         # services/onboarding.ts: the synthetic first line, said only in limited mode
+REALM_READBACK_PROMPT = "Where this estate opens"  # services/onboarding.ts readback: the heading of that line
+DEFAULT_MARK_LETTER = "S"                    # realm.ts DEFAULT_SANDBOX_MARK_LETTER: the letter a reference of an estate in limited mode is marked with
+ESTATE_LIMIT_FIELD = "perTransactionLimitUsdCents"  # wire.ts WorkspaceView: the estate's own limit for one transaction, in US cents as a decimal string; null where it carries none
 SANDBOX_REPLACED_FIGURES: Dict[str, Tuple[str, ...]] = {"policy": ("C2", "C3"), "wallet_account": ("O2", "P3", "T1", "AG2", "WO4", "O1", "X2", "AG3")}
 DAILY_FIGURE_QUESTION_IDS: Dict[str, Tuple[str, ...]] = {"policy": ("C3",), "wallet_account": ("O1", "X2", "AG3")}
 DAYS_IN_A_WEEK = 7                           # derivedvolumes.ts DAYS_IN_A_WEEK (ruling two)
@@ -929,9 +1257,71 @@ def whole_cents(value: Any) -> Optional[int]:
     return None
 
 
+def mode_said(realm: Any) -> str:
+    """`modeSaid` (realm.ts): a stored realm, said to a person — `live` is production mode, and anything else, an absent value among them, limited mode."""
+    return PRODUCTION_MODE if realm == LIVE_REALM else LIMITED_MODE
+
+
+def realm_words(realm: Any) -> str:
+    """The state as a person reads it, and the stored value named as the stored value: "limited mode (the stored value of the realm is sandbox)"."""
+    return "%s (the stored value of the realm is %s)" % (mode_said(realm), realm if isinstance(realm, str) and realm else "not stated")
+
+
+def estate_limit_said(limit_cents: Optional[int]) -> str:
+    """`estateLimitSaid` (realm.ts): "your estate’s limit of US$2" where the row's figure is in hand, and "your estate’s limit" where none is."""
+    return ("your estate’s limit of %s" % usd_cents_said(limit_cents)) if limit_cents is not None else "your estate’s limit"
+
+
+SANDBOX_REAL_MONEY = ("Your estate is in limited mode: a payment you submit is real money and really leaves, and one transaction "
+                      "may not exceed your estate’s limit. AEREDIUM moves your estate to production mode once your estate’s "
+                      "identity is verified, and the limit is removed then; nothing about your charter changes when it does.")  # realm.ts SANDBOX_REAL_MONEY
+
+
+def sandbox_read_back_sentence(limit_cents: Optional[int] = None, letter: str = DEFAULT_MARK_LETTER) -> str:
+    """`sandboxReadBackSentence` (realm.ts at 096ae1c9), word for word: the read-back's first line for an estate in limited mode, naming its limit where the row's figure was handed in."""
+    return ("%s Every payment of an estate in limited mode is marked with a leading \"%s-\" on its reference. "
+            "Every figure you answer is recorded for production mode; until then, one transaction may not exceed "
+            "%s, whatever figure you answer, and your figures take effect when your estate is in production mode, with nothing further from you." % (
+                SANDBOX_REAL_MONEY, letter, estate_limit_said(limit_cents)))
+
+
+def figure_recorded_sentence(limit_cents: Optional[int]) -> str:
+    """`figureRecordedSentence` (realm.ts at 096ae1c9): the page's and the read-back's sentence beside a figure answered above the estate's limit (Spec AER360-ONE-1b, item 5)."""
+    return "Recorded for production mode. Until then, one transaction may not exceed %s." % estate_limit_said(limit_cents)
+
+
+def per_transaction_limit_sentence(limit_cents: int) -> str:
+    """`perTransactionLimitSentence` (realm.ts at 096ae1c9): the review's one sentence for a payment priced above the estate's limit, under the code SANDBOX_PAYMENT_CEILING."""
+    said = usd_cents_said(limit_cents)
+    return "One transaction of your estate may not exceed %s while your estate is in limited mode. Make the payment %s or less." % (said, said)
+
+
+ESTATE_LIMIT_IN_A_SENTENCE = "your estate’s limit of US$"  # how every sentence of realm.ts names the figure, for reading it out of the read-back's first line
+
+
+def limit_named_in(sentence: Any) -> Optional[int]:
+    """The estate's limit as a sentence of the estate names it ("your estate’s limit of US$2"), in US cents; None where the sentence names no figure."""
+    text = str(sentence or "")
+    at = text.find(ESTATE_LIMIT_IN_A_SENTENCE)
+    if at < 0:
+        return None
+    figure = ""
+    for ch in text[at + len(ESTATE_LIMIT_IN_A_SENTENCE):]:
+        if ch.isdigit() or ch in ",.":
+            figure += ch
+        else:
+            break
+    figure = figure.rstrip(".,").replace(",", "")
+    if not figure or figure.count(".") > 1:
+        return None
+    whole, _, cents = figure.partition(".")
+    if not whole.isdigit() or (cents and not (cents.isdigit() and len(cents) == 2)):
+        return None
+    return int(whole) * 100 + (int(cents) if cents else 0)
+
+
 SANDBOX_FIGURE_READBACK_QUESTION_ID = "SANDBOX_FIGURE"
-SANDBOX_FIGURE_PROMPT = "What this figure does while your estate is in the sandbox"
-SANDBOX_FIGURE_RECORDED_SENTENCE = "Recorded as your production figure. In the sandbox this is replaced by %s." % usd_cents_said(SANDBOX_ALLOWANCE_USD_CENTS)
+SANDBOX_FIGURE_PROMPT = "What this figure does while your estate is in limited mode"  # services/onboarding.ts readback at 096ae1c9
 DERIVED_VOLUMES_READBACK_QUESTION_ID = "DERIVED_WEEK_MONTH"
 DERIVED_VOLUMES_PROMPT = "The weekly and monthly figures, derived from this one"
 DERIVED_CHANGE_THE_DAILY_FIGURE = "To change the weekly or monthly figure, change the daily figure."
@@ -965,20 +1355,29 @@ CEILING_PARTNER_UNANSWERED = ("Not written to the signing platform while %s is n
                               "either limit of a signing entry stands at zero, so this estate writes the two together or not at all.")
 
 
+ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS = 10000  # realm.ts SANDBOX_PAYMENT_CEILING_USD_CENTS at a80ac13 (Spec AER360-CAT-16, ruling four): US$100; removed from the estate's code by Spec AER360-ONE-1b
+
+
 def sandbox_ceiling_read_back_sentence(which: str, cents: Any) -> str:
-    """`sandboxCeilingReadBackSentence` (charterceilings.ts; Spec AER360-CAT-16, ruling five): recorded as the production figure, the allowance on the entries meanwhile."""
+    """
+    `sandboxCeilingReadBackSentence` AS SPEC T31 READ IT AT a80ac13 (charterceilings.ts; Spec AER360-CAT-16, ruling five): recorded as the
+    production figure, the allowance on the entries meanwhile. Kept as the record of what the estate said until Spec AER360-ONE-1b, for a
+    double of that estate; today's estate says other words here, which are not among the reference files of Spec T35 and are printed and
+    not matched (`lines_beside`).
+    """
     per = "per payment" if which == "perPayment" else "per day"
     return ("Recorded as your production figure: US$%s %s. While your estate is in the sandbox, every signing entry this estate draws up on its own "
             "account carries %s %s instead; your figure is written to them when your estate goes live, with nothing further from you." % (
-                "{:,}".format(dollars_ceiling_of(cents)), per, usd_cents_said(SANDBOX_ALLOWANCE_USD_CENTS), per))
+                "{:,}".format(dollars_ceiling_of(cents)), per, usd_cents_said(ALLOWANCE_UNTIL_SPEC_ONE_1B_USD_CENTS), per))
 
 
 def ceiling_read_back_sentence(which: str, cents: Any, partner_cents: Any, amending: bool = False, by_quorum: bool = False, sandbox: bool = False) -> str:
     """
     `ceilingReadBackSentence` (charterceilings.ts at a80ac13), word for word. In the sandbox the sandbox's sentence, before any promise of a
-    write (Spec AER360-CAT-16, ruling five). Elsewhere, beside a partner answered above zero, the figure the platform will hold — and, where an
-    earlier Policy Interview of the estate stands written (`amending`), that a standing limit is replaced by the change quorum's agreement
-    (`by_quorum`, Spec AER360-118) or kept; beside a partner not answered above zero, that nothing is written and why.
+    write (Spec AER360-CAT-16, ruling five) — the estate's words until Spec AER360-ONE-1b, see `sandbox_ceiling_read_back_sentence`. Elsewhere,
+    beside a partner answered above zero, the figure the platform will hold — and, where an earlier Policy Interview of the estate stands
+    written (`amending`), that a standing limit is replaced by the change quorum's agreement (`by_quorum`, Spec AER360-118) or kept; beside a
+    partner not answered above zero, that nothing is written and why.
     """
     if sandbox:
         return sandbox_ceiling_read_back_sentence(which, cents)
@@ -993,19 +1392,29 @@ def ceiling_read_back_sentence(which: str, cents: Any, partner_cents: Any, amend
 
 
 def lines_beside(interview_type: str, question_id: str, value: Any, partner_value: Any = None, sandbox: bool = False,
-                 amending: bool = False, by_quorum: bool = False) -> List[Dict[str, str]]:
+                 amending: bool = False, by_quorum: bool = False, limit_cents: Optional[int] = None) -> List[Dict[str, Any]]:
     """
-    The lines the read-back says directly after an answer's own line, in the order it lays them (services/onboarding.ts readback at a80ac13),
-    for the lines this book carries: SANDBOX_FIGURE where the sandbox replaces the figure and the figure is above the allowance; DERIVED_WEEK_MONTH
-    beside a daily figure; and, for C2 and C3 above zero in a Policy Interview, the line saying what the ceiling becomes. `partner_value` is the
-    other ceiling's answer (C3 beside C2, C2 beside C3). Each line is {questionId, prompt, spoken}; none where the answer has none beside it.
+    The lines the read-back says directly after an answer's own line, in the order it lays them (services/onboarding.ts readback at 096ae1c9),
+    for the lines this book carries. `sandbox` is the stored realm's word for an estate in limited mode, and `limit_cents` the estate's own
+    limit for one transaction as its row carries it (None where no figure is in hand).
+
+      SANDBOX_FIGURE       beside a figure the realm's law bounds, where the estate is in limited mode and the figure is ABOVE THE ESTATE'S
+                           LIMIT (Spec AER360-ONE-1b, item 5): realm.ts's figureRecordedSentence, naming the limit. Not said where no limit is
+                           in hand ("nothing is said of a figure nobody read"). Until Spec T35 the book expected it above the sandbox's US$100,
+                           which is why the run of 13 December found the next line one place further down than the book had it.
+      DERIVED_WEEK_MONTH   beside every daily figure, after the line above where that one stands (Spec AER360-CAT-16, rulings two and three).
+      C2_WRITTEN, C3_WRITTEN  for C2 and C3 above zero in a Policy Interview, the line saying what the ceiling becomes. In limited mode its
+                           sentence is not in the reference files, so `spoken` is None: its place and its heading are held, its words printed.
+
+    `partner_value` is the other ceiling's answer (C3 beside C2, C2 beside C3). Each line is {questionId, prompt, spoken}; none where the answer
+    has none beside it.
     """
-    out: List[Dict[str, str]] = []
+    out: List[Dict[str, Any]] = []
     kind = kind_of(interview_type, question_id)
     cents = whole_cents(value)
     if sandbox and kind in ("money", "count") and question_id in SANDBOX_REPLACED_FIGURES.get(interview_type, ()) and cents is not None \
-            and cents > SANDBOX_ALLOWANCE_USD_CENTS:
-        out.append({"questionId": SANDBOX_FIGURE_READBACK_QUESTION_ID, "prompt": SANDBOX_FIGURE_PROMPT, "spoken": SANDBOX_FIGURE_RECORDED_SENTENCE})
+            and limit_cents is not None and cents > limit_cents:
+        out.append({"questionId": SANDBOX_FIGURE_READBACK_QUESTION_ID, "prompt": SANDBOX_FIGURE_PROMPT, "spoken": figure_recorded_sentence(limit_cents)})
     if question_id in DAILY_FIGURE_QUESTION_IDS.get(interview_type, ()):
         out.append({"questionId": DERIVED_VOLUMES_READBACK_QUESTION_ID, "prompt": DERIVED_VOLUMES_PROMPT,
                     "spoken": NO_DAILY_FIGURE_DERIVES_NOTHING if cents is None else derived_volumes_sentence(cents)})
@@ -1013,5 +1422,50 @@ def lines_beside(interview_type: str, question_id: str, value: Any, partner_valu
         which = "perPayment" if question_id == CEILING_QUESTION_IDS["perPayment"] else "perDay"
         line_id, prompt = CEILING_READBACK_LINES[which]
         out.append({"questionId": line_id, "prompt": prompt,
-                    "spoken": ceiling_read_back_sentence(which, str(cents), partner_value, amending, by_quorum, sandbox)})
+                    "spoken": None if sandbox else ceiling_read_back_sentence(which, str(cents), partner_value, amending, by_quorum, False)})
     return out
+
+
+# ---------------------------------------------------------------------------
+# THE REFUSALS OF TODAY'S ESTATE THE STATIONS EXPECT (Spec T35), each read at 096ae1c9 in reference/estate-at-096ae1c9/packages/shared/src/
+# refusals.ts and realm.ts, word for word. The codes are the stored names; what a person is shown beside a refusal is another matter
+# (refusalCodeShown) and is not matched.
+# ---------------------------------------------------------------------------
+SANDBOX_PAYMENT_CEILING = "SANDBOX_PAYMENT_CEILING"          # refusals.ts: one transaction above the estate's own limit, at the review, at creation and before anything is signed
+SANDBOX_PAYMENT_CEILING_SHOWN = "LIMIT_FOR_ONE_TRANSACTION"  # refusals.ts refusalCodeShown: the name a person is shown beside that refusal
+SANDBOX_ALLOWANCE_EXCEEDED = "SANDBOX_ALLOWANCE_EXCEEDED"    # refusals.ts RETIRED_REFUSAL_CODES: raised nowhere since Spec AER360-PLAIN-2, and still read on a stored row
+SANDBOX_BOUND_GATE = "sandbox_bound"                         # wire.ts SetReviewPayload: the review's gate for the estate's limit, present for an estate in limited mode
+PERSON_LIMIT_GATE = "person_limit"                           # wire.ts: the review's gate for a named person's limits, absent for every other review
+PERSON_LIMIT_EXCEEDED = "PERSON_LIMIT_EXCEEDED"              # refusals.ts: a payment above a figure the charter set for the person who entered it; 422
+PERSON_LIMIT_SIGN_IN_UNNAMED = "PERSON_LIMIT_SIGN_IN_UNNAMED"  # refusals.ts: a run entered under a sign-in the estate cannot tie to one person; 422
+PERSON_LIMIT_SIGN_IN_UNNAMED_SENTENCE = (
+    "This account’s charter sets limits for named people, and AER 360 cannot tell which one person the sign-in that entered this payment belongs to, so the payment is refused. "
+    "Each person enrols a passkey under an invitation of their own; the payment can then be entered again under a passkey that is one person’s alone.")
+WALLET_PRINCIPAL_REQUIRED = "WALLET_PRINCIPAL_REQUIRED"      # refusals.ts: a wallet was to be born with no principal, or with one not seated on Level 1; 422 (Spec AER360-PRINCIPAL-1)
+WALLET_PRINCIPAL_REQUIRED_SENTENCE = "A wallet is born with its principal: name one seated Level 1 person."
+PRINCIPAL_EMAIL_FIELD = "principalEmail"                     # Spec AER360-PRINCIPAL-1: the field both presses that bear a wallet carry, on each of their two steps
+SUCCESSOR_EMAIL_FIELD = "successorEmail"                     # the optional field the harness never sends: no successor is named, "not yet decided" by default
+
+
+def person_per_payment_limit_sentence(email: str, limit_cents: int, amount_cents: int) -> str:
+    """`personPerPaymentLimitSentence` (refusals.ts at 096ae1c9): whose limit, its figure, the payment's figure, and that the company's charter set it."""
+    limit = usd_cents_said(limit_cents)
+    return ("This payment is %s, and %s may pay at most %s in one payment from this account: your company’s charter set that limit for them. "
+            "Make the payment %s or less, or have it entered by a person whose limit allows it." % (usd_cents_said(amount_cents), email, limit, limit))
+
+
+def person_per_payment_limit_said(message: Any, email: str, limit_cents: int) -> bool:
+    """
+    Whether a sentence is the estate's for a payment above a person's figure for one payment, with that person and that figure: the sentence of
+    refusals.ts word for word, the payment's own figure being whatever the estate priced it at (a figure of US dollars, which the harness
+    prints and does not match — the price is the estate's own valuation at the review).
+    """
+    text = str(message or "")
+    head = "This payment is US$"
+    limit = usd_cents_said(limit_cents)
+    tail = (", and %s may pay at most %s in one payment from this account: your company’s charter set that limit for them. "
+            "Make the payment %s or less, or have it entered by a person whose limit allows it." % (email, limit, limit))
+    if not (text.startswith(head) and text.endswith(tail)):
+        return False
+    figure = text[len(head):len(text) - len(tail)]
+    return bool(figure) and all(ch.isdigit() or ch in ",." for ch in figure) and figure[0].isdigit()

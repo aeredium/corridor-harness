@@ -234,8 +234,12 @@ class TheWriteWaitsAndTwoPeopleSign(unittest.TestCase):
         self.assertEqual(o.outcome, H.PASS, o.line)
         record = self.record
         self.assertFalse(record["resumed"])
-        self.assertEqual(record["answered"], 18)
+        # Spec T35 group 5: the book records Cora Clerk's limit, so the Account Creation Interview serves PN2 behind PN1's Yes — 19 pages, where it served 18
+        self.assertEqual(record["answered"], 19)
+        self.assertEqual(record["answered"], len(A.expected_walk("wallet_account")))
         given = {q: v for q, v, _, _ in record["answers"]}
+        self.assertEqual(given["PN1"], {"choice": A.PN1_YES})
+        self.assertEqual(given["PN2"], {"entries": A.person_limit_entries()}, "the approvals account is the Operating account's twin but for WN, WQ and WA1")
         self.assertEqual(given["WN"], {"text": NAME})
         self.assertEqual(given["WQ"], {"choice": "2"})
         self.assertEqual(given["WA1"], A.approvals_account_overrides()["wallet_account"]["WA1"])
@@ -257,7 +261,7 @@ class TheWriteWaitsAndTwoPeopleSign(unittest.TestCase):
         self.assertEqual(record["after"], [], "no write waits once the count is met")
         self.assertEqual(record["page_state"], "written")
         self.assertEqual(record["funding_wallet"]["address"], self.runner.facts["funding_wallet"]["address"], "no second funding wallet")
-        for words in ("%s: 18 questions answered (WN, WQ 2 and WA1 this account's own, the rest the Operating account's)" % NAME,
+        for words in ("%s: 19 questions answered (WN, WQ 2 and WA1 this account's own, the rest the Operating account's)" % NAME,
                       "compiled and the write waits (202): %s%s: ceremony " % (NAME, T.APPROVED_DESTINATIONS_SUFFIX), "awaiting, 0 of 2 signed; may sign: Ada Approver, Ben Signatory and Harriet Founder",
                       "read as Harriet Founder, Ada Approver, Ben Signatory and Olive Overseer", "finish: Ada Approver counted (1 of 2); Ada Approver's second press: refused, and the refusal says why (Rule 13): APPROVER_ALREADY_SIGNED: You have already signed this change",
                       "1 of 2 stand; nothing was signed again.; Ben Signatory counted and the write finished on their signature",
@@ -356,10 +360,11 @@ class TheWriteWaitsAndTwoPeopleSign(unittest.TestCase):
     def test_the_report_and_the_dry_run_carry_s14(self):
         self.assertIn("## S14 — The write that waits", self.report)
         self.assertIn("| S14 The write that waits | pass | the write that waits: ", self.report)
-        self.assertIn("Outcome: **pass**. the write that waits: %s: 18 questions answered" % NAME, self.report)
+        self.assertIn("Outcome: **pass**. the write that waits: %s: 19 questions answered" % NAME, self.report)  # Spec T35 group 5: PN2 behind PN1's Yes
         self.assertEqual(len(H.read_report(self.runner.write_report())["outcomes"]), len(H.STATIONS))
         s14 = [l for l in H.dry_lines() if l.startswith("S14 — ")]
-        self.assertEqual(len(s14), 34)
+        self.assertEqual(len(s14), 35, "Spec T35 group 5: the answer to PN2, one line more than the 34 of Spec T19")
+        self.assertEqual(len([l for l in s14 if '"questionId": "PN2"' in l]), 1)
         self.assertTrue(s14[0].startswith("S14 — GET %s (as Harriet Founder) → expect every write of the estate that waits for approvals (Spec 109); a wallet-account interview named %s standing awaiting_approvals is resumed here and never started twice" % (T.ONBOARDING_CEREMONIES_ROUTE, NAME)), s14[0])
         self.assertTrue(any('"questionId": "WQ", "value": {"choice": "2"}' in l and "this account's own answer" in l for l in s14))
         self.assertTrue(any('"questionId": "WN", "value": {"text": "%s"}' % NAME in l for l in s14))
@@ -422,7 +427,7 @@ class TheHarnessNeverStrandsItsEstate(unittest.TestCase):
         outcomes = {o.station: o for o in runner.run()}
         s5 = outcomes["S5"]
         self.assertEqual(s5.outcome, H.PASS, s5.line)
-        self.assertTrue(s5.line.startswith("before it, %s stood awaiting approvals from an earlier run and was finished first: Ada Approver counted (1 of 2); Ben Signatory counted and the write finished on their signature; wallet account: 18 questions answered" % NAME), s5.line)
+        self.assertTrue(s5.line.startswith("before it, %s stood awaiting approvals from an earlier run and was finished first: Ada Approver counted (1 of 2); Ben Signatory counted and the write finished on their signature; wallet account: 19 questions answered" % NAME), s5.line)  # Spec T35 group 5: PN2 behind PN1's Yes
         finished = runner.facts["finished_before_s5"]
         self.assertEqual([(f["interviewId"], f["signed"], f["written"], f["finished_by"], f["second_press"]) for f in finished], [(interview_id, ["Ada Approver", "Ben Signatory"], True, "Ben Signatory", None)])
         self.assertEqual(double.interviews[interview_id]["state"], "written")

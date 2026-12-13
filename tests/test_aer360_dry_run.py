@@ -104,15 +104,30 @@ class DryRunTest(unittest.TestCase):
         self.assertEqual(ids[ids.index("C15") + 1], "C19")
         # Spec T27: the two version 15 added, in the catalog's order between C9 and C10, at the figures the harness estates' entries already carry
         # Spec T32: the one version 20 added, C9B, straight after C9 and before the two ceilings, answered Yes
+        # Spec T35: C9B is answered No since the foreman's decision of 13 December 2026 (the owner may overrule it), so C9C, which version 21 put behind its Yes, is not walked
         self.assertEqual(ids[ids.index("C9") + 1:ids.index("C10")], ["C9B", "C2", "C3"])
-        self.assertTrue(any('"questionId": "C9B", "value": {"choice": "Yes"}' in l for l in s3))
+        self.assertTrue(any('"questionId": "C9B", "value": {"choice": "No"}' in l for l in s3))
+        self.assertFalse(any('"questionId": "C9C"' in l for l in s3), "C9C is asked only behind C9B's Yes")
         self.assertTrue(any('"questionId": "C2", "value": {"cents": "10000"}' in l for l in s3))
         self.assertTrue(any('"questionId": "C3", "value": {"cents": "100000"}' in l for l in s3))
-        self.assertEqual(len(s3), 26)
-        self.assertIn("the answer book answers catalog version 20", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
+        # Spec T35: the five pages versions 17 and 18 added, in the catalogue's order at 096ae1c9 — the departments after A5, the principals' chapter after them and
+        # before the census, each person's department after it — and C9 naming the two networks the harness pays on (the estate's Spec AER360-ONE-1a)
+        self.assertEqual(ids[ids.index("A5") + 1:ids.index("A9")], ["DP1", "DP2", "DP3", "PS1", "A8", "A8D"])
+        self.assertTrue(any('"questionId": "DP1", "value": {"count": 1}' in l for l in s3))
+        self.assertTrue(any('"questionId": "DP2", "value": {"entries": [{"name": "Operations"}]}' in l for l in s3))
+        self.assertTrue(any('"questionId": "DP3", "value": {"choices": ["Operations"]}' in l for l in s3))
+        self.assertTrue(any('"questionId": "PS1", "value": {"entries": "<the wallet rows the page served: wallet, principal, successor>"}' in l for l in s3), "the rows are the estate's own, known only from the page it serves")
+        self.assertTrue(any('"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}' in l for l in s3))
+        self.assertEqual(len(s3), 31, "the 26 of Spec T32 and the five of versions 17 and 18")
+        self.assertIn("the answer book answers catalog version 24", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
         readback = [l for l in lines if l.startswith("S3 — GET /v1/onboarding/interviews/<policy interview>/readback")][0]
-        self.assertIn("directly after C2 and C3 (catalog version 15) the lines C2_WRITTEN and C3_WRITTEN saying what each becomes — US$100 per payment and US$1,000 a day", readback)
-        self.assertIn("the standing limits kept where an earlier Policy Interview stands written (Spec T27; compared in S10)", readback)
+        # Spec T35: the two lines stand where Spec T27 put them, directly after C2 and C3, at the book's figures; what they SAY in limited mode is the estate's own
+        # (services/charterceilings.ts is not among the reference files), printed and not matched, so the dry line no longer promises the sentence of a write —
+        # and it says the two lines the estate's Spec AER360-ONE-1b put between C3 and C3_WRITTEN where the estate's limit is two dollars
+        self.assertIn("directly after C2 and C3 the lines C2_WRITTEN and C3_WRITTEN saying what each becomes (US$100 per payment and US$1,000 a day are the book's figures)", readback)
+        self.assertIn("in limited mode their sentences are the estate's own, printed and not matched", readback)
+        self.assertIn("first, for an estate in limited mode, the line REALM headed \"Where this estate opens\" saying so and naming the estate's own limit for one transaction", readback)
+        self.assertIn("so with a limit of two dollars C3_WRITTEN stands three lines after C3 (compared in S10)", readback)
         compiled = [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews/<policy interview>/compile")][0]
         self.assertIn("amountsUsdCents.denyCeiling 10000 and dailyTotal 100000 from C2 and C3, compared in S10 (Spec T27)", compiled)
         self.assertIn(H.ESTATE_STATES_NO_CATALOG_VERSION, [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
@@ -222,7 +237,10 @@ class DryRunTest(unittest.TestCase):
         """Spec T8: --dry unchanged in its calls. The fixture is the dry run at main after PR #5, its expectations cut off at the arrow."""
         with open(FROZEN_CALLS, "r", encoding="utf-8") as handle:
             frozen = handle.read().splitlines()
-        self.assertEqual(len(frozen), 299, "Spec T32 adds S3's answer to C9B after C9 (1) and the Bitcoin stations — S3b after S3 (1), S5b-1 and S5b-2 after S5s (2 and 2), S6b after S6s (2), "
+        self.assertEqual(len(frozen), 321, "Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D (5), PN2 behind PN1's Yes in S5 and in S14 (1 and 1), the five stations after S7b-4 — S7p-1 (3), "
+                                            "S7p-2 (3), S7h (2), S7t-1 (2) and S7t-2 (1) — and S11's register read, its press with no principal, its review above the estate's limit and the "
+                                            "runs register after it (4); S7s-1's read of the allowance road is replaced by a read that makes no call (299 → 321); "
+                                            "Spec T32 adds S3's answer to C9B after C9 (1) and the Bitcoin stations — S3b after S3 (1), S5b-1 and S5b-2 after S5s (2 and 2), S6b after S6s (2), "
                                             "S7b-1 to S7b-4 after S7s-3 (2, 1, 2 and 1) — and nothing else moved (285 → 299); "
                                             "Spec T31 adds S3's head — the charter changes read, the approvals, the read after each and the conditional Finish the write (281 → 285); "
                                             "Spec T14 rewrote S7 (159 → 193); Spec T18 adds S7's conditional register read for a run resumed at S7 (193 → 194); Spec T19 adds S5's head — the ceremonies read and the conditional finish — and S14 (194 → 231); "
@@ -237,15 +255,21 @@ class DryRunTest(unittest.TestCase):
         # Spec T32: the Bitcoin stations' lines stand after the Solana stations' in each place — S5b-1 and S5b-2 (4) before S6, S6b (2) before S7, S7b-1 to S7b-4 (6) before S8
         self.assertEqual(stations.index("S5s"), stations.index("S6") - 8 - 4)
         self.assertEqual(stations.index("S6s"), stations.index("S7") - 12 - 2)
-        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6)
+        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6 - 11)
+        # Spec T35: the five stations for what the estate has gained stand together after the Bitcoin doors and before S8
+        today_stations = ("S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2")
+        self.assertEqual([s for s in stations if s in today_stations], ["S7p-1"] * 3 + ["S7p-2"] * 3 + ["S7h"] * 2 + ["S7t-1"] * 2 + ["S7t-2"])
+        self.assertEqual(stations.index("S7p-1"), stations.index("S7b-4") + 1)
+        self.assertEqual(stations.index("S8"), stations.index("S7t-2") + 1)
         bitcoin_stations = ("S3b", "S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3", "S7b-4")
         self.assertEqual([s for s in stations if s in bitcoin_stations], ["S3b"] + ["S5b-1"] * 2 + ["S5b-2"] * 2 + ["S6b"] * 2 + ["S7b-1"] * 2 + ["S7b-2"] + ["S7b-3"] * 2 + ["S7b-4"])
         self.assertEqual(stations.index("S3b"), stations.index("S4") - 1)
         self.assertEqual(stations.index("S5b-1"), stations.index("S5s") + 8)
         self.assertEqual(stations.index("S6b"), stations.index("S6s") + 12)
         self.assertEqual(stations.index("S7b-1"), stations.index("S7s-3") + 2)
-        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations]), 245,
-                         "the EVM stations' 240 lines of Spec T28 stand as they were, Spec T31's four of S3's head beside them, and Spec T32's one answer to C9B under S3")
+        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations + today_stations]), 256,
+                         "the EVM stations' 240 lines of Spec T28, Spec T31's four of S3's head, Spec T32's one answer to C9B under S3, and Spec T35's eleven: five answers under S3, "
+                         "PN2 under S5 and under S14, and four lines under S11")
         self.assertEqual([l for l in frozen if l.startswith(("S7b-2 — ", "S7b-4 — "))], ["S7b-2 — [not walked] POST /v1/imports/:importId/review", "S7b-4 — [not walked] POST /v1/deposits"],
                          "Spec T32: the two doors the harness does not walk print no call and say so")
         self.assertEqual(len([l for l in frozen if '"BTC"' in l]), 3, "Spec T32: the payee, the set's review and the run's creation, each offered and expected refused")
@@ -259,8 +283,10 @@ class DryRunTest(unittest.TestCase):
         ceilings = [i for i, l in enumerate(frozen) if '"questionId": "C2"' in l or '"questionId": "C3"' in l]
         self.assertEqual([frozen[i] for i in ceilings], ['S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C2", "value": {"cents": "10000"}}',
                                                          'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C3", "value": {"cents": "100000"}}'])
-        self.assertEqual(frozen[ceilings[0] - 1], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "Yes"}}',
-                         "Spec T32: C9B stands straight after C9 and before the ceilings")
+        self.assertEqual(frozen[ceilings[0] - 1], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9B", "value": {"choice": "No"}}',
+                         "Spec T32: C9B stands straight after C9 and before the ceilings; Spec T35 answers it No (the foreman's decision), so C9C behind its Yes is not served")
+        self.assertEqual(frozen[ceilings[0] - 2], 'S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}}',
+                         "Spec T35: the two networks the harness pays on, named by the charter (Spec AER360-ONE-1a)")
         self.assertIn('"questionId": "C9"', frozen[ceilings[0] - 2])
         self.assertIn('"questionId": "C10"', frozen[ceilings[1] + 1])
         self.assertEqual(calls_of(H.dry_lines()), frozen)
@@ -384,8 +410,12 @@ class DryRunTest(unittest.TestCase):
         tail = s5[journey + 1:]
         self.assertEqual(len(tail), 6)
         self.assertTrue(tail[0].startswith("S5 — GET /v1/workspace → expect fundingWallet (address, keyId, homeStack, bornAt, sentence) or fundingWalletAbsence (Spec 98); a wallet already born is reported and not pressed for again"), tail[0])
-        self.assertIn("POST /v1/workspace/funding-wallet/options {} — only where fundingWalletAbsence stands → expect 200: options with the challenge the estate derives from funding-wallet:<workspace id>:<issuedAtMs> under the purpose workspace.funding_wallet, and issuedAtMs", tail[1])
-        self.assertIn('POST /v1/workspace/funding-wallet {"issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder\'s passkey over the challenge>"} → expect 200: born true, fundingWallet {address, keyId, homeStack}; WALLET_BIRTH_REFUSED (the gateway\'s sentence) or GATEWAY_UNAVAILABLE (a fault) is reported in the estate\'s words and S5 fails naming it', tail[2])
+        # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1, "the two presses"): the press names the wallet's principal, Ben Signatory, by his work email on
+        # both of its steps and names no successor; the challenge, its binding and its purpose are as Spec T13 read them
+        self.assertIn('POST /v1/workspace/funding-wallet/options {"principalEmail": "harness+ben@aeredium.io"} — only where fundingWalletAbsence stands → expect 200: options with the challenge the estate derives from funding-wallet:<workspace id>:<issuedAtMs> under the purpose workspace.funding_wallet, and issuedAtMs', tail[1])
+        self.assertIn("the press names the wallet's principal, Ben Signatory, by work email on both steps and names no successor (Spec AER360-PRINCIPAL-1; Spec T35); a press naming nobody is refused WALLET_PRINCIPAL_REQUIRED", tail[1])
+        self.assertNotIn("successorEmail", tail[1] + tail[2], "no successor is named: not yet decided, by default")
+        self.assertIn('POST /v1/workspace/funding-wallet {"principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder\'s passkey over the challenge>"} → expect 200: born true, fundingWallet {address, keyId, homeStack}; WALLET_BIRTH_REFUSED (the gateway\'s sentence) or GATEWAY_UNAVAILABLE (a fault) is reported in the estate\'s words and S5 fails naming it', tail[2])
         self.assertIn('GET /v1/workspace → expect the funding wallet just born, reported as "funding wallet: <address> on <home stack>, key <id>"', tail[3])
         self.assertIn('POST https://testnet.rpc.aeredium.io {"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": ["<funding wallet>", "latest"]} → expect a hex quantity, the wallet\'s native balance in wei on AEREDIUM testnet2 (chain 2237, SEAR)', tail[4])
         self.assertIn("the estate offers a browser no live balance of its funding wallet, so the chain's public RPC named in the faucet record is read; a fault is reported and the faucet is not asked", tail[4])
@@ -419,14 +449,16 @@ class DryRunTest(unittest.TestCase):
         lines = H.dry_lines(start_at="S5")
         self.assertTrue(lines[0].startswith("resume — POST /v1/auth/login/options"))
         # Spec T32: the Bitcoin stations stand in their places — S5b-1 and S5b-2 after S5s, S6b after S6s, S7b-1 to S7b-4 after S7s-3
-        bitcoin_doors = ["S7b-1", "S7b-2", "S7b-3", "S7b-4"]
+        # Spec T35: the five stations for what the estate has gained stand after the Bitcoin doors and before S8, and resume by name as the others do
+        bitcoin_doors = ["S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"]
         self.assertEqual(self.stations_in(lines[1:]), ["S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T29: the Solana stations resume by name, S5s, S6s and S7s-1 among them, and nothing before them is printed
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5s")[1:]), ["S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S7s-1")[1:]), ["S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T32: the Bitcoin stations resume by name as well
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5b-2")[1:]), ["S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
-        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7h")[1:]), ["S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
         with self.assertRaises(H.HarnessError):
             H.dry_lines(start_at="S13")
 

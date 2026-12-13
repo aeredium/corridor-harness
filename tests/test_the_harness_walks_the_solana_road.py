@@ -237,8 +237,10 @@ class TheCurveAndTheAlphabet(unittest.TestCase):
         self.assertEqual(A.payments_total_minor(), T.ONE_DOLLAR_MINOR, "the USDC book stands as Spec T24 left it")
         self.assertEqual(A.payments_total_minor(SOLANA_BOOK), 800000)
         # Spec T32: the Bitcoin stations joined the leg beside the Solana five, with the letter b; the Solana stations stand where Spec T29 put them
+        # Spec T35: the five stations of today's estate — a person's limit, the unnamed sign-in, Holdings by network, the Actions page, the Completed list —
+        # stand after the Bitcoin doors and before S8; the Solana stations still stand where Spec T29 put them
         self.assertEqual([s for s, _ in H.STATIONS], ["S1", "S2", "S3", "S3b", "S4", "S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3",
-                                                       "S7b-1", "S7b-2", "S7b-3", "S7b-4", "S8", "S9", "S10", "S11", "S12", "S14"])
+                                                       "S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
@@ -273,8 +275,12 @@ class TheRoadIsOpen(unittest.TestCase):
             presses = calls_at(self.runner, "S5s", route)
             self.assertEqual(len(presses), 2, route)
             self.assertTrue(all(c.sent["chain"] == "solana" and c.sent["whose"] == "estate" for c in presses))
+            # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1): the wallet's principal, Ben Signatory, by his work email on both steps, and no successor
+            self.assertTrue(all(c.sent.get(A.PRINCIPAL_EMAIL_FIELD) == A.PEOPLE[A.WALLET_PRINCIPAL].email and A.SUCCESSOR_EMAIL_FIELD not in c.sent for c in presses), route)
         line = self.outcomes["S5s"].line
-        self.assertIn("Solana wallet: born by this run's press — wallet 2 at %s (level 1, signing group [\"group-100\"])" % self.wallets[0]["address"], line)
+        self.assertIn("the register lists 0 Solana wallet(s) of the harness's own, and the harness needs 2: none stands and 2 are pressed for", line)
+        self.assertIn("Solana wallet: born by this run's press — wallet 2 at %s (level 1, signing group [\"group-100\"]; principal Ben Signatory, harness+ben@aeredium.io, "
+                      "named at the press and no successor)" % self.wallets[0]["address"], line)
         self.assertIn("Solana wallet 2: born by this run's press — wallet 3 at %s" % self.wallets[1]["address"], line)
         self.assertIn("the register: wallet 3 on solana, keyed True, address %s" % self.wallets[1]["address"], line)
         self.assertIn("the view carries no addressForm or curve field (RegisterWalletView at d369926)", line)
@@ -326,11 +332,18 @@ class TheRoadIsOpen(unittest.TestCase):
         self.assertEqual([(t["from"], t["to"], t["lamports"]) for t in self.double.solana.transfers], [(payer["address"], payee["address"], SOL_LAMPORTS)])
         self.assertEqual(self.double.solana.balance_of(payee["address"]), SOL_LAMPORTS)
         self.assertEqual(self.double.solana.balance_of(payer["address"]), 50_000_000 - SOL_LAMPORTS - SOLANA_BASE_FEE_LAMPORTS)
-        self.assertIn("the sandbox allowance: Sandbox allowance: US$9.20 of US$10.00 left", line)
+        # Spec T35 group 3 (the estate's Spec AER360-PLAIN-2, item 2): the estate holds no allowance in all any more, so none is read and none is said; what
+        # bounds one payment at the estate is its own limit for one transaction, read from what the workspace states — and this double, the estate before
+        # that specification, states none, which the line says first. The harness's own bound, one dollar a run, is judged as before
+        self.assertTrue(line.startswith("the workspace states no perTransactionLimitUsdCents, so the estate's limit for one transaction was not read "
+                                        "(a server before the estate's Spec AER360-PLAIN-2); the book's SOL amount: "), line)
+        self.assertNotIn("andbox allowance", line, "nothing is said of an allowance in all")
+        self.assertEqual([c.route for c in self.runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "the road that answered the allowance in all is asked by no station")
+        self.assertIsNone(self.runner.facts["solana"]["estate_limit"])
         self.assertIn("the book's SOL amount: 0.002 SOL (HH-S001, the owner's figure)", line)
         self.assertIn("the payee: this run's %s on solana at %s (wallet 3)" % (A.SOLANA_PAYEE_NAME, payee["address"]), line)
         self.assertIn("before: wallet 2 holds 0.05 SOL", line)
-        self.assertIn("the estate values the payment at US$0.20; with the book's US$0.80 on arbitrum that is US$1.00 of the one-dollar total (Spec T24); the allowance has US$9.20 left", line)
+        self.assertIn("the estate values the payment at US$0.20; with the book's US$0.80 on arbitrum that is US$1.00 of the one-dollar total (Spec T24); PS1 (0.002 SOL to wallet 3, HH-S001): ", line)
         self.assertIn("landed (+0.002 SOL)", line)
         self.assertIn("payee wallet 0 SOL → 0.002 SOL", line)
         created = calls_at(self.runner, "S7s-1", "POST /v1/sets")
@@ -416,7 +429,16 @@ class TheRoadResumedAtS5s(unittest.TestCase):
             self.assertEqual(self.first_outcomes[station].outcome, H.PASS, self.first_outcomes[station].line)
             self.assertEqual(self.outcomes[station].outcome, H.PASS, self.outcomes[station].line)
         self.assertEqual(len(self.wallets), 2, "nothing pressed for again")
-        self.assertIn("taken on, not pressed for again", self.outcomes["S5s"].line)
+        # Spec T35 group 2: the register is the judge — its two lowest-numbered Solana wallets are used and none is pressed for — and the line says which it
+        # used, when the store says each was born, and what the register's row states of its principal (on this double, the estate before Spec
+        # AER360-PRINCIPAL-1, none)
+        line = self.outcomes["S5s"].line
+        self.assertIn("the register lists 2 Solana wallet(s) of the harness's own, and the harness needs 2: the two lowest-numbered are used and none is pressed for", line)
+        self.assertIn("Solana wallet: used — wallet 2 at %s stands (born " % self.wallets[0]["address"], line)
+        self.assertIn("Solana wallet 2: used — wallet 3 at %s stands (born " % self.wallets[1]["address"], line)
+        self.assertEqual(line.count("and is not pressed for again"), 2)
+        self.assertEqual(line.count("the register's row states no principal (a reader below Level 1, or an estate before Spec AER360-PRINCIPAL-1)"), 2)
+        self.assertEqual(calls_at(self.second, "S5s", "POST %s" % T.WALLET_PRESS_OPTIONS_ROUTE), [], "not even step one")
         self.assertEqual(calls_at(self.second, "S5s", "POST %s" % T.WALLET_PRESS_ROUTE), [])
         self.assertIn("%s stands whitelisted on solana at %s (an earlier run's); taken on, not made again" % (A.SOLANA_PAYEE_NAME, self.wallets[1]["address"]), self.outcomes["S6s"].line)
         self.assertEqual([(t["from"], t["to"], t["lamports"]) for t in self.double.solana.transfers], [(self.wallets[0]["address"], self.wallets[1]["address"], SOL_LAMPORTS)] * 2,
@@ -541,7 +563,14 @@ class TheOwnersFigureAndTheDollar(unittest.TestCase):
         self.assertEqual(outcomes["S7s-1"].line, "sol payment: %s — %s" % (H.SOLANA_AMOUNT_NOT_WRITTEN, T.SOLANA_AMOUNT_NOT_WRITTEN_SENTENCE))
         self.assertIn(T.SOLANA_FUNDS_LINE % (wallets[0]["address"], A.SOLANA_AMOUNT_PLACEHOLDER, "0.01 SOL"), runner.notes["S7s-1"])
         self.assertEqual(calls_at(runner, "S7s-1", "POST /v1/sets/review"), [])
-        self.assertEqual(calls_at(runner, "S7s-1", "GET %s" % T.SANDBOX_ALLOWANCE_ROUTE)[0].status, 200, "the allowance is read first, never a constant")
+        # Spec T36, after Spec T35 group 3: the estate holds no allowance in all any more (its Spec AER360-PLAIN-2, item 2, in the reference folder), and the road
+        # that answered it is asked by no station; what the estate bounds a payment by is its own limit for one transaction, which is read from what the
+        # workspace states — never a constant, and with no call of its own — before the figure is looked for. This double states none, and the run says so
+        self.assertEqual([c.route for c in runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "no allowance road is asked, at S7s-1 or anywhere")
+        self.assertIn("estate_limit", runner.facts["solana"], "the estate's limit was read first, from the workspace")
+        self.assertIsNone(runner.facts["solana"]["estate_limit"], "and this estate's workspace states none")
+        self.assertEqual(runner.estate_limit(), (None, "the workspace states no perTransactionLimitUsdCents, so the estate's limit for one transaction was not read "
+                                                       "(a server before the estate's Spec AER360-PLAIN-2)"))
         self.assertEqual(double.solana.transfers, [])
         for station in ("S5s", "S6s", "S7s-2", "S7s-3"):
             self.assertEqual(outcomes[station].outcome, H.PASS, outcomes[station].line)
@@ -561,15 +590,29 @@ class TheOwnersFigureAndTheDollar(unittest.TestCase):
         self.assertEqual(double.solana.transfers, [])
 
     def test_an_allowance_short_of_the_payment_stops_s7s_1_in_the_estates_words(self):
-        double = EstateDouble(sandbox_allowance_usd_cents=90)  # the USDC book takes eighty cents; ten are left, and the SOL payment is worth twenty
+        """
+        Spec T36, after Spec T35 group 3 — THE NAME IS OF THE ALLOWANCE IN ALL, WHICH THE ESTATE NO LONGER HOLDS; THE BODY HOLDS THE BOUND THAT STANDS IN ITS
+        PLACE. Spec T29 §0a.6 read a total the estate kept since its birth and stopped S7s-1 where it was short. The estate's Spec AER360-PLAIN-2 (item 2,
+        in reference/estate-at-096ae1c9/docs/specs/) removed that total and its road; what an estate in limited mode bounds a payment by is its own limit
+        for ONE transaction (Spec AER360-ONE-1b), the figure on its own row. So the law this test held — the estate's bound is read, never assumed, and a
+        payment the estate values above it stops S7s-1 by name with nothing created and nothing sent — is held against that limit, on a double of today's
+        estate whose row carries fifteen cents (the default is two dollars; the harness's own bound of one dollar a run stops a dearer payment first,
+        so the limit that can be met here is one beneath it). The USDC book is lowered so that each of its payments is within that limit.
+        """
+        within_the_limit = [A.PAYMENTS_ON_A_REAL_CHAIN[0]._replace(amount="0.10"), A.PAYMENTS_ON_A_REAL_CHAIN[1], A.PAYMENTS_ON_A_REAL_CHAIN[2]._replace(amount="0.10")]
+        double = EstateDouble(catalog_version=24, per_transaction_limit_usd_cents=15, holdings_usdc_cents=5000, holdings_gas_cents=1000)
         tmp = tempfile.mkdtemp()
         runner = runner_on(double, tmp, invite=double.mint_founder_link())
-        with the_solana_book():
+        with the_solana_book(book=within_the_limit):
             outcomes = {o.station: o for o in runner.run()}
         self.assertEqual(outcomes["S7s-1"].outcome, H.FAILED_PREREQUISITE, outcomes["S7s-1"].line)
-        self.assertIn(T.ALLOWANCE_SHORT_SENTENCE % ("Sandbox allowance: US$0.10 of US$0.90 left", "US$0.20"), outcomes["S7s-1"].line)
+        self.assertIn(H.ABOVE_THE_ESTATE_LIMIT, outcomes["S7s-1"].line)
+        self.assertIn(T.ABOVE_THE_ESTATE_LIMIT_SENTENCE % ("US$0.20", "US$0.15"), outcomes["S7s-1"].line)
+        self.assertEqual(runner.facts["solana"]["estate_limit"], 15, "read from what the workspace states, never a constant of the harness's own")
+        self.assertEqual(len(calls_at(runner, "S7s-1", "POST /v1/sets/review")), 1, "the review priced it; the judgment stopped before any creation")
         self.assertEqual(calls_at(runner, "S7s-1", "POST /v1/sets"), [])
         self.assertEqual(double.solana.transfers, [])
+        self.assertEqual([c.route for c in runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "no allowance road is asked")
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
@@ -693,7 +736,11 @@ class TheDryRun(unittest.TestCase):
         self.assertEqual(stations, [s for s, _ in H.STATIONS], "every station prints, the Solana five in their places")
         s5s = [l for l in lines if l.startswith("S5s — ")]
         self.assertEqual(len(s5s), 8)
-        self.assertIn('S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana"} (as Harriet Founder) — only where no Solana wallet stands → expect 200', s5s[1])
+        # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1): the press names the wallet's principal by work email on this step as on the next, and no successor
+        self.assertIn('S5s — POST /v1/workspace/wallets/options {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io"} (as Harriet Founder) '
+                      '— only where no Solana wallet stands → expect 200', s5s[1])
+        self.assertIn('S5s — POST /v1/workspace/wallets {"whose": "estate", "chain": "solana", "principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>"', s5s[2])
+        self.assertFalse(any(A.SUCCESSOR_EMAIL_FIELD in l.split(" → ", 1)[0] for l in s5s))
         s7s1 = [l for l in lines if l.startswith("S7s-1 — ")]
         self.assertEqual(len(s7s1), 16)
         self.assertIn("[book] aer360_answers.SOLANA_PAYMENT_SOL → the owner's figure in SOL, written in the book by him (the brief writes none, Spec T29 §0a.3)", s7s1[1])
