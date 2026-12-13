@@ -1047,14 +1047,42 @@ def _choice_options(served: Dict[str, Any], field_key: str) -> List[str]:
     return []
 
 
+OPTION_TOKEN_BRACKETS = "<>"  # beside the option's start, its end and white space, what may stand on either side of a work email held whole
+
+
+def _holds_whole(option: str, email: str) -> bool:
+    """
+    Whether an option holds a work email as a whole token (Spec T37): somewhere in the option the email stands bounded on each side by the
+    option's start or its end, white space, or an angle bracket — "Ben Signatory <harness+ben@aeredium.io>". Compared without case. An email
+    that stands only inside a longer address (a character before it, after it, or both, that is none of those) is not held whole.
+    """
+    text, wanted = option.lower(), email.lower()
+    if not wanted:
+        return False
+    at = text.find(wanted)
+    while at != -1:
+        end = at + len(wanted)
+        before = text[at - 1] if at > 0 else ""
+        after = text[end] if end < len(text) else ""
+        if all(edge == "" or edge.isspace() or edge in OPTION_TOKEN_BRACKETS for edge in (before, after)):
+            return True
+        at = text.find(wanted, at + 1)
+    return False
+
+
 def _option_naming(options: Sequence[str], person: Person) -> Optional[str]:
-    """The option that names a person, by their work email first and their name second, compared without case; None where none does."""
+    """
+    The option that names a person WHOLE, compared without case; None where none does. First an option equal to their work email, then one
+    equal to their name, as before; then, since Spec T37 (the security reading of pull request 36), an option that holds the work email as a
+    whole token (`_holds_whole`). Until Spec T37 the last arm took the first option whose text merely contained the email, so an option for
+    another person whose address held that email as a part would have been taken as theirs; such an option names nobody here.
+    """
     for wanted in (person.email.lower(), person.name.lower()):
         for option in options:
             if option.strip().lower() == wanted:
                 return option
     for option in options:
-        if person.email.lower() in option.lower():
+        if _holds_whole(option, person.email):
             return option
     return None
 

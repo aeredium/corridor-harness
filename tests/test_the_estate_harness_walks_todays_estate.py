@@ -98,6 +98,55 @@ class TheBookAnswersCatalogVersion24(unittest.TestCase):
         with self.assertRaises(A.AnswerDoesNotFit):
             A.answer_for("policy", nobody)
 
+    def test_the_principals_option_is_matched_whole(self):
+        """
+        Spec T37 (13 December 2026; the security reading of pull request 36): an option names Ben only where it names him whole — it equals his
+        work email or his name, or it holds his work email as a whole token. An option for another person whose address merely contains his email
+        as a part is not his, and where it is the only option the answer does not fit. WRITTEN WITHOUT BEING RUN, as this file's head says.
+        """
+        ben = A.PEOPLE[A.WALLET_PRINCIPAL]
+        served = {"questionId": "PS1", "kind": "list", "prompt": "…", "priorValue": {"entries": [{"wallet": "2 Wallet 2", "principal": "", "successor": ""}]}}
+
+        def sent(options):
+            offered = dict(served, listFields=[{"key": "wallet"}, {"key": "principal", "options": list(options)}, {"key": "successor"}])
+            return A.answer_for("policy", offered)["entries"][0]["principal"]
+
+        # an option that is his email is taken, as offered and without case
+        self.assertEqual(sent(["Ada Approver", ben.email]), ben.email)
+        self.assertEqual(sent([ben.email.upper()]), ben.email.upper())
+        # an option of his name with his email in angle brackets is taken
+        bracketed = "%s <%s>" % (ben.name, ben.email)
+        self.assertEqual(sent(["Ada Approver", bracketed]), bracketed)
+        self.assertEqual(sent(["<%s>" % ben.email]), "<%s>" % ben.email)
+        # and so is one that holds it between white space, or between white space and the option's end
+        self.assertEqual(sent(["%s %s" % (ben.name, ben.email)]), "%s %s" % (ben.name, ben.email))
+        self.assertEqual(sent(["%s\t%s , Level 1" % (ben.name, ben.email)]), "%s\t%s , Level 1" % (ben.name, ben.email))
+        # an option equal to his name is taken as today, without case
+        self.assertEqual(sent(["Ada Approver", ben.name]), ben.name)
+        self.assertEqual(sent([" %s " % ben.name.upper()]), " %s " % ben.name.upper())
+        # another person's address that contains his email as a part — before it, after it, and both — is not his
+        before, after, both = "not-" + ben.email, ben.email + ".example", "not-" + ben.email + ".example"
+        for theirs in (before, after, both):
+            for option in (theirs, "Another Person <%s>" % theirs, "Another Person %s" % theirs):
+                self.assertIsNone(A._option_naming([option], ben), option)
+                with self.assertRaises(A.AnswerDoesNotFit, msg=option):
+                    sent([option])
+                self.assertEqual(sent([option, ben.email]), ben.email, "his own option is taken though the other person's stands first")
+                self.assertEqual(sent([option, bracketed]), bracketed)
+                self.assertEqual(sent([option, ben.name]), ben.name)
+        # the bounds, one at a time: the option's start, its end, white space and an angle bracket, and nothing else
+        self.assertTrue(A._holds_whole(ben.email, ben.email))
+        self.assertTrue(A._holds_whole("<%s>" % ben.email, ben.email))
+        self.assertTrue(A._holds_whole("the principal is %s today" % ben.email.upper(), ben.email))
+        for edge in ("-", ".", "+", "_", "a", "1", "@", "(", ",", ";", ":", "'", '"', "/"):
+            self.assertFalse(A._holds_whole(edge + ben.email, ben.email), "%r before it" % edge)
+            self.assertFalse(A._holds_whole(ben.email + edge, ben.email), "%r after it" % edge)
+            self.assertFalse(A._holds_whole("<%s%s>" % (edge, ben.email), ben.email), "%r before it, inside brackets" % edge)
+        # a part met first does not hide the whole token that follows it in the same option
+        self.assertTrue(A._holds_whole("%s <%s>" % (before, ben.email), ben.email))
+        self.assertFalse(A._holds_whole("Ada Approver", ben.email))
+        self.assertFalse(A._holds_whole(ben.email, ""), "an empty address names nobody")
+
     def test_coras_limit_is_recorded_only_by_a_book_whose_payments_stay_within_it(self):
         self.assertEqual(A.ACCOUNT_ANSWERS["PN1"], {"choice": "Yes"})
         self.assertEqual(A.ACCOUNT_ANSWERS["PN2"], {"entries": [{"email": A.PEOPLE["cora"].email, "area": "Entering day-to-day payments", "perPayment": "1", "dailyTotal": ""}]})
