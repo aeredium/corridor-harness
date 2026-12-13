@@ -104,15 +104,30 @@ class DryRunTest(unittest.TestCase):
         self.assertEqual(ids[ids.index("C15") + 1], "C19")
         # Spec T27: the two version 15 added, in the catalog's order between C9 and C10, at the figures the harness estates' entries already carry
         # Spec T32: the one version 20 added, C9B, straight after C9 and before the two ceilings, answered Yes
+        # Spec T35: C9B is answered No since the foreman's decision of 13 December 2026 (the owner may overrule it), so C9C, which version 21 put behind its Yes, is not walked
         self.assertEqual(ids[ids.index("C9") + 1:ids.index("C10")], ["C9B", "C2", "C3"])
-        self.assertTrue(any('"questionId": "C9B", "value": {"choice": "Yes"}' in l for l in s3))
+        self.assertTrue(any('"questionId": "C9B", "value": {"choice": "No"}' in l for l in s3))
+        self.assertFalse(any('"questionId": "C9C"' in l for l in s3), "C9C is asked only behind C9B's Yes")
         self.assertTrue(any('"questionId": "C2", "value": {"cents": "10000"}' in l for l in s3))
         self.assertTrue(any('"questionId": "C3", "value": {"cents": "100000"}' in l for l in s3))
-        self.assertEqual(len(s3), 26)
-        self.assertIn("the answer book answers catalog version 20", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
+        # Spec T35: the five pages versions 17 and 18 added, in the catalogue's order at 096ae1c9 — the departments after A5, the principals' chapter after them and
+        # before the census, each person's department after it — and C9 naming the two networks the harness pays on (the estate's Spec AER360-ONE-1a)
+        self.assertEqual(ids[ids.index("A5") + 1:ids.index("A9")], ["DP1", "DP2", "DP3", "PS1", "A8", "A8D"])
+        self.assertTrue(any('"questionId": "DP1", "value": {"count": 1}' in l for l in s3))
+        self.assertTrue(any('"questionId": "DP2", "value": {"entries": [{"name": "Operations"}]}' in l for l in s3))
+        self.assertTrue(any('"questionId": "DP3", "value": {"choices": ["Operations"]}' in l for l in s3))
+        self.assertTrue(any('"questionId": "PS1", "value": {"entries": "<the wallet rows the page served: wallet, principal, successor>"}' in l for l in s3), "the rows are the estate's own, known only from the page it serves")
+        self.assertTrue(any('"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}' in l for l in s3))
+        self.assertEqual(len(s3), 31, "the 26 of Spec T32 and the five of versions 17 and 18")
+        self.assertIn("the answer book answers catalog version 24", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
         readback = [l for l in lines if l.startswith("S3 — GET /v1/onboarding/interviews/<policy interview>/readback")][0]
-        self.assertIn("directly after C2 and C3 (catalog version 15) the lines C2_WRITTEN and C3_WRITTEN saying what each becomes — US$100 per payment and US$1,000 a day", readback)
-        self.assertIn("the standing limits kept where an earlier Policy Interview stands written (Spec T27; compared in S10)", readback)
+        # Spec T35: the two lines stand where Spec T27 put them, directly after C2 and C3, at the book's figures; what they SAY in limited mode is the estate's own
+        # (services/charterceilings.ts is not among the reference files), printed and not matched, so the dry line no longer promises the sentence of a write —
+        # and it says the two lines the estate's Spec AER360-ONE-1b put between C3 and C3_WRITTEN where the estate's limit is two dollars
+        self.assertIn("directly after C2 and C3 the lines C2_WRITTEN and C3_WRITTEN saying what each becomes (US$100 per payment and US$1,000 a day are the book's figures)", readback)
+        self.assertIn("in limited mode their sentences are the estate's own, printed and not matched", readback)
+        self.assertIn("first, for an estate in limited mode, the line REALM headed \"Where this estate opens\" saying so and naming the estate's own limit for one transaction", readback)
+        self.assertIn("so with a limit of two dollars C3_WRITTEN stands three lines after C3 (compared in S10)", readback)
         compiled = [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews/<policy interview>/compile")][0]
         self.assertIn("amountsUsdCents.denyCeiling 10000 and dailyTotal 100000 from C2 and C3, compared in S10 (Spec T27)", compiled)
         self.assertIn(H.ESTATE_STATES_NO_CATALOG_VERSION, [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
@@ -395,8 +410,12 @@ class DryRunTest(unittest.TestCase):
         tail = s5[journey + 1:]
         self.assertEqual(len(tail), 6)
         self.assertTrue(tail[0].startswith("S5 — GET /v1/workspace → expect fundingWallet (address, keyId, homeStack, bornAt, sentence) or fundingWalletAbsence (Spec 98); a wallet already born is reported and not pressed for again"), tail[0])
-        self.assertIn("POST /v1/workspace/funding-wallet/options {} — only where fundingWalletAbsence stands → expect 200: options with the challenge the estate derives from funding-wallet:<workspace id>:<issuedAtMs> under the purpose workspace.funding_wallet, and issuedAtMs", tail[1])
-        self.assertIn('POST /v1/workspace/funding-wallet {"issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder\'s passkey over the challenge>"} → expect 200: born true, fundingWallet {address, keyId, homeStack}; WALLET_BIRTH_REFUSED (the gateway\'s sentence) or GATEWAY_UNAVAILABLE (a fault) is reported in the estate\'s words and S5 fails naming it', tail[2])
+        # Spec T35 group 2 (the estate's Spec AER360-PRINCIPAL-1, "the two presses"): the press names the wallet's principal, Ben Signatory, by his work email on
+        # both of its steps and names no successor; the challenge, its binding and its purpose are as Spec T13 read them
+        self.assertIn('POST /v1/workspace/funding-wallet/options {"principalEmail": "harness+ben@aeredium.io"} — only where fundingWalletAbsence stands → expect 200: options with the challenge the estate derives from funding-wallet:<workspace id>:<issuedAtMs> under the purpose workspace.funding_wallet, and issuedAtMs', tail[1])
+        self.assertIn("the press names the wallet's principal, Ben Signatory, by work email on both steps and names no successor (Spec AER360-PRINCIPAL-1; Spec T35); a press naming nobody is refused WALLET_PRINCIPAL_REQUIRED", tail[1])
+        self.assertNotIn("successorEmail", tail[1] + tail[2], "no successor is named: not yet decided, by default")
+        self.assertIn('POST /v1/workspace/funding-wallet {"principalEmail": "harness+ben@aeredium.io", "issuedAtMs": "<issuedAtMs>", "response": "<assertion by Harriet Founder\'s passkey over the challenge>"} → expect 200: born true, fundingWallet {address, keyId, homeStack}; WALLET_BIRTH_REFUSED (the gateway\'s sentence) or GATEWAY_UNAVAILABLE (a fault) is reported in the estate\'s words and S5 fails naming it', tail[2])
         self.assertIn('GET /v1/workspace → expect the funding wallet just born, reported as "funding wallet: <address> on <home stack>, key <id>"', tail[3])
         self.assertIn('POST https://testnet.rpc.aeredium.io {"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": ["<funding wallet>", "latest"]} → expect a hex quantity, the wallet\'s native balance in wei on AEREDIUM testnet2 (chain 2237, SEAR)', tail[4])
         self.assertIn("the estate offers a browser no live balance of its funding wallet, so the chain's public RPC named in the faucet record is read; a fault is reported and the faucet is not asked", tail[4])
