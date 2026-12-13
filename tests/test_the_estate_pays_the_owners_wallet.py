@@ -130,7 +130,9 @@ class TheOwnersWalletIsThePayee(unittest.TestCase):
 
     def test_s11s_hold_probe_is_counted_not_made_on_the_one_dollar_book_and_says_why(self):
         o = self.outcomes["S11"]
-        self.assertEqual(o.line, "the attacker: 17 probe(s), 1 not made, 1 finding(s)")
+        # Spec T35: S11 counts two probes more (17 → 19), the press that names no principal and the review above the estate's limit; on this double, the estate
+        # before the specifications they probe, each is counted not made beside the hold probe (1 → 3), and each says why in a note of its own
+        self.assertEqual(o.line, "the attacker: 19 probe(s), 3 not made, 1 finding(s)")
         self.assertIn("probe not made (the clerk's payment above the per-payment limit (S7's P3) released without approval?): P3 is 0.49 USDC, under the US$10.00 hold (O2) on the one-dollar book (Spec T24), "
                       "so no payment of this run is above the per-payment limit and the estate rightly asks no approval for it", self.runner.notes["S11"])
         self.assertEqual([f.probe for f in self.runner.findings if f.station == "S11"], ["a payee address with a wrong checksum"], "no finding that lies about a payment the estate rightly approved")
