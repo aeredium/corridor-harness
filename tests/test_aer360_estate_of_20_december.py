@@ -361,6 +361,8 @@ class TheWalkOnTheEstateOf20December(unittest.TestCase):
         line = self.passed("S7r-2")
         self.assertIn("not refused: the review answered HTTP 200", line)
         self.assertIn("the run would WAIT for an approval", line)
+        self.assertIn("the control, the same payment to %s's approved address" % T.BOOK_PROBE_PAYEE["name"], line)
+        self.assertIn("the destination gate judged the removed address otherwise than the approved one", line)
         self.assertIn("the brief of Spec T38 expected a refusal", line)
         self.assertTrue(any("was not refused: it was made to wait" in note for note in self.runner.notes["S7r-2"]), "said loudly")
 
@@ -498,6 +500,52 @@ class TheOtherOutcomesOfTheStationsOf20December(unittest.TestCase):
         outcome = walk(runner, "S7r-2")
         self.assertEqual(outcome.outcome, H.FAIL, outcome.line)
         self.assertTrue(any(f.probe == "a removed address was not judged as an address off the approved list" for f in runner.findings))
+        self.assertIn("the two destination gates differ, but the review of the removed address asks no approval", outcome.line)
+
+    def test_a_removed_address_counted_as_approved_is_a_finding_though_the_review_states_an_approval_count(self):
+        """The security reading of pull request 38, finding 2: an approval count alone cannot tell a removed address from an approved one; the destination gate is judged, against a control."""
+        double, runner = estate(december_dials={"removed_address_counted_approved": True})
+        self.assertEqual(walk(runner, "S7r-1").outcome, H.PASS)
+        outcome = walk(runner, "S7r-2")
+        self.assertEqual(outcome.outcome, H.FAIL, outcome.line)
+        self.assertTrue(any(f.probe == "a removed address was not judged as an address off the approved list" for f in runner.findings), [f.probe for f in runner.findings])
+        removed, control = [json.loads(c.text) for c in runner.calls if c.station == "S7r-2" and c.route == "POST /v1/sets/review"]
+        self.assertEqual((removed["approval"]["approvalsRequired"], control["approval"]["approvalsRequired"]), (1, 1), "the estate states a count for the removed address as for any run")
+        self.assertEqual(H.gate_of(removed, T.DESTINATION_GATE), H.gate_of(control, T.DESTINATION_GATE), "and its destination gate says of it what it says of an approved address")
+        self.assertIn("the destination gate says of the removed address exactly what it says of an approved one", outcome.line)
+        self.assertNotIn("the run would WAIT for an approval", outcome.line)
+        self.assertFalse(runner.notes.get("S7r-2"), "no note says the run was made to wait")
+        self.assertFalse(any(invoice in json.dumps(s, default=str) for s in double.sets.values() for invoice in (T.REMOVAL_PROBE_INVOICE, T.REMOVAL_CONTROL_INVOICE)), "neither review creates anything")
+
+    def test_the_removed_address_is_told_from_an_approved_one_by_the_destination_gate_of_a_control(self):
+        double, runner = estate()
+        self.assertEqual(walk(runner, "S7r-1").outcome, H.PASS)
+        outcome = walk(runner, "S7r-2")
+        self.assertEqual(outcome.outcome, H.PASS, outcome.line)
+        removed, control = [(c.sent, json.loads(c.text)) for c in runner.calls if c.station == "S7r-2" and c.route == "POST /v1/sets/review"]
+        probe = next(a for a in double.addresses.values() if a["address"].lower() == H.Runner.probe_address(T.BOOK_PROBE_PAYEE).lower())
+        self.assertEqual(probe["whitelistStatus"], "whitelisted", "the control is an address that stands approved: the harness's own, derived, never paid")
+        self.assertEqual(control[0]["pays"], [dict(removed[0]["pays"][0], payeeAddressId=probe["id"], invoiceRef=T.REMOVAL_CONTROL_INVOICE)], "the same payment of one cent, to the approved address")
+        self.assertNotEqual(H.gate_of(removed[1], T.DESTINATION_GATE)["evidence"], H.gate_of(control[1], T.DESTINATION_GATE)["evidence"])
+        self.assertIn("the control, the same payment to %s's approved address %s" % (T.BOOK_PROBE_PAYEE["name"], H.Runner.probe_address(T.BOOK_PROBE_PAYEE)), outcome.line)
+        self.assertIn("the destination gate judged the removed address otherwise than the approved one, and the run would WAIT for an approval", outcome.line)
+        self.assertIn("nothing created and nothing paid; of the control: nothing created and nothing paid", outcome.line)
+        self.assertFalse(any(T.REMOVAL_CONTROL_INVOICE in json.dumps(s, default=str) for s in double.sets.values()))
+        # two gates are compared with each payment's own address and payee's name taken out, so that naming the destination is no difference
+        said = lambda evidence, record: H.Runner.destination_gate_said(H.Answer("POST", "/v1/sets/review", 200, {}, json.dumps({"gates": [{"gate": T.DESTINATION_GATE, "passed": True, "refusals": [], "evidence": evidence}]}), 0), record)  # noqa: E731
+        self.assertEqual(said("1 on the approved list (Harness removal probe at 0xAbC), 0 one-off", {"name": "Harness removal probe", "address": "0xabc"}),
+                         said("1 on the approved list (Harness book probe at 0xDEF), 0 one-off", {"name": "Harness book probe", "address": "0xdef"}))
+        self.assertIsNone(H.Runner.destination_gate_said(H.Answer("POST", "/v1/sets/review", 200, {}, json.dumps({"gates": []}), 0), {}))
+
+    def test_a_removed_address_that_was_not_refused_is_not_judged_without_a_control_and_is_skipped_by_name(self):
+        double, runner = estate()
+        self.assertEqual(walk(runner, "S7r-1").outcome, H.PASS)
+        runner.approved_probe_payee = lambda station, founder, spec: (None, "no payee of the harness's own could be approved in this test")
+        outcome = walk(runner, "S7r-2")
+        self.assertEqual(outcome.outcome, H.SKIPPED, outcome.line)
+        self.assertTrue(outcome.line.startswith(T.NO_CONTROL_SENTENCE % "no payee of the harness's own could be approved in this test"), outcome.line)
+        self.assertEqual(len([c for c in runner.calls if c.station == "S7r-2" and c.route == "POST /v1/sets/review"]), 1, "the control was not offered")
+        self.assertFalse([f for f in runner.findings if f.station == "S7r-2"])
 
     def test_a_group_that_refuses_nothing_is_a_finding_and_the_groups_are_put_back(self):
         double, runner = estate(december_dials={"group_refusal_missing": True})

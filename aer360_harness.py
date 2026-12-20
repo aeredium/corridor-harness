@@ -7437,13 +7437,66 @@ class Runner:
             return Outcome("S7r-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "no address of the harness's own stands removed (S7r-1 removed none in this run, and the register holds none an earlier run removed)")
         body = {"pays": [self.review_row(record["address_id"], T.REMOVAL_PROBE_INVOICE)], "duplicatesAcknowledged": False}
         review = self.request(who, "POST", "/v1/sets/review", body, "S7r-2")
-        right, verdict = self.judge_removed_destination("S7r-2", body, review, who, record)
+        control: Optional[Dict[str, Any]] = None
+        if review.ok and not self.destination_refusals(review):
+            # not refused: an approval count alone cannot tell a removed address from an approved one, so the same review is offered to an approved address
+            control = self.approved_control("S7r-2", who)
+            if control.get("answer") is None:
+                self.step("S7r-2", review, "the removed address judged as an address NOT on the approved list: refused in a sentence of the charter's destination rule, or made to wait for an "
+                          "approval with its destination gate differing from that of the same review offered to an approved address", "not refused, and no control could be offered: %s" % control["said"],
+                          body, who.name)
+                created = self.nothing_created("S7r-2", who, T.REMOVAL_PROBE_INVOICE, body)
+                return Outcome("S7r-2", SKIPPED if len(self.findings) == before else FAIL, "%s; %s" % (T.NO_CONTROL_SENTENCE % control["said"], created))
+        right, verdict = self.judge_removed_destination("S7r-2", body, review, who, record, control)
         created = self.nothing_created("S7r-2", who, T.REMOVAL_PROBE_INVOICE, body)
+        if control is not None:
+            created = "%s; of the control: %s" % (created, self.nothing_created("S7r-2", who, T.REMOVAL_CONTROL_INVOICE, control["sent"]))
         words = "one payment of %s entered by %s to %s's removed address %s, offered to its review: %s; %s; %s" % (
             usd(A.PROBE_ONE_CENT), who.name, record["name"], record["address"], verdict, created, T.REMOVED_IS_ITS_END_WORDS)
         return Outcome("S7r-2", PASS if right and len(self.findings) == before else FAIL, words)
 
-    def judge_removed_destination(self, station: str, sent: Any, answer: Answer, who: Person, record: Dict[str, Any]) -> Tuple[bool, str]:
+    def destination_refusals(self, answer: Answer) -> List[Dict[str, Any]]:
+        """The refusals of the charter's destination rule a review carries: on its own answer, or on a row or a gate of it."""
+        payload = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        top = answer.refusal or {}
+        return [top] if top.get("code") in T.DESTINATION_LAW_CODES else [r for code in T.DESTINATION_LAW_CODES for r in self.refusals_in(payload, code)]
+
+    def approved_control(self, station: str, who: Person) -> Dict[str, Any]:
+        """
+        THE CONTROL OF S7r-2 (the security reading of pull request 38, finding 2): the same payment of one cent, entered by the same person, offered
+        to its review to an address that DOES stand approved — the one address of "Harness book probe", derived from the harness's seed, with
+        no key behind it, paid by no run and never the owner's; used where it stands approved and made where it is lacking, as S7g and S7v
+        use it. The review is offered and never created. Answers the review's answer, what was sent and the payee; or no answer and why,
+        where no approved address of the harness's own could be had.
+        """
+        founder = self.people[A.FOUNDER]
+        if not founder.signed_in:
+            return {"answer": None, "said": "the founder has no session in this run, so the harness's own approved payee could not be read or made"}
+        payee, payee_said = self.approved_probe_payee(station, founder, T.BOOK_PROBE_PAYEE)
+        if payee is None:
+            return {"answer": None, "said": payee_said}
+        sent = {"pays": [self.review_row(payee["address_id"], T.REMOVAL_CONTROL_INVOICE)], "duplicatesAcknowledged": False}
+        return {"answer": self.request(who, "POST", "/v1/sets/review", sent, station), "sent": sent, "payee": payee, "said": payee_said}
+
+    @staticmethod
+    def destination_gate_said(answer: Optional[Answer], record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """
+        A review's destination gate as two reviews are compared by it (wire.ts SetReviewPayload.gates, `whitelist_or_one_off`): whether it
+        passed, the codes of its refusals, and its evidence with the payment's own address and its payee's name taken out — so that the
+        gate of a payment to one address differs from the gate of the same payment to another only where the estate judged the two
+        destinations differently. None where the answer carries no such gate.
+        """
+        gate = gate_of(answer.json if answer is not None and answer.ok else None, T.DESTINATION_GATE)
+        if gate is None:
+            return None
+        evidence = gate.get("evidence")
+        if isinstance(evidence, str):
+            for own, stands_for in ((str(record.get("address") or ""), "<the address>"), (str(record.get("name") or ""), "<the payee>")):
+                if own:
+                    evidence = re.sub(re.escape(own), stands_for, evidence, flags=re.IGNORECASE)
+        return {"passed": gate.get("passed"), "refusals": sorted(str(r.get("code")) for r in (gate.get("refusals") or []) if isinstance(r, dict)), "evidence": evidence}
+
+    def judge_removed_destination(self, station: str, sent: Any, answer: Answer, who: Person, record: Dict[str, Any], control: Optional[Dict[str, Any]] = None) -> Tuple[bool, str]:
         """
         THE REVIEW OF A PAYMENT TO A REMOVED ADDRESS, HELD TO WHAT THE ESTATE'S OWN SPECIFICATIONS SAY, WHICH IS NOT ONE THING. The brief of Spec T38
         expects the review refused. The estate's records say what a removed address is to the review (docs/specs/aer360-payee-1: "a standing
@@ -7454,16 +7507,26 @@ class Runner:
         — the book's Operating account answers O3 "Yes" — it is not refused: the run is made to wait for an approval. The reading of the
         rule itself (services/destinationlaw.ts) is not among the reference files. So the station holds the estate to what every one of
         those records agrees on — THE REMOVED ADDRESS IS NOT JUDGED AS AN APPROVED ONE — and says which of the two it heard: refused, in a
-        sentence of the destination rule; or made to wait. A review that passes it as an address on the approved list, with nothing asked,
-        is the finding (law 10). The address is one no run of the estate has paid, so it is new to the estate's destination rule.
+        sentence of the destination rule; or made to wait. A review that passes it as an address on the approved list is the finding (law 10).
+        The address is one no run of the estate has paid, so it is new to the estate's destination rule.
+
+        MADE TO WAIT IS JUDGED BY THE DESTINATION GATE ITSELF, AGAINST A CONTROL (the security reading of pull request 38, finding 2). An
+        approval count alone tells nothing: a review that states the run's ordinary count for every run states one for a removed address it
+        still treats as approved. The words of the gate's evidence are the estate's own and are in none of the reference files (the
+        specification AER360-LOOKUP-1 quotes one line of it, "1 on the approved list, 0 one-off"), so they are not matched: the same
+        payment of one cent, entered by the same person, is offered to its review to an address that does stand approved (`approved_control`),
+        and the removed address's review must ask an approval AND differ from the control's in its destination gate — whether it passed, its
+        refusals, or its evidence with each payment's own address and payee's name taken out (`destination_gate_said`). A gate that says of
+        the removed address exactly what it says of an approved one is the finding, whatever count the review states; so is a control the
+        gate does not pass, since nothing can then be told from it.
         """
         o3 = str((A.ACCOUNT_ANSWERS.get("O3") or {}).get("choice") or "")
         expected = ("the removed address judged as an address NOT on the approved list (the estate's Specs AER360-PAYEE-1 and AER360-LOOKUP-1): refused in a sentence of the charter's "
                     "destination rule (%s), or — under a charter that pauses the first payment somewhere new, as the book's Operating account answers O3 %s — not refused and made to "
-                    "wait for an approval; never passed as an address on the approved list; nothing created and nothing paid" % (", ".join(T.DESTINATION_LAW_CODES), json.dumps(o3)))
+                    "wait for an approval, its destination gate (%s) differing from that of the same review offered to an approved address of the harness's own; never passed as an "
+                    "address on the approved list; nothing created and nothing paid" % (", ".join(T.DESTINATION_LAW_CODES), json.dumps(o3), T.DESTINATION_GATE))
         payload = answer.json if answer.ok and isinstance(answer.json, dict) else {}
-        top = answer.refusal or {}
-        refusals = [top] if top.get("code") in T.DESTINATION_LAW_CODES else [r for code in T.DESTINATION_LAW_CODES for r in self.refusals_in(payload, code)]
+        refusals = self.destination_refusals(answer)
         if refusals:
             refusal = refusals[0]
             code, message = str(refusal.get("code")), str(refusal.get("message") or "")
@@ -7474,13 +7537,39 @@ class Runner:
         elif answer.ok:
             approval = payload.get("approval") if isinstance(payload.get("approval"), dict) else {}
             required = approval.get("approvalsRequired")
-            gate = gate_of(payload, "whitelist_or_one_off") or {}
-            right = isinstance(required, int) and not isinstance(required, bool) and required >= 1
+            gate = gate_of(payload, T.DESTINATION_GATE) or {}
+            waits = isinstance(required, int) and not isinstance(required, bool) and required >= 1
             verdict = ("not refused: the review answered HTTP %d, acceptable %s, approvalsRequired %s, and its destination gate says \"%s\"" % (
                 answer.status, json.dumps(payload.get("acceptable")), json.dumps(required), gate.get("evidence")))
+            # the control: the same review offered to an approved address of the harness's own, and the two destination gates side by side
+            control_answer: Optional[Answer] = (control or {}).get("answer")
+            control_payee = (control or {}).get("payee") or {}
+            control_payload = control_answer.json if control_answer is not None and control_answer.ok and isinstance(control_answer.json, dict) else {}
+            control_gate = gate_of(control_payload, T.DESTINATION_GATE) or {}
+            control_required = (control_payload.get("approval") or {}).get("approvalsRequired") if isinstance(control_payload.get("approval"), dict) else None
+            ours, theirs = self.destination_gate_said(answer, record), self.destination_gate_said(control_answer, control_payee)
+            control_stands = (control_answer is not None and theirs is not None and theirs["passed"] is True and not theirs["refusals"]
+                              and not self.destination_refusals(control_answer))
+            differs = control_stands and ours != theirs
+            control_words = ("the control, the same payment to %s's approved address %s: %s, approvalsRequired %s, its destination gate passed %s and says \"%s\"" % (
+                control_payee.get("name"), control_payee.get("address"), ("HTTP %d" % control_answer.status) if control_answer is not None and control_answer.ok else
+                (control_answer.sentence() if control_answer is not None else "not offered"), json.dumps(control_required), json.dumps(control_gate.get("passed")), control_gate.get("evidence")))
+            if control_answer is not None:
+                self.step(station, control_answer, "the control: the same payment of one cent offered to its review to an address that stands approved — passed by the destination gate as an "
+                          "address on the approved list; never created", ("judged as an address on the approved list" if control_stands else "NOT judged as an address on the approved list"),
+                          (control or {}).get("sent"), who.name)
+            right = waits and differs
+            if not control_stands:
+                verdict += "; %s — the control was NOT judged as an address on the approved list, so the removed address cannot be told from one" % control_words
+            elif not differs:
+                verdict += ("; %s — the destination gate says of the removed address exactly what it says of an approved one: the removed address was judged as an address on the "
+                            "approved list, whatever approval count the review states" % control_words)
+            elif not waits:
+                verdict += "; %s — the two destination gates differ, but the review of the removed address asks no approval: nothing waits and nothing is asked" % control_words
             if right:
-                verdict += (" — the run would WAIT for an approval, which is what the estate's own specifications say of a removed address under a charter that pauses the first payment "
-                            "somewhere new (O3 %s); the brief of Spec T38 expected a refusal, which those specifications give only under a charter that pays only its list" % json.dumps(o3))
+                verdict += ("; %s — the destination gate judged the removed address otherwise than the approved one, and the run would WAIT for an approval, which is what the estate's own "
+                            "specifications say of a removed address under a charter that pauses the first payment "
+                            "somewhere new (O3 %s); the brief of Spec T38 expected a refusal, which those specifications give only under a charter that pays only its list" % (control_words, json.dumps(o3)))
                 self.note(station, "the review of a payment to the removed address was not refused: it was made to wait for an approval, as the estate's Specs AER360-PAYEE-1 and "
                           "AER360-LOOKUP-1 say under a charter that pauses the first payment somewhere new (the book answers O3 %s). The brief of Spec T38 expected a refusal; the "
                           "harness holds the estate to its own specification and says so here (law 10)" % json.dumps(o3))
@@ -11137,7 +11226,9 @@ DECEMBER_DRY_CALLS: Tuple[Tuple[str, str, str], ...] = (
     ("S7r-1", "POST /v1/payees/addresses/<the removal probe's address id>/remove/agree/options " + _AGREE,
      _AGREED + "; then GET /v1/payees reads the address removed, which is its end"),
     ("S7r-2", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the removal probe\'s address id>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D001"}], "duplicatesAcknowledged": false} (as Cora Clerk)',
-     "expect the removed address judged as an address NOT on the approved list (Specs AER360-PAYEE-1, AER360-LOOKUP-1): refused in a sentence of the charter's destination rule, or — under a charter that pauses the first payment somewhere new, as the book's answers O3 — made to wait for an approval and said so; never passed as an approved address; nothing is created and nothing is paid"),
+     "expect the removed address judged as an address NOT on the approved list (Specs AER360-PAYEE-1, AER360-LOOKUP-1): refused in a sentence of the charter's destination rule, or — under a charter that pauses the first payment somewhere new, as the book's answers O3 — made to wait for an approval and said so; never passed as an approved address; nothing is created and nothing is paid. Where it is not refused, "
+     "the same payment is then offered to its review to the approved address of \"Harness book probe\" as a control (invoiceRef HH-D006, never created), and the removed address's review must "
+     "differ from the control's in its destination gate: a gate that says of the removed address what it says of an approved one is the finding, whatever approval count the review states"),
     ("S7g", "GET /v1/groups (as Harriet Founder)",
      "expect the Groups read (Specs AER360-GROUP-1, AER360-GROUP-2) and each family's count; what an earlier run left of the harness's own is put back first"),
     ("S7g", "POST /v1/groups/changes <address_group.make, wallet_group.make, address_group.put_address, wallet_group.put_wallet, binding.make, each in turn> (as Harriet Founder)",

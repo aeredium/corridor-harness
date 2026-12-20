@@ -69,7 +69,8 @@ class DecemberEstate:
     def __init__(self, estate: Any, refusal: Any, malformed: Any, incoming: Optional[str] = "one", asker_counts: Optional[bool] = None,
                  group_refusal_missing: bool = False, archive_not_enforced: bool = False, removal_not_recorded: bool = False, return_refused: bool = False,
                  group_end_refused: bool = False, removed_passkey_signs: bool = False, inventory_not_enforced: bool = False, other_key_proves: bool = False,
-                 provider_not_refused: bool = False, mark_not_on_actions: bool = False, external_closed: bool = False, removed_address_passes: bool = False):
+                 provider_not_refused: bool = False, mark_not_on_actions: bool = False, external_closed: bool = False, removed_address_passes: bool = False,
+                 removed_address_counted_approved: bool = False):
         self.e = estate
 
         def refused(code: str, message: Optional[str] = None, detail: Optional[Dict[str, Any]] = None, **extra: Any) -> Any:
@@ -94,6 +95,9 @@ class DecemberEstate:
         self.mark_not_on_actions = mark_not_on_actions          # a mark is not shown on the Actions page
         self.external_closed = external_closed                  # the register of external wallets is closed on this deployment
         self.removed_address_passes = removed_address_passes    # a removed address is judged as one on the approved list
+        # the same fault on an estate whose review states an approval count for every run: the destination gate counts a removed address as one
+        # on the approved list, and the count is still stated — an approval count alone cannot tell it from an approved address
+        self.removed_address_counted_approved = removed_address_counted_approved
         self.withdrawals: List[str] = []                        # every withdrawing road that was asked: no station ever asks one (law 4)
         self.clock_ms = 0
         self.transfers: List[Dict[str, Any]] = []
@@ -671,6 +675,16 @@ class DecemberEstate:
                                                    for out in review["resolved"] for a in self.e.addresses.values()):
             # the fault: a removed address judged as one on the approved list — nothing waits and nothing is asked
             payload.get("approval", {}).update(approvalsRequired=0)
+        if self.removed_address_counted_approved and not refusals:
+            # the same fault where every review states a count: the destination gate says of a removed address what it says of an approved one
+            # ("N on the approved list, M one-off", the removed counted among the N), and the run's ordinary count of one is stated all the same
+            removed = [out for out in review["resolved"] if any(a["whitelistStatus"] == "removed" and a["address"].lower() == str(out.get("address") or "").lower() for a in self.e.addresses.values())]
+            gate = next((g for g in payload["gates"] if g["gate"] == T.DESTINATION_GATE), None)
+            if gate is not None and removed and not gate["refusals"]:
+                gate["evidence"] = "%d on the approved list, %d one-off" % (sum(1 for out in review["resolved"] if out["standing"] == "whitelisted") + len(removed),
+                                                                           sum(1 for out in review["resolved"] if out["isOneOff"]))
+            approval = payload.get("approval") or {}
+            approval.update(approvalsRequired=max(int(approval.get("approvalsRequired") or 0), 1))
 
     # -- external wallets, and their proof by a signed message (routes/externalwallets.ts; wire.ts) ------------------------------------------------
     def external_view(self, caller: Dict[str, Any]) -> Dict[str, Any]:

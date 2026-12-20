@@ -1339,6 +1339,8 @@ GROUP_PROBE_INVOICE = "HH-D002"                    # S7g: the payment offered fr
 ARCHIVE_PROBE_INVOICE = "HH-D003"                  # S7w-2: the payment offered from the archived wallet; never created
 PROVIDER_PROBE_INVOICE = "HH-D004"                 # S7v: the payment offered to the provider's address from a wallet that is not inventory; never created
 INVENTORY_PROBE_INVOICE = "HH-D005"                # S7v: the payment offered from the inventory wallet to an address that is no provider's; never created
+REMOVAL_CONTROL_INVOICE = "HH-D006"                # S7r-2: the control — the same payment offered to the approved address of "Harness book probe", where the removed address was not refused; never created
+DESTINATION_GATE = "whitelist_or_one_off"          # wire.ts SetReviewPayload.gates: the review's first gate, which judges where each payment goes
 PLAIN_NAME = re.compile(r"^[A-Za-z0-9 ]+$")        # law 6: what every name the harness gives is made of
 
 
@@ -1483,6 +1485,9 @@ NO_SESSION_TO_MARK_SENTENCE = "skipped by name: no person of the harness who may
 COUNT_NOT_MET_SENTENCE = ("skipped by name: %s takes the agreement of %s by the estate's own word, and the harness holds sessions for %d person(s) beside the one who asks (%s), "
                           "so the harness's people cannot meet the count; nothing was asked and nothing was changed (Spec T38, law 3); counted as skipped and never as passed")
 PREREQUISITE_LACKING_SENTENCE = "skipped by name: %s; nothing was asked and nothing was changed (Spec T38, law 8); counted as skipped and never as passed"
+NO_CONTROL_SENTENCE = ("skipped by name: the review of a payment to the removed address was not refused, and no approved address of the harness's own could be offered the same "
+                       "review as a control (%s), so whether the removed address was judged as an approved one could not be told; no run was created and nothing was "
+                       "paid (Spec T38, law 8); counted as skipped and never as passed")
 STILL_STANDS_PROBE = "what still stands on the estate: %s"
 REMOVED_IS_ITS_END_WORDS = "the address stays removed, which is its end: the next run sends it for approval again, has it approved by the count, and removes it again"
 NEVER_WITHDRAWN_WORDS = "no change was withdrawn: a change that waits is agreed to its end and then undone by its opposite (Spec T38, law 4)"
