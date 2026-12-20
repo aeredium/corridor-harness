@@ -599,5 +599,120 @@ class TheOtherOutcomesOfTheStationsOf20December(unittest.TestCase):
         self.assertNotIn(word, json.dumps(runner.evidence, default=str))
 
 
+@unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
+class TheTailsAgreeOnlyToWhatTheHarnessAsked(unittest.TestCase):
+    """
+    The security reading of pull request 38, finding 1: a putting-back tail agrees to a waiting change only where the harness itself asked it,
+    known by the id the estate gave it. One person with one author's session cannot meet the charter's count of two alone; a change they ask
+    on the harness's own wallet, groups, payee or passkey is named under WHAT STILL STANDS ON THE ESTATE and left alone, and the harness's
+    people's passkeys are never its missing agreements.
+    """
+
+    def asked_by_somebody_else(self, double, runner, path, body):
+        """Cora Clerk, with her one session, asks a change the harness did not ask: it waits on the charter's count of two."""
+        answer = runner.request(runner.people["cora"], "POST", path, body, "test")
+        self.assertTrue(answer.ok, answer.text)
+        change = double.december.changes[answer.json["change"]["id"]]
+        self.assertEqual((change["state"], change["approvalsRequired"], change["agreed"]), ("waiting", 2, []))
+        return change["id"]
+
+    def held_left_alone(self, double, runner, change_id, station, outcome):
+        change = double.december.changes[change_id]
+        self.assertEqual((change["state"], change["agreed"]), ("waiting", []), "nobody of the harness agreed to a change the harness did not ask: %s" % outcome.line)
+        self.assertEqual(outcome.outcome, H.FAIL, outcome.line)
+        named = [item for item in runner.facts["december"]["left"] if change_id in item["what"]]
+        self.assertEqual([item["station"] for item in named], [station], "named once for its station, though the tail runs at the station's head and at its end")
+        self.assertIn(T.NOT_THE_HARNESSS_CHANGE_WORDS, named[0]["what"])
+        self.assertTrue(any(change_id in f.probe and f.probe.startswith("what still stands on the estate: ") for f in runner.findings))
+        summary = "\n".join(runner.december_summary_lines())
+        self.assertIn("WHAT STILL STANDS ON THE ESTATE (Spec T38, law 2)", summary)
+        self.assertIn(change_id, summary)
+        self.assertEqual(double.december.withdrawals, [], "and nobody withdrew it")
+
+    def test_a_change_of_the_spare_wallet_somebody_else_asked_is_named_and_never_agreed_to(self):
+        double, runner = estate()
+        self.assertEqual(walk(runner, "S7w-1").outcome, H.PASS)  # the spare wallet is borne, and nothing stands on it
+        spare = runner.facts["december"]["spare"]
+        change_id = self.asked_by_somebody_else(double, runner, T.WALLET_ARCHIVE_ROUTE % spare["walletId"], {})
+        outcome = walk(runner, "S7w-1")
+        self.held_left_alone(double, runner, change_id, "S7w-1", outcome)
+        self.assertIsNone(double.december.wallet_marks[spare["walletId"]]["archived"])
+        self.assertIn("renamed “%s " % T.SPARE_WALLET_NEW_NAME, outcome.line, "the station's own changes were asked, agreed and put back as before")
+        self.assertIn("the wallet shows “Wallet ", outcome.line)
+
+    def test_a_change_of_the_groups_whose_words_carry_the_harnesss_name_is_named_and_never_agreed_to(self):
+        double, runner = estate()
+        name = "%s of somebody else" % T.ADDRESS_GROUP_NAME
+        change_id = self.asked_by_somebody_else(double, runner, T.GROUP_CHANGES_ROUTE, {"kind": "address_group.make", "name": name})
+        outcome = walk(runner, "S7g")
+        self.held_left_alone(double, runner, change_id, "S7g", outcome)
+        self.assertIn("put back: the binding of", outcome.line, "the station's own groups were made, bound and put back as before")
+        self.assertEqual((double.december.address_groups, double.december.wallet_groups), ({}, {}), "and the group somebody else asked for was never made")
+
+    def test_a_change_of_the_inventory_whose_words_name_the_harnesss_payee_is_named_and_never_agreed_to(self):
+        double, runner = estate()
+        self.assertEqual(walk(runner, "S7v").outcome, H.PASS)  # the probe payee is made and the spare wallet borne, and nothing stands
+        payee = next(p for p in double.payees.values() if p["displayName"] == T.BOOK_PROBE_PAYEE["name"])
+        change_id = self.asked_by_somebody_else(double, runner, T.INVENTORY_CHANGES_ROUTE, {"kind": "provider_mark_put", "payeeId": payee["id"]})
+        outcome = walk(runner, "S7v")
+        self.held_left_alone(double, runner, change_id, "S7v", outcome)
+        self.assertEqual((double.december.inventory_wallets, double.december.providers), ({}, {}), "the station's own name and mark were put back, and the mark somebody else asked for was never put")
+        # by the whole name and never by a part of one: a sentence about another wallet whose name only begins alike names nothing of the harness's
+        spare = runner.facts["december"]["spare"]
+        before = len(runner.facts["december"]["left"])
+        other = {"id": "another", "kind": "sweep_rule_written", "state": "waiting", "askedBy": "Cora Clerk", "what": "a sweep rule from the wallet “%s0” into the wallet “Wallet 99”" % spare["name"]}
+        read = runner.read_inventory
+        runner.read_inventory = lambda station, founder, why: (lambda answer, view: (answer, dict(view, waiting=list(view.get("waiting") or []) + [other])))(*read(station, founder, why))
+        runner.put_the_inventory_back("S7v", runner.people["harriet"], spare, {"name": T.BOOK_PROBE_PAYEE["name"], "payee_id": payee["id"]})
+        self.assertEqual(len(runner.facts["december"]["left"]), before, "“%s0” is not “%s”" % (spare["name"], spare["name"]))
+
+    def test_a_removal_of_a_passkey_somebody_else_asked_is_named_and_never_agreed_to(self):
+        double, runner = estate()
+        founder, olive = runner.people["harriet"], runner.people["olive"]
+        runner.bring_in("S11", olive, "viewer")
+        # a second passkey under the harness's own name that an earlier run enrolled and left standing
+        display = runner.name_for(T.SECOND_PASSKEY_NAME)
+        minted = runner.request(founder, "POST", "/v1/invites", {"displayName": display, "email": olive.email, "role": "viewer"}, "test")
+        second = H.Person(olive.spec)
+        second.in_memory_only = True
+        self.assertTrue(runner.enrol_by_invite(second, minted.json["url"], "test").ok)
+        _, rows, _ = runner.read_people_passkeys("test", founder, "the passkey just enrolled")
+        row = next(r for r in rows if r["label"] == display)
+        change_id = self.asked_by_somebody_else(double, runner, T.PEOPLE_PASSKEY_REMOVE_ROUTE % row["id"], {})
+        outcome = walk(runner, "S7w-3")
+        self.held_left_alone(double, runner, change_id, "S7w-3", outcome)
+        self.assertIn("has a removal waiting that the harness did not ask: left alone", outcome.line)
+        self.assertEqual(len([c for c in double.december.changes.values() if c["subject"] == ("passkey", row["id"])]), 1, "and no second removal of it was asked beside the one that waits")
+
+    def test_a_change_the_harness_asked_and_could_not_see_to_its_end_is_known_to_the_next_run_by_its_id(self):
+        double, runner = estate()
+        self.assertEqual(walk(runner, "S7w-1").outcome, H.PASS)
+        spare, founder = runner.facts["december"]["spare"], runner.people["harriet"]
+        written = os.path.join(runner.estate_dir, T.ASKED_CHANGES_FILE)
+        with io.open(written, "r", encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle)["changes"], {}, "a change that was carried out is taken off again")
+        # a run that asks the archiving and ends before anybody is asked to agree
+        runner.agree_to_the_count = lambda station, what, *rest, **more: {"what": what, "agreed": [], "refused": [], "waits": True, "done": False, "last": None, "said": []}
+        asked = runner.act_change("S7w-2", founder, "the spare wallet archived", T.WALLET_ARCHIVE_ROUTE % spare["walletId"], {})
+        del runner.agree_to_the_count
+        self.assertTrue(asked["waits"] and asked["id"])
+        with io.open(written, "r", encoding="utf-8") as handle:
+            on_file = json.load(handle)
+        self.assertEqual({change_id: entry["family"] for change_id, entry in on_file["changes"].items()}, {asked["id"]: T.ASKED_WALLET_ACTS}, "written down the moment it was asked, before anybody agreed")
+        self.assertIn("no key is in this file", on_file["what"])
+        self.assertEqual(os.stat(written).st_mode & 0o077, 0, "beside the passkeys, for the owner alone")
+        # the next run holds nothing in memory: it knows the change by the id written down, agrees to it to its end, and undoes it by its opposite
+        runner.facts["december"]["asked"] = None
+        outcome = walk(runner, "S7w-2")
+        self.assertEqual(outcome.outcome, H.PASS, outcome.line)
+        self.assertIn("a change of the spare wallet the harness asked that still waited", outcome.line)
+        self.assertEqual(double.december.changes[asked["id"]]["state"], "carried_out")
+        self.assertEqual(len(double.december.changes[asked["id"]]["agreed"]), 2)
+        self.assertTrue(nothing_stands(double))
+        self.assertEqual(runner.facts["december"]["left"], [])
+        with io.open(written, "r", encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle)["changes"], {})
+
+
 if __name__ == "__main__":
     unittest.main()

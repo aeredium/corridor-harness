@@ -1244,8 +1244,11 @@ class Runner:
             "signed_requests": {"payee_address": [], "run": [], "charter_change": []},
             # Spec T38: the estate of 20 December — the one spare wallet the stations change and put back; the incoming transfers as S7i-1 read them
             # and the marks S7i-2 made; the address S7r-1 removed; the groups S7g made; the inventory S7v named; the external wallet S7x-1
-            # registered, with the probe S7x-2 judges; and everything a station could not put back, named (law 2)
-            "december": {"spare": None, "incoming": None, "marks": [], "removal": None, "groups": None, "inventory": None, "external": None, "left": []},
+            # registered, with the probe S7x-2 judges; and everything a station could not put back, named (law 2). `asked` is the changes the
+            # harness itself asked and that still wait, by the id the estate gave each (read from changes-asked.json when first wanted), and
+            # `left_alone` the waiting changes it did not ask, each named once for its station and never agreed to
+            "december": {"spare": None, "incoming": None, "marks": [], "removal": None, "groups": None, "inventory": None, "external": None, "left": [],
+                         "asked": None, "left_alone": []},
         }
         self.started_at = now_iso()
         self.last_run_report: Optional[Dict[str, Any]] = None
@@ -6959,6 +6962,72 @@ class Runner:
         self.finding(station, T.STILL_STANDS_PROBE % what, None, answer, "every change a station makes is undone by its opposite act before the station ends (Spec T38, law 2)",
                      "it could not be put back, so it still stands: %s" % what)
 
+    # -- the changes the harness itself asked, by the id the estate gave each (the security reading of pull request 38, finding 1) ------------------------
+    def asked_changes_file(self) -> str:
+        return os.path.join(self.estate_dir, T.ASKED_CHANGES_FILE)
+
+    def asked_changes(self) -> Dict[str, Dict[str, Any]]:
+        """
+        THE CHANGES THE HARNESS ITSELF ASKED AND THAT STILL WAIT, BY THE ID THE ESTATE GAVE EACH WHEN IT WAS ASKED. A putting-back tail agrees
+        to a waiting change only where its id stands here: the harness's people's passkeys are never lent to a change somebody else asked,
+        whatever its words say and whichever wallet, group, payee or passkey it is about. The ids are written down beside the passkeys
+        (changes-asked.json, no key in it) the moment a change is asked and before anybody agrees, so that a change a run asked and could
+        not see to its end is known to the next run by its id, and taken off when it no longer waits. A file that is absent or cannot be
+        read is no id at all: the harness then agrees to nothing it finds waiting, and names it.
+        """
+        facts = self.december()
+        if facts.get("asked") is None:
+            loaded: Any = None
+            if os.path.isfile(self.asked_changes_file()):
+                try:
+                    with open(self.asked_changes_file(), "r", encoding="utf-8") as handle:
+                        loaded = json.load(handle)
+                except (OSError, ValueError):
+                    loaded = None
+            changes = loaded.get("changes") if isinstance(loaded, dict) and isinstance(loaded.get("changes"), dict) else {}
+            facts["asked"] = {str(change_id): dict(entry) for change_id, entry in changes.items() if isinstance(entry, dict)}
+        return facts["asked"]
+
+    def write_asked_changes(self) -> None:
+        if self.dry:
+            return
+        try:
+            PK.write_private(self.asked_changes_file(), {"changes": self.asked_changes(),
+                                                         "what": "the estate harness's own changes that still wait, by the id the estate gave each (Spec T38): no key is in this file"})
+        except OSError as err:
+            self.say("  (the ids of the changes the harness asked could not be written to %s: %s; they are held for this run only)" % (self.asked_changes_file(), err))
+
+    def remember_asked(self, family: str, change_id: Any, what: str, station: str) -> None:
+        self.asked_changes()[str(change_id)] = {"family": family, "what": what, "station": station, "askedAt": now_iso()}
+        self.write_asked_changes()
+
+    def forget_asked(self, change_id: Any) -> None:
+        if self.asked_changes().pop(str(change_id), None) is not None:
+            self.write_asked_changes()
+
+    def sorted_by_who_asked(self, family: str, waiting: Sequence[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """The waiting changes of one family, parted in two: those the harness asked, by the id it wrote down when it asked each, and every other."""
+        asked = self.asked_changes()
+        ours = [c for c in waiting if (asked.get(str(c.get("id"))) or {}).get("family") == family]
+        return ours, [c for c in waiting if c not in ours]
+
+    def left_alone(self, station: str, change: Dict[str, Any], said: Any, answer: Optional[Answer] = None) -> None:
+        """
+        A WAITING CHANGE THE HARNESS DID NOT ASK IS LEFT ALONE: never agreed to, never withdrawn, and named under "WHAT STILL STANDS ON THE
+        ESTATE", once for its station, as a finding — a change that waits on the harness's own wallet, group, payee or passkey and that
+        the harness did not ask is for a person to look at, and the harness's people's passkeys are not its missing agreements.
+        """
+        key = "%s|%s" % (station, change.get("id"))
+        if key in self.december()["left_alone"]:
+            return
+        self.december()["left_alone"].append(key)
+        what = "a waiting change the harness did not ask (change %s, of the kind %s, asked by %s): %s — %s" % (
+            change.get("id"), change.get("kind"), change.get("askedBy"), said, T.NOT_THE_HARNESSS_CHANGE_WORDS)
+        self.december()["left"].append({"station": station, "what": what})
+        self.finding(station, T.STILL_STANDS_PROBE % what, None, answer,
+                     "no change waiting on what is the harness's own but one the harness itself asked, known by the id it wrote down when it asked it",
+                     "it waits and the harness did not ask it, so nobody of the harness agreed to it and nobody withdrew it: %s" % what)
+
     def people_who_may_agree(self, asker: Person, runner: Optional["Runner"] = None) -> List[Person]:
         """The people the harness holds a session for who may sign a change, in Spec T12's order, the one who asked last (law 3)."""
         people = (runner or self).people
@@ -7021,8 +7090,13 @@ class Runner:
         return record
 
     def ask_and_agree(self, station: str, what: str, asker: Person, ask_path: str, ask_body: Dict[str, Any], change_id_of: Callable[[Dict[str, Any]], Any],
-                      options_route: str, agree_route: str, standing_of: Callable[[Dict[str, Any]], Tuple[bool, bool, str]]) -> Dict[str, Any]:
-        """One change: asked by one person — the press only asks, whatever the count — then agreed to the count the charter sets (`agree_to_the_count`)."""
+                      options_route: str, agree_route: str, standing_of: Callable[[Dict[str, Any]], Tuple[bool, bool, str]], family: Optional[str] = None) -> Dict[str, Any]:
+        """
+        One change: asked by one person — the press only asks, whatever the count — then agreed to the count the charter sets (`agree_to_the_count`).
+        Where `family` is given (the groups, a wallet's acts, a passkey's removal, the inventory), the id the estate gives the change is
+        written down the moment it is asked and before anybody agrees (`remember_asked`), and taken off once the change no longer waits: a
+        putting-back tail agrees to a waiting change by that id and by nothing else.
+        """
         asked = self.request(asker, "POST", ask_path, ask_body, station)
         record: Dict[str, Any] = {"what": what, "asked": asked, "id": None, "waits": False, "done": False, "agreed": [], "refused": [], "last": asked, "said": []}
         waits, done, words = standing_of(asked.json) if asked.ok and isinstance(asked.json, dict) else (False, False, asked.sentence())
@@ -7035,9 +7109,13 @@ class Runner:
         record.update(id=change_id, waits=waits, done=done)
         record["said"].append("%s: asked by %s (%s)" % (what, asker.name, words))
         if waits and change_id:
+            if family:
+                self.remember_asked(family, change_id, what, station)
             agreement = self.agree_to_the_count(station, what, asker, options_route % change_id, agree_route % change_id, standing_of)
             record.update(waits=agreement["waits"], done=agreement["done"], agreed=agreement["agreed"], refused=agreement["refused"], last=agreement["last"])
             record["said"].extend(agreement["said"])
+            if family and not record["waits"]:
+                self.forget_asked(change_id)
         return record
 
     def held_to_done(self, station: str, record: Dict[str, Any]) -> bool:
@@ -7416,7 +7494,8 @@ class Runner:
 
     # -- S7g Groups of addresses and of wallets (Specs AER360-GROUP-1 and AER360-GROUP-2) -------------------------------------------------------------------
     def group_change(self, station: str, founder: Person, what: str, body: Dict[str, Any]) -> Dict[str, Any]:
-        return self.ask_and_agree(station, what, founder, T.GROUP_CHANGES_ROUTE, body, self.change_id, T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE, T.GROUP_CHANGE_AGREE_ROUTE, self.change_standing)
+        return self.ask_and_agree(station, what, founder, T.GROUP_CHANGES_ROUTE, body, self.change_id, T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE, T.GROUP_CHANGE_AGREE_ROUTE, self.change_standing,
+                                  family=T.ASKED_GROUPS)
 
     def read_groups(self, station: str, founder: Person, why: str) -> Tuple[Answer, Dict[str, Any]]:
         answer = self.request(founder, "GET", T.GROUPS_ROUTE, None, station)
@@ -7436,23 +7515,32 @@ class Runner:
     def put_the_groups_back(self, station: str, founder: Person) -> List[str]:
         """
         THE TAIL OF S7g, AND ITS HEAD (laws 2, 4 and 7): everything of the harness's own that stands in the estate's groups is put back by its
-        opposite act — a change of the harness's that still waits is agreed to its end first, never withdrawn; then each binding of a harness
-        group of wallets is ended, each wallet taken out, and the group ended; then each address taken out of a harness group of addresses, and
-        the group ended. Run before the station makes anything, so that what an earlier run left is put right and never doubled, and again
-        when the station ends, however it ends. What cannot be put back is said as what still stands.
+        opposite act — a change the harness itself asked that still waits, known by the id it wrote down when it asked it, is agreed to its
+        end first, never withdrawn; then each binding of a harness group of wallets is ended, each wallet taken out, and the group ended;
+        then each address taken out of a harness group of addresses, and the group ended. Run before the station makes anything, so that what
+        an earlier run left is put right and never doubled, and again when the station ends, however it ends. What cannot be put back is
+        said as what still stands. A WAITING CHANGE THE HARNESS DID NOT ASK IS NEVER AGREED TO: one that is about a group of the harness's
+        own, by the group's id or by its name, is named as what still stands and left alone (`left_alone`).
         """
         said: List[str] = []
         read, view = self.read_groups(station, founder, "what stands of the harness's own, to be put back")
         if not read.ok:
             return ["the Groups read answered %s, so nothing could be put back" % read.sentence()]
         stems = (T.ADDRESS_GROUP_NAME, T.WALLET_GROUP_NAME)
-        waiting = [c for c in (view.get("waiting") or []) if isinstance(c, dict) and c.get("id") and any(stem in str(c.get("said") or "") for stem in stems)]
+        own_ids = {str(g.get("id")) for groups in self.harness_groups(view) for g in groups if g.get("id")}
+        waiting, others = self.sorted_by_who_asked(T.ASKED_GROUPS, [c for c in (view.get("waiting") or []) if isinstance(c, dict) and c.get("id")])
+        for change in others:
+            about = {str(i) for i in (change.get("groupIds") or [])} if isinstance(change.get("groupIds"), list) else set()
+            if about & own_ids or any(stem in str(change.get("said") or "") for stem in stems):
+                self.left_alone(station, change, change.get("said"), read)
         for change in waiting:
-            what = "a change of the harness's own that waited: %s" % change.get("said")
+            what = "a change the harness asked that still waited: %s" % change.get("said")
             agreement = self.agree_to_the_count(station, what, founder, T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.GROUP_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
             said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
             if agreement["waits"]:
                 self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+            else:
+                self.forget_asked(change["id"])
         if waiting:
             read, view = self.read_groups(station, founder, "read again after the waiting changes were agreed to their end")
         address_groups, wallet_groups = self.harness_groups(view)
@@ -7572,28 +7660,34 @@ class Runner:
     def acts_of(view: Dict[str, Any], wallet_id: Any) -> Optional[Dict[str, Any]]:
         return next((w for w in (view.get("wallets") or []) if isinstance(w, dict) and str(w.get("walletId")) == str(wallet_id)), None)
 
-    def act_change(self, station: str, founder: Person, what: str, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
-        return self.ask_and_agree(station, what, founder, path, body, self.change_id, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE, T.ESTATE_CHANGE_AGREE_ROUTE, self.change_standing)
+    def act_change(self, station: str, founder: Person, what: str, path: str, body: Dict[str, Any], family: str = T.ASKED_WALLET_ACTS) -> Dict[str, Any]:
+        return self.ask_and_agree(station, what, founder, path, body, self.change_id, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE, T.ESTATE_CHANGE_AGREE_ROUTE, self.change_standing, family=family)
 
     def put_the_spare_back(self, station: str, founder: Person, spare: Dict[str, Any]) -> List[str]:
         """
         THE TAIL OF S7w-1 AND OF S7w-2, AND THEIR HEAD (laws 2, 4 and 7): the spare wallet as the estate holds it now is put back to how it stood
-        before the harness touched it — a change of it that still waits is agreed to its end first, never withdrawn; then, where it stands
-        archived, it is brought back; where it shows a name of the harness's, it is given the newest name it carried that is not one; where it
-        carries a label of the harness's, the label is taken off. What cannot be put back is said as what still stands.
+        before the harness touched it — a change of it that the harness itself asked and that still waits, known by the id it wrote down when
+        it asked it, is agreed to its end first, never withdrawn; then, where it stands archived, it is brought back; where it shows a name
+        of the harness's, it is given the newest name it carried that is not one; where it carries a label of the harness's, the label is
+        taken off. What cannot be put back is said as what still stands. A CHANGE OF THE SPARE WALLET THAT WAITS AND THAT THE HARNESS DID NOT
+        ASK IS NEVER AGREED TO: it is named as what still stands and left alone (`left_alone`).
         """
         said: List[str] = []
         read, view = self.read_wallet_acts(station, founder, "the spare wallet as it stands, to be put back")
         entry = self.acts_of(view, spare["walletId"])
         if entry is None:
             return [] if read.ok else ["the wallets' acts answered %s, so nothing could be put back" % read.sentence()]
-        waiting = [c for c in (entry.get("waiting") or []) if isinstance(c, dict) and c.get("id")]
+        waiting, others = self.sorted_by_who_asked(T.ASKED_WALLET_ACTS, [c for c in (entry.get("waiting") or []) if isinstance(c, dict) and c.get("id")])
+        for change in others:
+            self.left_alone(station, change, "on the spare wallet %s: %s" % (spare["walletNumber"], change.get("asks")), read)
         for change in waiting:
-            what = "a change of the spare wallet that waited: %s" % change.get("asks")
+            what = "a change of the spare wallet the harness asked that still waited: %s" % change.get("asks")
             agreement = self.agree_to_the_count(station, what, founder, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.ESTATE_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
             said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
             if agreement["waits"]:
                 self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+            else:
+                self.forget_asked(change["id"])
         if waiting:
             read, view = self.read_wallet_acts(station, founder, "read again after the waiting changes were agreed to their end")
             entry = self.acts_of(view, spare["walletId"]) or entry
@@ -7724,7 +7818,8 @@ class Runner:
         return answer, rows, count
 
     def remove_passkey(self, station: str, founder: Person, row: Dict[str, Any]) -> Dict[str, Any]:
-        return self.act_change(station, founder, "the passkey “%s” of %s removed" % (row.get("label"), row.get("person")), T.PEOPLE_PASSKEY_REMOVE_ROUTE % row.get("id"), {})
+        return self.act_change(station, founder, "the passkey “%s” of %s removed" % (row.get("label"), row.get("person")), T.PEOPLE_PASSKEY_REMOVE_ROUTE % row.get("id"), {},
+                               family=T.ASKED_PASSKEYS)
 
     def station_s7w_3(self) -> Outcome:
         founder = self.founder()
@@ -7742,13 +7837,21 @@ class Runner:
             return Outcome("S7w-3", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % (
                 "no first passkey is stored for %s, the one person of the harness who holds no seat (S11 enrols her; a later run finds her passkey), so a second could not be told from a first" % olive.name))
         said: List[str] = []
-        # what an earlier run left: a passkey under the harness's own label that still stands is removed first, by the same change (law 7)
+        # what an earlier run left: a passkey under the harness's own label that still stands is removed first, by the same change (law 7). A
+        # removal that already waits for it is agreed to only where the harness itself asked it, by the id it wrote down when it asked; one
+        # the harness did not ask is named as what still stands and left alone, and no second removal is asked beside it
         for left in [r for r in rows if str(r.get("label") or "").startswith(T.SECOND_PASSKEY_NAME) and not r.get("removed")]:
             change = left.get("waiting") if isinstance(left.get("waiting"), dict) and left["waiting"].get("id") else None
+            if change is not None and not self.sorted_by_who_asked(T.ASKED_PASSKEYS, [change])[0]:
+                self.left_alone("S7w-3", change, "the removal of the passkey “%s” of %s" % (left.get("label"), left.get("person")), read)
+                said.append("a passkey an earlier run left, “%s”, has a removal waiting that the harness did not ask: left alone" % left.get("label"))
+                continue
             if change is not None:
                 agreement = self.agree_to_the_count("S7w-3", "the removal an earlier run asked of “%s”" % left.get("label"), founder, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE % change["id"],
                                                     T.ESTATE_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
                 done = agreement["done"]
+                if not agreement["waits"]:
+                    self.forget_asked(change["id"])
             else:
                 done = self.held_to_done("S7w-3", self.remove_passkey("S7w-3", founder, left))
             said.append("a passkey an earlier run left, “%s”, %s" % (left.get("label"), "removed first" if done else "could NOT be removed"))
@@ -7836,26 +7939,36 @@ class Runner:
         return answer, view
 
     def inventory_change(self, station: str, founder: Person, what: str, body: Dict[str, Any]) -> Dict[str, Any]:
-        return self.ask_and_agree(station, what, founder, T.INVENTORY_CHANGES_ROUTE, body, self.change_id, T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE, T.INVENTORY_CHANGE_AGREE_ROUTE, self.change_standing)
+        return self.ask_and_agree(station, what, founder, T.INVENTORY_CHANGES_ROUTE, body, self.change_id, T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE, T.INVENTORY_CHANGE_AGREE_ROUTE, self.change_standing,
+                                  family=T.ASKED_INVENTORY)
 
     def put_the_inventory_back(self, station: str, founder: Person, spare: Dict[str, Any], payee: Dict[str, Any]) -> List[str]:
         """
-        THE TAIL OF S7v, AND ITS HEAD (laws 2, 4 and 7): a change of the harness's that still waits is agreed to its end, never withdrawn; then the
-        mark of a liquidity provider is taken off the harness's payee where it stands, and the spare wallet's name as inventory is ended where
-        it stands. What cannot be put back is said as what still stands.
+        THE TAIL OF S7v, AND ITS HEAD (laws 2, 4 and 7): a change the harness itself asked that still waits, known by the id it wrote down when
+        it asked it, is agreed to its end, never withdrawn; then the mark of a liquidity provider is taken off the harness's payee where it
+        stands, and the spare wallet's name as inventory is ended where it stands. What cannot be put back is said as what still stands.
+        A WAITING CHANGE THE HARNESS DID NOT ASK IS NEVER AGREED TO, whatever its kind (the estate's inventory takes kinds no station asks: a
+        sweep rule written, an amount attributed, the books corrected): one whose words name the spare wallet or the harness's payee is
+        named as what still stands and left alone (`left_alone`).
         """
         said: List[str] = []
         read, view = self.read_inventory(station, founder, "what stands of the harness's own, to be put back")
         if not read.ok:
             return ["the inventory's register answered %s, so nothing could be put back" % read.sentence()]
-        ours = (str(spare.get("name") or ""), str(payee.get("name") or ""))
-        waiting = [c for c in self.rows_shaped(view, "kind", "state") if c.get("state") == "waiting" and c.get("id") and any(o and o in str(c.get("what") or "") for o in ours)]
+        named = (str(spare.get("name") or ""), str(payee.get("name") or ""))
+        waiting, others = self.sorted_by_who_asked(T.ASKED_INVENTORY, [c for c in self.rows_shaped(view, "kind", "state") if c.get("state") == "waiting" and c.get("id")])
+        for change in others:
+            # by the whole name and never by a part of one: a sentence about "Wallet 30" does not name "Wallet 3"
+            if any(o and re.search(r"(?<![0-9A-Za-z])%s(?![0-9A-Za-z])" % re.escape(o), str(change.get("what") or "")) for o in named):
+                self.left_alone(station, change, change.get("what"), read)
         for change in waiting:
-            what = "a change of the harness's own that waited: %s" % change.get("what")
+            what = "a change the harness asked that still waited: %s" % change.get("what")
             agreement = self.agree_to_the_count(station, what, founder, T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.INVENTORY_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
             said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
             if agreement["waits"]:
                 self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+            else:
+                self.forget_asked(change["id"])
         if waiting:
             read, view = self.read_inventory(station, founder, "read again after the waiting changes were agreed to their end")
         undo: List[Tuple[str, Dict[str, Any]]] = []

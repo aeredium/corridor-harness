@@ -1322,6 +1322,8 @@ ALREADY_WAITING_CODES = ("ESTATE_CHANGE_ALREADY_WAITING", "GROUP_CHANGE_NOT_POSS
 
 # -- the harness's own names (law 6: plain Latin letters, digits and spaces, with the run's own mark) --------------------------------------
 SPARE_WALLET_FILE = "spare-wallet.json"            # under ~/.aer360-harness/<estate>/: the one spare wallet the stations change and put back (no key in it)
+ASKED_CHANGES_FILE = "changes-asked.json"          # beside it: the id the estate gave each change the harness asked and that still waits (no key in it); a tail agrees to a waiting change by that id alone
+ASKED_GROUPS, ASKED_WALLET_ACTS, ASKED_PASSKEYS, ASKED_INVENTORY = "groups", "wallet_acts", "passkeys", "inventory"  # the families the ids are kept under, one for each road that agrees
 REMOVAL_PROBE_PAYEE = {"key": "REMOVAL_PROBE", "name": "Harness removal probe"}   # the payee whose one address S7r-1 has approved and then removed; never paid
 BOOK_PROBE_PAYEE = {"key": "BOOK_PROBE", "name": "Harness book probe"}            # the payee whose one approved address S7g puts in a group and S7v marks; never paid
 ADDRESS_GROUP_NAME = "Harness addresses"           # the group of addresses' name, the run's mark after it
@@ -1484,6 +1486,8 @@ PREREQUISITE_LACKING_SENTENCE = "skipped by name: %s; nothing was asked and noth
 STILL_STANDS_PROBE = "what still stands on the estate: %s"
 REMOVED_IS_ITS_END_WORDS = "the address stays removed, which is its end: the next run sends it for approval again, has it approved by the count, and removes it again"
 NEVER_WITHDRAWN_WORDS = "no change was withdrawn: a change that waits is agreed to its end and then undone by its opposite (Spec T38, law 4)"
+NOT_THE_HARNESSS_CHANGE_WORDS = ("left alone, neither agreed to nor withdrawn: the harness's people agree only to a change the harness itself asked, known by the id it "
+                                 "wrote down when it asked it, and it did not ask this one; it is for a person of the estate to look at")
 
 
 # -- a key of the run's own (S7x-1, S7x-2): secp256k1 in the standard library, made for the run and kept in memory only --------------------------
