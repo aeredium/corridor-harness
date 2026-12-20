@@ -678,6 +678,63 @@ class TheOtherOutcomesOfTheStationsOf20December(unittest.TestCase):
         self.assertNotIn(word, json.dumps(runner.evidence, default=str))
 
 
+class TheDoubleHoldsAPasskeysMarkAsEachRoadOfTheReferenceDoes(unittest.TestCase):
+    """
+    The security reading of pull request 38, finding 5: the double refused a challenge older than a passkey's last use on every agreeing road,
+    where the reference files hold the mark forward on two of them and write it unheld on three. The double is each road as its file is.
+    """
+
+    HELD = "if (issuedAt <= stored.lastAuthAtMs) throw used();"
+    UNHELD = "lastAuthAtMs: BigInt(body.issuedAtMs)"
+
+    def test_the_reference_files_say_which_roads_hold_the_mark_forward_and_the_double_names_them_so(self):
+        from tests import estate_of_20_december_double as DEC
+        roads = {"estate.act": "estateacts.ts", "inventory.change": "inventory.ts", "groups.change": "groups.ts", "payees.address_removal": "payees.ts", "connections.add": "connections.ts"}
+        self.assertEqual(sorted(DEC.DecemberEstate.MARK_HELD_FORWARD + DEC.DecemberEstate.MARK_WRITTEN_WHATEVER_STANDS), sorted(roads), "every agreeing road is one or the other")
+        for purpose in DEC.DecemberEstate.MARK_HELD_FORWARD:
+            text = reference("apps", "server", "src", "routes", roads[purpose])
+            self.assertIn(self.HELD, text, roads[purpose])
+            self.assertIn("lt(webauthnCredentials.lastAuthAtMs, issuedAt)", text, roads[purpose])
+            self.assertNotIn(self.UNHELD, text, roads[purpose])
+        for purpose in DEC.DecemberEstate.MARK_WRITTEN_WHATEVER_STANDS:
+            text = reference("apps", "server", "src", "routes", roads[purpose])
+            self.assertIn(self.UNHELD, text, roads[purpose])
+            self.assertNotIn("stored.lastAuthAtMs", text, "%s reads the mark nowhere before it writes it" % roads[purpose])
+        self.assertIn("await verifyConnectionSignature(ctx, press, request.body);", reference("apps", "server", "src", "routes", "estateconnections.ts"), "a connection between estates is signed by the connections' own verifier")
+        self.assertIn("moved the mark BACKWARDS", reference("apps", "server", "src", "routes", "inventory.ts"), "the estate's own account of the shape, at its repair")
+
+    @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
+    def test_an_older_challenge_that_is_still_fresh_is_taken_on_the_groups_road_and_refused_on_the_inventorys(self):
+        double, runner = estate()
+        founder, ada = runner.people["harriet"], runner.people["ada"]
+        mark = lambda: next(row for row in double.passkeys.values() if row["credentialId"] == ada.credential_id)["lastAuthAtMs"]  # noqa: E731
+
+        def the_older_after_the_newer(asks, options_route, agree_route):
+            """Two changes wait; Ada is given a challenge for each, answers the NEWER first and then the older, which is still fresh. (No station does this: law 5.)"""
+            first, second = [runner.request(founder, "POST", path, body, "test").json["change"]["id"] for path, body in asks]
+            older = runner.request(ada, "POST", options_route % first, {}, "test").json
+            newer = runner.request(ada, "POST", options_route % second, {}, "test").json
+            self.assertLess(older["issuedAtMs"], newer["issuedAtMs"])
+            answers = []
+            for change_id, opened in ((second, newer), (first, older)):
+                body = {"issuedAtMs": opened["issuedAtMs"], "response": runner.assertion_for(ada, str(opened["options"]["challenge"]), "test")}
+                answers.append(runner.request(ada, "POST", agree_route % change_id, body, "test", retry=False))
+            self.assertTrue(answers[0].ok, answers[0].text)
+            return older["issuedAtMs"], newer["issuedAtMs"], answers[1]
+
+        # routes/groups.ts writes the mark whatever stands: the older challenge is taken, and the mark moves BACKWARDS
+        older, newer, answer = the_older_after_the_newer(
+            [(T.GROUP_CHANGES_ROUTE, {"kind": "address_group.make", "name": name}) for name in ("Mark one", "Mark two")], T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE, T.GROUP_CHANGE_AGREE_ROUTE)
+        self.assertTrue(answer.ok, "the reference's groups road takes an older challenge that is still fresh: %s" % answer.text)
+        self.assertEqual(mark(), older, "and writes its moment as the passkey's last use, behind the newer one already used (%d)" % newer)
+        # routes/inventory.ts holds the mark forward: the older challenge is refused as used, and the mark stands
+        payees = [p["id"] for p in double.payees.values()][:2]
+        older, newer, answer = the_older_after_the_newer(
+            [(T.INVENTORY_CHANGES_ROUTE, {"kind": "provider_mark_put", "payeeId": payee}) for payee in payees], T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE, T.INVENTORY_CHANGE_AGREE_ROUTE)
+        self.assertEqual((answer.ok, (answer.refusal or {}).get("code"), ((answer.refusal or {}).get("detail") or {}).get("cause")), (False, "STEP_UP_STALE", "challenge already used"), answer.text)
+        self.assertEqual(mark(), newer, "the mark moves forward only")
+
+
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
 class TheTailsAgreeOnlyToWhatTheHarnessAsked(unittest.TestCase):
     """

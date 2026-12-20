@@ -10,7 +10,9 @@ external wallets and their proof by a signed message (routes/externalwallets.ts)
 
 ONE CEREMONY FOR EVERY CHANGE, as the estate has one quorum for a change (services/changequorum.ts): the press that asks only asks; an
 agreement is two steps — the challenge derived from the digest kept on the change's row, the moment, the person and the ceremony, and then
-the person's own passkey over it — strictly newer than that passkey's last use; the agreement that meets the charter's count carries the
+the person's own passkey over it — strictly newer than that passkey's last use on the two roads whose files hold it so (the acts on what an
+estate holds, the inventory), and whatever that last use was on the three whose files write the mark unheld (the groups, the removal of an
+address, the connections): `MARK_HELD_FORWARD`, road by road as the reference files are; the agreement that meets the charter's count carries the
 change out. The count is the charter's C12 as the double's compile wrote it. Who may sign is a person who may prepare a change here (the
 census and the founder), and whether the one who asked counts is the charter's C15, unless a test's dial says otherwise.
 
@@ -180,6 +182,19 @@ class DecemberEstate:
         return 200, {"options": {"challenge": self.challenge_of(change, caller["credentialId"], issued, purpose), "rpId": self.e.rp_id, "timeout": 60000, "userVerification": "required",
                                  "allowCredentials": [{"id": w, "type": "public-key", "transports": ["internal"]} for w in own]}, "issuedAtMs": issued, "digest": change["digest"]}
 
+    # THE MARK OF A PASSKEY'S LAST USE, ROAD BY ROAD, AS THE REFERENCE FILES WRITE IT (the security reading of pull request 38, finding 5). Two of
+    # the agreeing roads hold the mark forward: routes/estateacts.ts and routes/inventory.ts refuse STEP_UP_STALE, "challenge already used",
+    # where the challenge's moment is not newer than the passkey's last use (`if (issuedAt <= stored.lastAuthAtMs) throw used()`), and write
+    # the mark by an update that asks the same. The other three do not, at f4201382: routes/groups.ts (`verifyOwnPasskey`), routes/payees.ts
+    # (`…/remove/agree`) and routes/connections.ts (`verifyConnectionSignature`, which routes/estateconnections.ts signs by) hold the moment
+    # to the freshness window alone and write `lastAuthAtMs: BigInt(body.issuedAtMs)` whatever stands, so an older challenge that is still
+    # fresh is taken and moves the mark BACKWARDS. The double is each road as its file is, and no stricter: the estate's own account of that
+    # shape (inventory.ts, at its repair) is that an assertion already used is then no longer refused as used. It is the estate's to repair,
+    # and when it does these three join the two. The harness never meets the difference: it asks one challenge for a passkey and answers it
+    # before the next is asked (Spec T38, law 5). services/webauthn.ts (`verifyAuthentication`) is not among the reference files.
+    MARK_HELD_FORWARD = ("estate.act", "inventory.change")
+    MARK_WRITTEN_WHATEVER_STANDS = ("groups.change", "payees.address_removal", "connections.add")
+
     def agree(self, headers: Dict[str, str], change: Dict[str, Any], body: Any, already: str, purpose: str) -> bool:
         """One agreement, verified and counted; True where it met the count and the change was carried out."""
         caller = self.admit(headers, change, already)
@@ -193,7 +208,7 @@ class DecemberEstate:
             raise self.Refusal("STEP_UP_INVALID", detail={"cause": "the asserting passkey is not the signing credential"})
         if stored.get("removedAt"):
             raise self.Refusal("PASSKEY_REMOVED", self.passkey_removed_sentence(stored))
-        if issued <= stored["lastAuthAtMs"]:
+        if purpose in self.MARK_HELD_FORWARD and issued <= stored["lastAuthAtMs"]:
             raise self.Refusal("STEP_UP_STALE", detail={"cause": "challenge already used"})
         try:
             stored["signCount"] = PK.verify_assertion(response, self.challenge_of(change, caller["credentialId"], issued, purpose), self.e.origin, self.e.rp_id, stored["publicKey"], stored["signCount"])
