@@ -624,6 +624,37 @@ class TheOtherOutcomesOfTheStationsOf20December(unittest.TestCase):
         self.assertEqual(outcome.outcome, H.FAIL, outcome.line)
         self.assertTrue(any(f.probe == "a sign-in with the removed passkey was not refused as the specification says" for f in runner.findings))
 
+    def test_the_second_passkey_is_walked_once_for_an_estate_and_no_later_run_leaves_another_credential(self):
+        """The security reading of pull request 38, finding 4: each run of S7w-3 left one more credential at the access platform, which no road removes."""
+        double, runner = estate()
+        runner.bring_in("S11", runner.people["olive"], "viewer")
+        first = walk(runner, "S7w-3")
+        self.assertEqual(first.outcome, H.PASS, first.line)
+        self.assertIn("the one credential this station leaves on an estate", first.line)
+        credentials, invites = sorted(double.credentials), len(double.invites)
+        # a later run of the same estate, with a mark of its own
+        runner.run_stamp = "20261221-090000-ab12"
+        again = walk(runner, "S7w-3")
+        self.assertEqual(again.outcome, H.SKIPPED, again.line)
+        self.assertEqual((sorted(double.credentials), len(double.invites)), (credentials, invites), "no further invitation was minted, and no further credential stands at the access platform")
+        self.assertEqual(len([c for c in runner.calls if c.station == "S7w-3" and c.route == "POST /v1/invites"]), 1, "minted once, by the first run that walked the station")
+        self.assertTrue(again.line.startswith("skipped by name: an earlier run of this estate left a credential at the access platform under the harness's own name for a second passkey"), again.line)
+        self.assertIn("the invitation “%s " % T.SECOND_PASSKEY_NAME, again.line)
+        self.assertIn("(redeemed)", again.line)
+        self.assertIn("no further invitation was minted and no second passkey was enrolled", again.line)
+        self.assertEqual(len([r for r in double.passkeys.values() if r.get("removedAt")]), 1, "the one second passkey, removed by the first run")
+        self.assertEqual([left["station"] for left in runner.facts["december"]["left"]], ["S7w-3"], "said once, by the run that left it")
+        self.assertIn("stations skipped by name, counted as skipped and never as passed: 1 (S7w-3)", "\n".join(runner.december_summary_lines()))
+        # a register that cannot be read is no proof that none stands: nothing is minted then either
+        double, runner = estate()
+        runner.bring_in("S11", runner.people["olive"], "viewer")
+        request = runner.request
+        runner.request = lambda person, method, path, *rest, **more: (H.Answer(method, path, 503, {}, "", 0) if (method, path) == ("GET", "/v1/invites") else request(person, method, path, *rest, **more))
+        unread = walk(runner, "S7w-3")
+        self.assertEqual(unread.outcome, H.SKIPPED, unread.line)
+        self.assertIn("the invitation register could not be read (HTTP 503)", unread.line)
+        self.assertFalse([c for c in runner.calls if c.station == "S7w-3" and c.route == "POST /v1/invites"])
+
     def test_a_connection_between_two_estates_is_walked_where_the_second_company_has_its_people(self):
         double, runner = estate()
         runner.bring_in_the_treasury("S7")

@@ -7910,6 +7910,29 @@ class Runner:
         return self.act_change(station, founder, "the passkey “%s” of %s removed" % (row.get("label"), row.get("person")), T.PEOPLE_PASSKEY_REMOVE_ROUTE % row.get("id"), {},
                                family=T.ASKED_PASSKEYS)
 
+    def second_credential_left(self, station: str, founder: Person, rows: Sequence[Dict[str, Any]]) -> Optional[str]:
+        """
+        WHETHER AN EARLIER RUN OF THIS ESTATE LEFT A CREDENTIAL AT THE ACCESS PLATFORM (the security reading of pull request 38, finding 4), by the
+        estate's own records and not by anything this machine remembers: an invitation of the register under the harness's own name for a
+        second passkey ("Olive Overseer second <a run's mark>"), whatever became of it — the credential is minted with the invitation — or
+        a passkey of the people's read under that name, standing or removed. Answers what stands, in words, or None where the estate holds
+        neither. A register that cannot be read is no proof that none stands: the station is then skipped too, and says so.
+        """
+        labelled = [r for r in rows if str(r.get("label") or "").startswith(T.SECOND_PASSKEY_NAME)]
+        register = self.request(founder, "GET", "/v1/invites", None, station)
+        listed = [r for r in (register.json.get("invites") or []) if isinstance(r, dict)] if register.ok and isinstance(register.json, dict) else None
+        invited = [r for r in (listed or []) if str(r.get("displayName") or "").startswith(T.SECOND_PASSKEY_NAME)]
+        self.step(station, register, "the invitation register, read for an invitation an earlier run minted under the harness's own name for a second passkey (“%s <a run's mark>”): the "
+                  "credential it minted stands at the access platform, and no road of the estate removes it" % T.SECOND_PASSKEY_NAME,
+                  ("%d such invitation(s) among %d" % (len(invited), len(listed))) if listed is not None else register.sentence(), None, founder.name)
+        if listed is None and not labelled:
+            return "the invitation register could not be read (%s), so whether an earlier run left a credential at the access platform under the harness's own name could not be told" % register.sentence()
+        if not invited and not labelled:
+            return None
+        found = ["the invitation “%s” (%s)" % (r.get("displayName"), r.get("state")) for r in invited] + \
+                ["the passkey “%s” (%s)" % (r.get("label"), "removed" if r.get("removed") else "standing") for r in labelled]
+        return "an earlier run of this estate left a credential at the access platform under the harness's own name for a second passkey — the estate holds %s" % names_in_words(found)
+
     def station_s7w_3(self) -> Outcome:
         founder = self.founder()
         before = len(self.findings)
@@ -7944,6 +7967,12 @@ class Runner:
             else:
                 done = self.held_to_done("S7w-3", self.remove_passkey("S7w-3", founder, left))
             said.append("a passkey an earlier run left, “%s”, %s" % (left.get("label"), "removed first" if done else "could NOT be removed"))
+        # THE CREDENTIAL AN EARLIER RUN LEFT (the security reading of pull request 38, finding 4): the station is walked once for an estate. An
+        # invitation minted under the harness's own name mints a credential at the access platform, and removing the passkey sends nothing
+        # there; so where the estate already holds one, no further invitation is minted, and the station is skipped by name
+        left_standing = self.second_credential_left("S7w-3", founder, rows)
+        if left_standing is not None:
+            return Outcome("S7w-3", SKIPPED if len(self.findings) == before else FAIL, "; ".join(said + [T.SECOND_CREDENTIAL_STANDS_SENTENCE % left_standing]))
         display = self.name_for(T.SECOND_PASSKEY_NAME)
         invite_body = {"displayName": display, "email": olive.email, "role": "viewer"}
         minted = self.request(founder, "POST", "/v1/invites", invite_body, "S7w-3")
@@ -8001,7 +8030,8 @@ class Runner:
                     olive.name, display, (" (the estate's id %s)" % target.get("id")) if target else ""))
         # law 2, said loudly though nothing failed: what a removal leaves by the estate's own specification, which no road of the harness's can take away
         leaves = ("the invitation “%s” redeemed for %s, and the credential it minted at the access platform, with no passkey — \"removing a passkey sends nothing to the platform\" "
-                  "(the estate's Spec AER360-ACTS-1): one such credential for each run that walks this station" % (display, olive.email))
+                  "(the estate's Spec AER360-ACTS-1): the one credential this station leaves on an estate, since a later run finds the invitation in the register and is skipped by name, "
+                  "minting no other" % (display, olive.email))
         self.december()["left"].append({"station": "S7w-3", "what": leaves})
         outcome = Outcome("S7w-3", FAIL if len(self.findings) > before else PASS, "; ".join(said + ["what still stands on the estate, by its own specification: %s" % leaves]))
         self.finding("S7w-3", T.STILL_STANDS_PROBE % "a credential with no passkey", None, None, "every change put back (Spec T38, law 2)", leaves, fails=False)
@@ -11249,7 +11279,9 @@ DECEMBER_DRY_CALLS: Tuple[Tuple[str, str, str], ...] = (
     ("S7w-2", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the book\'s first payee>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D003"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)',
      "expect refused WALLET_ARCHIVED in the archive's sentence — the wallet, since when, that AER 360 itself holds this rule, and how it is brought back; nothing is created and nothing is paid"),
     ("S7w-2", "POST /v1/wallets/<the spare wallet>/return {} (as Harriet Founder)", "the putting back, in a tail of its own, agreed to the count: the wallet brought back, and it pays as before"),
-    ("S7w-3", "GET /v1/people/passkeys (as Harriet Founder)", "expect the people and their passkeys — a label and two moments, never a key — and the count the charter sets for changing who the people are"),
+    ("S7w-3", "GET /v1/people/passkeys (as Harriet Founder)", "expect the people and their passkeys — a label and two moments, never a key — and the count the charter sets for changing who the people are; "
+     "then GET /v1/invites: where the estate already holds an invitation or a passkey under the harness's own name for a second passkey, an earlier run left its credential at the access platform, "
+     "which no road removes, so the station is skipped by name and nothing more is minted — it is walked once for an estate"),
     ("S7w-3", 'POST /v1/invites {"displayName": "Olive Overseer second <the run\'s mark>", "email": "harness+olive@aeredium.io", "role": "viewer"} (as Harriet Founder)',
      "expect 201; then invite/options and invite/verify enrol a second passkey for Olive Overseer, who holds no seat — a key made for this station and kept in memory only, never written beside her first"),
     ("S7w-3", "POST /v1/people/passkeys/<the second passkey>/remove {} then /v1/estate-changes/<change id>/agree/options and …/agree (as Harriet Founder, then each person in turn)",

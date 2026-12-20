@@ -1488,6 +1488,9 @@ PREREQUISITE_LACKING_SENTENCE = "skipped by name: %s; nothing was asked and noth
 NO_CONTROL_SENTENCE = ("skipped by name: the review of a payment to the removed address was not refused, and no approved address of the harness's own could be offered the same "
                        "review as a control (%s), so whether the removed address was judged as an approved one could not be told; no run was created and nothing was "
                        "paid (Spec T38, law 8); counted as skipped and never as passed")
+SECOND_CREDENTIAL_STANDS_SENTENCE = ("skipped by name: %s; removing a passkey sends nothing to the access platform and no road of the estate removes a credential there, so no further "
+                                     "invitation was minted and no second passkey was enrolled: each would leave one more credential that nobody watches (Spec T38, law 8); "
+                                     "counted as skipped and never as passed")
 STILL_STANDS_PROBE = "what still stands on the estate: %s"
 REMOVED_IS_ITS_END_WORDS = "the address stays removed, which is its end: the next run sends it for approval again, has it approved by the count, and removes it again"
 NEVER_WITHDRAWN_WORDS = "no change was withdrawn: a change that waits is agreed to its end and then undone by its opposite (Spec T38, law 4)"
