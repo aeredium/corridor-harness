@@ -38,20 +38,22 @@ class TheBookAnswersCatalogVersion24(unittest.TestCase):
     """Group 1: every question of version 24, each in its kind, with the version and the commit it was read at."""
 
     def test_the_version_answered_is_the_version_read_at_the_commit(self):
-        self.assertEqual((A.CATALOG_VERSION_ANSWERED, A.CATALOG_VERSION_READ, A.CATALOG_COMMIT), (24, 24, "096ae1c9"))
-        self.assertIn("096ae1c9", A.CATALOG_SOURCE)
+        # Spec T38: the book has since read version 25 at f4201382; what this spec read, version 24 at 096ae1c9, keeps its record beside it
+        self.assertEqual((A.CATALOG_VERSION_ANSWERED, A.CATALOG_VERSION_READ, A.CATALOG_COMMIT), (25, 25, "f4201382"))
+        self.assertEqual(A.CATALOG_COMMIT_AT_VERSION_24, "096ae1c9")
+        self.assertIn("096ae1c9", A.CATALOG_SOURCE_AT_VERSION_24)
         self.assertRegex(reference("apps", "server", "src", "services", "questioncatalog.ts"), r"CATALOG_VERSION\s*=\s*24\b")
 
     def test_what_each_version_added_is_on_record_and_frozen(self):
         self.assertEqual(A.ADDED_IN_V17["policy"], ("DP1", "DP2", "DP3", "A8D"))
         self.assertEqual(A.ADDED_IN_V18["policy"], ("PS1",))
         self.assertEqual(A.ADDED_IN_V21["policy"], ("C9C",))
-        self.assertEqual([version for version, _ in A.ADDED_BY_VERSION], [14, 15, 17, 18, 20, 21])
+        self.assertEqual([version for version, _ in A.ADDED_BY_VERSION], [14, 15, 17, 18, 20, 21, 25])  # Spec T38: and version 25
         self.assertEqual(A.RETIRED_SINCE_V20, ())
         with io.open(os.path.join(ROOT, "tests", "fixtures", "aer360-versions-21-to-24.json"), "r", encoding="utf-8") as handle:
             frozen = json.load(handle)
-        self.assertEqual(frozen["catalog"]["version"], A.CATALOG_VERSION_ANSWERED)
-        self.assertEqual(frozen["catalog"]["commit"], A.CATALOG_COMMIT)
+        self.assertEqual(frozen["catalog"]["version"], 24)
+        self.assertEqual(frozen["catalog"]["commit"], A.CATALOG_COMMIT_AT_VERSION_24)
         self.assertEqual(frozen["catalog"]["retiredSinceVersion20"], [])
         added = {row["questionId"]: row for row in frozen["added"]["policy"]}
         self.assertEqual(sorted(added), sorted(A.ADDED_IN_V17["policy"] + A.ADDED_IN_V18["policy"] + A.ADDED_IN_V21["policy"]))
@@ -172,7 +174,9 @@ class TheBookAnswersCatalogVersion24(unittest.TestCase):
         ids = [station for station, _ in H.STATIONS]
         at = ids.index("S7b-4")
         self.assertEqual(tuple(ids[at + 1:at + 6]), TODAY_STATIONS)
-        self.assertEqual(ids[at + 6], "S8")
+        # Spec T38: the thirteen stations of the estate of 20 December stand directly after the five, and S8 directly after them
+        self.assertEqual(tuple(ids[at + 6:at + 6 + len(T.DECEMBER_STATION_IDS)]), tuple(T.DECEMBER_STATION_IDS))
+        self.assertEqual(ids[at + 6 + len(T.DECEMBER_STATION_IDS)], "S8")
         self.assertEqual(dict(H.STATIONS)["S7h"], "Holdings by network")
 
 
@@ -329,11 +333,16 @@ class TheActionsPageIsHeldToTheEstatesOwnTable(unittest.TestCase):
     def test_the_table_is_read_whole_from_the_record(self):
         self.assertIsNotNone(self.table, self.said)
         self.assertEqual(len(self.table), ACT.KINDS_AT_THE_COMMIT)
-        self.assertEqual(len(self.table), 201)
-        self.assertEqual(sum(1 for words in self.table.values() if words is None), 59)
-        self.assertEqual(self.said, "201 kinds, 59 of them the machinery's own")
+        # Spec T38: the table is read at f4201382 since, where it holds 255 kinds, 60 of them the machinery's own; the record of 096ae1c9 still reads 201 and 59
+        self.assertEqual(len(self.table), 255)
+        self.assertEqual(sum(1 for words in self.table.values() if words is None), 60)
+        self.assertEqual(self.said, "255 kinds, 60 of them the machinery's own")
+        earlier, earlier_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_096AE1C9)
+        self.assertEqual((len(earlier), earlier_said), (ACT.KINDS_AT_096AE1C9, "201 kinds, 59 of them the machinery's own"))
+        self.assertEqual(earlier["set.settled"][:4], ("payments", "ended", "Run settled", "A payment run settled."))
+        self.assertTrue(all(kind in self.table for kind in earlier), "no kind of 096ae1c9 was retired")
         self.assertEqual(self.table["wallet.born"], ("wallets", "ended", "Wallet created", "A wallet was created.", self.table["wallet.registered"][4], "none"))
-        self.assertEqual(self.table["set.settled"][:4], ("payments", "ended", "Run settled", "A payment run settled."))
+        self.assertEqual(self.table["set.settled"][:4], ("payments", "ended", "Run ended", "A payment run ended."))
         self.assertEqual(self.table["set.settled"][5], "run")
         self.assertEqual(self.table["roster.seat_rebound"][4:], ("the approvers", "none"))
         self.assertIsNone(self.table["export.generated"])
@@ -455,7 +464,7 @@ class TheWalkOnTodaysEstate(unittest.TestCase):
         for station in ("S5s", "S6s", "S10"):
             self.passed(station)
         asked = [value for qid, value, _, _ in self.runner.facts["answers"]["policy"]]
-        self.assertEqual(len(asked), len(A.expected_walk("policy")), "every question the Policy Interview serves at version 24 was answered")
+        self.assertEqual(len(asked), len([q for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V25["policy"]]), "every question the Policy Interview serves at version 24 was answered (C20 is version 25's)")
 
     def test_s1_says_the_state_by_its_name_and_the_estates_limit(self):
         line = self.passed("S1")

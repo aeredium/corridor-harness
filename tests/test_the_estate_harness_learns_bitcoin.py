@@ -259,12 +259,12 @@ class TheBookAtVersion20(unittest.TestCase):
         self.assertNotIn("C9B", [q.id for q in A.CATALOGS["wallet_account"]])
 
     def test_the_book_states_version_20_and_keeps_the_record_of_what_was_read_from_the_code(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24)  # Spec T35: version 24, read from the estate's code at 096ae1c9
-        self.assertEqual(A.CATALOG_VERSION_READ, 24)
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 25)  # Spec T38: version 25, read from the estate's code at f4201382 (24 at 096ae1c9, Spec T35)
+        self.assertEqual(A.CATALOG_VERSION_READ, 25)
         # Spec T35: what was read from the code at version 15 keeps its record beside the catalog read since (version 24 at 096ae1c9), and version 20's one
         # question keeps the record of the specification it was first read from
         self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE_AT_VERSION_15)
-        self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE)
+        self.assertIn("CATALOG_VERSION = 25", A.CATALOG_SOURCE)
         self.assertEqual(A.ADDED_IN_V20, {"policy": ("C9B",), "wallet_account": ()})
         self.assertIn("Spec AER360-BTC-1", A.CATALOG_VERSION_20_SOURCE)
         self.assertIn("not read from questioncatalog.ts", A.CATALOG_VERSION_20_SOURCE)
@@ -276,7 +276,7 @@ class TheBookAtVersion20(unittest.TestCase):
         ids = [q.id for q in A.expected_walk("policy")]
         self.assertEqual(A.POLICY_ANSWERS["C9B"], {"choice": "Yes"}, "this module's book")
         self.assertEqual(ids[ids.index("C9"):ids.index("C2") + 1], ["C9", "C9B", "C9C", "C2"])
-        at_version_20 = [q for q in ids if q not in A.ADDED_IN_V21["policy"]]
+        at_version_20 = [q for q in ids if q not in A.ADDED_IN_V21["policy"] + A.ADDED_IN_V25["policy"]]  # Spec T38: nor C20, which version 25 added
         self.assertEqual(at_version_20[at_version_20.index("C9"):at_version_20.index("C2") + 1], ["C9", "C9B", "C2"])
         self.assertEqual(at_version_20, [q.id for q in BitcoinEstate().catalog("policy") if q.id in ids], "what an estate at version 20 serves this book")
         self.assertEqual(len(at_version_20), 31, "the 26 of Spec T32 and the five of versions 17 and 18, which stand before version 20")
@@ -875,9 +875,9 @@ class TheWholeLegOnAnEstateThatHoldsBitcoin(unittest.TestCase):
         # Spec T35: the book answers version 24, and by its own table of versions an estate at version 20 asks what versions 17 and 18 added before it — the
         # departments, the principals' chapter and each person's department — so it serves 31 pages where Spec T32's book knew 26; it never asks C9C (version 21)
         self.assertIn("policy interview: 31 questions answered", o.line)
-        self.assertIn("; the answer book answers catalog version 24, and the estate served 31 question(s), every one known to the book", o.line)
+        self.assertIn("; the answer book answers catalog version 25, and the estate served 31 question(s), every one known to the book", o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
-        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V21["policy"]])
+        self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in A.ADDED_IN_V21["policy"] + A.ADDED_IN_V25["policy"]])
         self.assertEqual(given[given.index("C9") + 1], "C9B")
         self.assertEqual(dict((q, v) for q, v, _, _ in self.runner.facts["answers"]["policy"])["C9B"], {"choice": "Yes"})
         self.assertEqual(self.runner.facts["charter"]["policy"]["heldNetworks"], ["bitcoin-testnet"])
@@ -975,7 +975,9 @@ class TheDryRunPrintsTheEight(unittest.TestCase):
         # Spec T35: the five stations of today's estate stand after the Bitcoin doors and before S8 (S7p-1, S7p-2, S7h, S7t-1, S7t-2)
         self.assertEqual((ids[ids.index("S3") + 1], ids[ids.index("S5s") + 1], ids[ids.index("S6s") + 1], ids[ids.index("S7s-3") + 1], ids[ids.index("S7b-4") + 1]),
                          ("S3b", "S5b-1", "S6b", "S7b-1", "S7p-1"))
-        self.assertEqual(ids[ids.index("S7b-4") + 1:ids.index("S8")], ["S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"], "and S8 stands directly after the five")
+        # Spec T38: the thirteen stations of the estate of 20 December stand after the five, and S8 directly after them
+        self.assertEqual(ids[ids.index("S7b-4") + 1:ids.index("S8")], ["S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"] + list(H.T.DECEMBER_STATION_IDS),
+                         "and S8 stands directly after the five and the thirteen")
 
     def test_the_doors_expect_the_estates_sentence_and_the_two_not_walked_say_why(self):
         expectation = "expect 422 BITCOIN_HELD_NOT_PAID: \"%s\" followed by what the door did not do, matched with the harness's sentence matcher" % SPEC_HELD_NOT_PAID
@@ -1047,7 +1049,11 @@ class TheWords(unittest.TestCase):
         t34 = "## Spec T34 — The Pathfinder reads a trade made of two operations (28 November 2026)"
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
-        self.assertEqual(text.index("## "), text.index(t37), "the newest entry first")
+        # Spec T38's entry (the estate harness walks the estate of 20 December 2026, whole) is the newest since 20 December 2026; Spec T37's stands directly after it
+        t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+        self.assertEqual(text.index("## "), text.index(t38), "the newest entry first")
+        self.assertLess(text.index(t38), text.index(t37))
+        self.assertNotIn("\n## ", text.split(t38, 1)[1].split(t37, 1)[0], "no entry stands between Spec T38's and Spec T37's")
         self.assertLess(text.index(t37), text.index(t35))
         self.assertNotIn("\n## ", text.split(t37, 1)[1].split(t35, 1)[0], "no entry stands between Spec T37's and Spec T35's")
         self.assertLess(text.index(t35), text.index(t34))

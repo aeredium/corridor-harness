@@ -154,7 +154,7 @@ class AFreshEstateAtVersion15(unittest.TestCase):
         self.assertIn("policy interview: 25 questions answered", o.line)
         # Spec T32: the book answers version 20 since; the estate of this test stands at 15 and is never asked version 20's one question
         # Spec T35: the book answers version 24 since, read from the estate's code at 096ae1c9; the estate of this test still asks what version 15 asked
-        self.assertIn("; the answer book answers catalog version 24, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
+        self.assertIn("; the answer book answers catalog version 25, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
         self.assertNotIn("asks neither", o.line, "the book's version and the interview's agree, so the sentence names one")
         given = {q: (value, prompt, kind) for q, value, prompt, kind in self.runner.facts["answers"]["policy"]}
         self.assertEqual(given["C2"], ({"cents": "10000"}, "Is there an amount so large that no one in this company should ever make a payment of it — no approval, no exception?", "money"))
@@ -278,11 +278,12 @@ class AVersion14Estate(unittest.TestCase):
         self.assertEqual(o.outcome, H.PASS, o.line)
         self.assertIn("policy interview: 23 questions answered", o.line)
         # Spec T35: the book answers version 24; the clause still names the version this interview's questions show, 14
-        self.assertIn("; the answer book answers catalog version 24, and the estate served 23 question(s), every one known to the book%s (%s)" % (
+        self.assertIn("; the answer book answers catalog version 25, and the estate served 23 question(s), every one known to the book%s (%s)" % (
             VERSION_14_CLAUSE, H.ESTATE_STATES_NO_CATALOG_VERSION), o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
         after_14 = {qid for version, added in A.ADDED_BY_VERSION if version > 14 for qid in added["policy"]}
-        self.assertEqual(after_14, {"C2", "C3", "DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C"}, "what versions 15, 17, 18, 20 and 21 added, by the book's own table")
+        self.assertEqual(after_14, {"C2", "C3", "DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C", "C20"},
+                         "what versions 15, 17, 18, 20, 21 and (Spec T38) 25 added, by the book's own table")
         self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in after_14])
 
     def test_the_read_back_carries_no_ceiling_line_and_s10_expects_none(self):
@@ -424,12 +425,13 @@ class TheRefusalsTellTheTruth(unittest.TestCase):
         o = outcomes["S3"]
         self.assertEqual(o.outcome, H.FAIL, o.line)
         # Spec T35: the book answers version 24, and the catalog it names as the one it read is the estate's code at 096ae1c9 as copied to the reference folder
-        self.assertIn("the answer book has no answer for policy question C4 (money): How much may this company pay in a week? — the answer book answers catalog version 24; "
-                      "%s, and it served a question the book does not know, so its catalog is later than 24 or is not the one the book read (%s)" % (
+        self.assertIn("the answer book has no answer for policy question C4 (money): How much may this company pay in a week? — the answer book answers catalog version 25; "
+                      "%s, and it served a question the book does not know, so its catalog is later than 25 or is not the one the book read (%s)" % (
                           H.ESTATE_STATES_NO_CATALOG_VERSION, A.CATALOG_SOURCE), o.line)
         self.assertIn(A.CATALOG_COMMIT, o.line)
-        self.assertIn("096ae1c9", o.line)
-        self.assertIn("reference/estate-at-096ae1c9/", o.line)
+        # Spec T38: the book answers version 25, and the catalog it names as the one it read is the estate's code at f4201382 as copied to the reference folder
+        self.assertIn("f4201382", o.line)
+        self.assertIn("reference/estate-at-f4201382/", o.line)
         self.assertEqual([q for q, _, _, _ in runner.facts["answers"]["policy"]][-3:], ["C9", "C2", "C3"], "answered up to the question it does not know, and not past it")
 
     def test_a_zero_in_the_book_is_refused_at_the_page_in_the_estates_words(self):

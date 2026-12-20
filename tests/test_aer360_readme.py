@@ -9,6 +9,9 @@ import aer360_harness as H  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Spec T38 (20 December 2026): the thirteen stations of the estate of 20 December 2026, by the names the README and the CHANGELOG give them
+T38_STATIONS = ("S7i-1", "S7i-2", "S7r-1", "S7r-2", "S7g", "S7w-1", "S7w-2", "S7w-3", "S7v", "S7x-1", "S7x-2", "S7c-1", "S7c-2")
+
 
 def read(name):
     with open(os.path.join(ROOT, name), "r", encoding="utf-8") as handle:
@@ -451,13 +454,40 @@ class ChangelogTest(unittest.TestCase):
 
     T37_TITLE = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
 
+    T38_TITLE = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+
+    def test_the_changelog_and_the_readme_record_spec_t38(self):
+        """Spec T38 (20 December 2026): the entry names every file changed, every new station and what was not verified; the README says it with the spec's number and date."""
+        text = read("CHANGELOG.md")
+        entry = text.split(self.T38_TITLE, 1)[1].split(self.T37_TITLE, 1)[0]
+        for words in ("`aer360_answers.py`", "`aer360_tables.py`", "`aer360_actions.py`", "`aer360_harness.py`", "`tests/estate_of_20_december_double.py`",
+                      "`tests/test_aer360_estate_of_20_december.py`", "`tests/fixtures/aer360-version-25-added.json`", "`tests/fixtures/aer360-dry-calls.txt`",
+                      "`reference/estate-at-f4201382/`", "f4201382", "version 25", "C20", "Not touched", "No secret"):
+            self.assertIn(words, entry, words)
+        for station in T38_STATIONS:
+            self.assertIn("**%s**" % station, entry, station)
+        section = read("README.md").split("## The estate harness", 1)[1]
+        title = "**The estate harness walks the estate of 20 December 2026, whole (Spec T38, 20 December 2026).**"
+        self.assertIn(title, section)
+        self.assertLess(section.index("(Spec T37, 13 December 2026).**"), section.index(title), "after Spec T37's paragraph")
+        self.assertLess(section.index(title), section.index("**Running it.**"))
+        paragraph = section.split(title, 1)[1].split("**Running it.**", 1)[0]
+        for station in T38_STATIONS:
+            self.assertIn("**%s**" % station, paragraph, station)
+        for words in ("*What each station leaves on the estate.*", "never pays and never moves money", "skipped by name", "never withdraws", "the run's own mark"):
+            self.assertIn(words, paragraph, words)
+
     def test_the_changelog_records_spec_t31_first_and_names_every_change(self):
         text = read("CHANGELOG.md")
         # Spec T37's entry (the repair of the estate harness's reference copy and of the principal's match, 13 December 2026) is the newest; Spec T35's
         # (the estate harness's, 13 December 2026) stands directly after it; Spec T34's (Pathfinder's, 28 November 2026) stands directly after that, and
         # Spec T33's (Pathfinder's, 27 November 2026) directly after that; Spec T32's, the estate harness's of 14 November 2026, stands directly after that,
         # and Spec T31's directly after that
-        self.assertEqual(text.index("## "), text.index(self.T37_TITLE), "the newest entry first")
+        # Spec T38's entry (the estate harness walks the estate of 20 December 2026, whole) is the newest since 20 December 2026, and Spec T37's stands
+        # directly after it
+        self.assertEqual(text.index("## "), text.index(self.T38_TITLE), "the newest entry first")
+        self.assertLess(text.index(self.T38_TITLE), text.index(self.T37_TITLE))
+        self.assertNotIn("\n## ", text.split(self.T38_TITLE, 1)[1].split(self.T37_TITLE, 1)[0], "no entry stands between Spec T38's and Spec T37's")
         self.assertLess(text.index(self.T37_TITLE), text.index(self.T35_TITLE))
         self.assertNotIn("\n## ", text.split(self.T37_TITLE, 1)[1].split(self.T35_TITLE, 1)[0], "no entry stands between Spec T37's and Spec T35's")
         self.assertLess(text.index(self.T35_TITLE), text.index(self.T34_TITLE))

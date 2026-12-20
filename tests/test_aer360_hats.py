@@ -186,6 +186,9 @@ def fixture_charter(interview_type):
         # set of an estate in limited mode is the deployment's own test set, then the networks the charter records, each once
         charter["recordedChains"] = ["aeredium", T.PAYEE_CHAIN, T.SOLANA_CHAIN]
         charter["allowedChains"] = ["aeredium-testnet"] + charter["recordedChains"]
+        # Spec T38 (the estate's Spec AER360-FLOOR-1, questioncatalog.ts at f4201382, C20's compilesTo): the charter records the floor for arriving
+        # transfers, null where the field was left empty, as the book leaves it
+        charter["incomingFloor"] = {"usdCents": None}
         return charter
     charter["allowedChains"] = ["aeredium-testnet"] + charter["recordedChains"]  # Spec AER360-ONE-1a, item 4: a wallet account's compiled set, the test set and its own networks (aeredium, as it records it)
     charter["signers"] = ["%s <%s>" % (A.PEOPLE[k].name, A.PEOPLE[k].email) for k in ("ada", "ben", "harriet")]  # WA1's two, and WO2's third party once
@@ -240,7 +243,7 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.audit_charter("policy", fixture_charter("policy"), policy), [])
         self.assertEqual(H.audit_charter("wallet_account", fixture_charter("wallet_account"), account), [])
         # the charter of 21 September was compiled from a version-14 walk, which asked neither C2 nor C3 (Spec T27)
-        old_policy = H.audit_charter("policy", fixture_charter_of_21_september("policy"), {q: v for q, v in policy.items() if q not in A.ADDED_IN_V15["policy"]})
+        old_policy = H.audit_charter("policy", fixture_charter_of_21_september("policy"), {q: v for q, v in policy.items() if q not in A.ADDED_IN_V15["policy"] + A.ADDED_IN_V25["policy"]})  # Spec T38: nor C20, which version 25 added
         # Spec T18: the charter of 21 September recorded ethereum, and the book has chosen Arbitrum One since — the auditor names it first. Spec T35: the book
         # names Solana beside it; and the auditor holds today's law of the compiled set (the estate's Spec AER360-ONE-1a, item 4), so that charter — compiled
         # when the set of a sandbox estate was the test set alone — is named last for the networks it records and does not allow. The record is not rewritten.

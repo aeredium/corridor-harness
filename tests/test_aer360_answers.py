@@ -118,7 +118,9 @@ class TheBookCoversTheCatalog(unittest.TestCase):
             for qid in book:
                 if (interview_type, qid) not in asked:
                     extra.add((interview_type, qid))
-        self.assertEqual(extra, THE_SEVEN | THE_TWO | THE_ONE | THE_FOUR_OF_17 | THE_ONE_OF_18 | THE_ONE_OF_21,
+        # Spec T38: and the one of version 25, C20 (Spec AER360-FLOOR-1), read at f4201382
+        self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V25.items() for q in qs}, {("policy", "C20")})
+        self.assertEqual(extra, THE_SEVEN | THE_TWO | THE_ONE | THE_FOUR_OF_17 | THE_ONE_OF_18 | THE_ONE_OF_21 | {("policy", "C20")},
                          "the book answers nothing version 11 never asked, save the seven Spec 92 added (Spec T11), the two Spec AER360-115 added (Spec T27), "
                          "the one Spec AER360-BTC-1 added (Spec T32), and the four of version 17, the one of version 18 and the one of version 21 (Spec T35)")
         self.assertEqual({(t, q) for t, qs in A.ADDED_IN_V14.items() for q in qs}, THE_SEVEN)
@@ -229,10 +231,11 @@ class TheBookIsTheSpecsEstate(unittest.TestCase):
         # Spec T35: a version-24 estate serves the book five pages more than a version-20 estate did — the departments' chapter (DP1, DP2, DP3) after
         # A5, the principals' chapter (PS1) after it, and each person's department (A8D) after the census — in questioncatalog.ts's own order at
         # 096ae1c9; C9C stands behind C9B's Yes, which the book does not give, and is not served
-        since_20 = A.ADDED_IN_V17["policy"] + A.ADDED_IN_V18["policy"] + A.ADDED_IN_V21["policy"]
+        # Spec T38: and a version-25 estate one page more than a version-24 estate — C20, the floor for arriving transfers, the last question of Part C
+        since_20 = A.ADDED_IN_V17["policy"] + A.ADDED_IN_V18["policy"] + A.ADDED_IN_V21["policy"] + A.ADDED_IN_V25["policy"]
         self.assertEqual([q.id for q in A.expected_walk("policy")],
                          ["A1", "A4", "A5", "DP1", "DP2", "DP3", "PS1", "A8", "A8D", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C9B", "C2", "C3", "C10", "C11", "C11A", "C15",
-                          "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
+                          "C19", "C18", "C12", "C12A", "C20", "D0", "R0", "R1", "G1"])
         # Spec T32: a version-20 estate serves the book one page more than a version-15 estate — C9B straight after C9 — and an estate before version 20 the same walk less it
         self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in since_20],
                          ["A1", "A4", "A5", "A8", "A9", "A11", "B1", "B2", "B3", "C9S", "C9", "C9B", "C2", "C3", "C10", "C11", "C11A", "C15", "C19", "C18", "C12", "C12A", "D0", "R0", "R1", "G1"])
@@ -245,7 +248,7 @@ class TheBookIsTheSpecsEstate(unittest.TestCase):
         self.assertNotIn("C16", [q.id for q in A.expected_walk("policy")], "version 12 retired the pair, and version 15 never serves it")
         self.assertNotIn("C11C", [q.id for q in A.expected_walk("policy")], "C11C is asked only behind C11A's third answer, which the book does not choose")
         self.assertNotIn("C9C", [q.id for q in A.expected_walk("policy")], "C9C is asked only behind C9B's Yes, which the book does not give")
-        self.assertEqual(len(A.expected_walk("policy")), 31, "23 + 2 + 1 + 4 + 1")
+        self.assertEqual(len(A.expected_walk("policy")), 32, "23 + 2 + 1 + 4 + 1, and C20 of version 25 (Spec T38)")
         self.assertEqual(len(A.expected_walk("wallet_account")), 19, "18 + PN2")
         # a version-14 estate serves the same walk less what versions 15, 17, 18, 20 and 21 added, and the book answers it as before
         self.assertEqual([q.id for q in A.expected_walk("policy") if q.id not in since_20 + A.ADDED_IN_V15["policy"] + A.ADDED_IN_V20["policy"]],
@@ -493,12 +496,13 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
         self.assertFalse(any(p["questionId"] in ("C2", "C3") for pages in list(served["served"].values()) + list(served["added"].values()) for p in pages))
 
     def test_the_book_states_version_15(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 24, "Spec T35: the book answers version 24, read from the estate's code at 096ae1c9")
-        self.assertEqual(A.CATALOG_VERSION_READ, 24, "Spec T35: the version read from the estate's code and the version answered are one")
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 25, "Spec T38: the book answers version 25, read from the estate's code at f4201382 (24 at 096ae1c9, Spec T35)")
+        self.assertEqual(A.CATALOG_VERSION_READ, 25, "Spec T35: the version read from the estate's code and the version answered are one")
         self.assertIn("b523cbf", A.CATALOG_SOURCE_AT_VERSION_15, "the merge commit of AERAccounts PR #137, kept as the record of what Spec T27 read")
         self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE_AT_VERSION_15)
         self.assertIn(A.CATALOG_COMMIT, A.CATALOG_SOURCE, "the catalog read since Spec T35 names its own commit")
-        self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE)
+        self.assertIn("CATALOG_VERSION = 25", A.CATALOG_SOURCE)
+        self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE_AT_VERSION_24, "what Spec T35 read keeps its record")
         self.assertEqual(A.ADDED_IN_V15, {"policy": ("C2", "C3"), "wallet_account": ()})
         self.assertEqual(A.ADDED_IN_V14, {"policy": ("C11A", "C11C", "C19"), "wallet_account": ("WO1", "WO2", "WO3", "WO4")}, "the record of Spec T11 stands beside it")
 
@@ -521,7 +525,7 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
     def test_the_policy_walk_places_the_two_after_c9_and_before_c10(self):
         ids = [q.id for q in A.expected_walk("policy")]
         self.assertEqual(ids[ids.index("C9S"):ids.index("C10") + 1], ["C9S", "C9", "C9B", "C2", "C3", "C10"], "Spec T32: C9B stands straight after C9, before the two")
-        self.assertEqual(len(ids), 31, "Spec T35: the 26 of version 20 and the five that versions 17 and 18 added, none of them between C9 and C10")
+        self.assertEqual(len(ids), 32, "Spec T35: the 26 of version 20 and the five that versions 17 and 18 added, none of them between C9 and C10; Spec T38: and C20 of version 25, after them")
         self.assertEqual(len([q for q in A.expected_walk("wallet_account") if q.id != "PN2"]), 18, "version 15 left the wallet account's walk unchanged")
         self.assertEqual(len(A.expected_walk("wallet_account")), 19, "Spec T35: and PN2, behind PN1's Yes, since the book records Cora Clerk's limit")
         catalog_ids = [q.id for q in A.POLICY_CATALOG]

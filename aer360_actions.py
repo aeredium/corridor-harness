@@ -10,8 +10,9 @@ chances to move a word, so this module carries none: it reads the record itself,
 a kind as that file gives them. The file's own form makes the reading plain: every row of the table opens a line with its kind in single
 quotes, and either the word MACHINERY or the call act('group', 'part', 'label', 'sentence', on[, 'subject'][, fields]) with its first five
 arguments on that line; no string of the table holds a single quote (the apostrophes are typographic), and the nouns written once above the
-table (THE_ESTATE, A_RUN and the rest) are plain constants. A test holds the reading to 201 rows, 59 of them the machinery's own, and to
-rows read by eye (tests/test_the_estate_harness_walks_todays_estate.py).
+table (THE_ESTATE, A_RUN and the rest) are plain constants. A test holds the reading to the rows counted in the record and to rows read by
+eye (tests/test_the_estate_harness_walks_todays_estate.py): 201 rows, 59 of them the machinery's own, in the record of 096ae1c9; and, since
+Spec T38 (20 December 2026), 255 rows, 60 of them the machinery's own, in the record of f4201382, which is the one the stations read today.
 
 A row is one of two things, as in the estate's file: None, the machinery's own, a row the platform writes of its own working, kept on the
 trail and not shown on the page; or the six things the page says of a shown kind, in this order: its group, where the act stands in its
@@ -27,16 +28,24 @@ import os
 import re
 from typing import Dict, Optional, Tuple
 
-ACTIONS_COMMIT = "096ae1c9"
-ACTIONS_FILE = os.path.join("reference", "estate-at-096ae1c9", "packages", "shared", "src", "actions.ts")
-ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-096ae1c9/" % ACTIONS_COMMIT
+# SPEC T38 (20 December 2026): THE TABLE IS READ AT f4201382. The estate's table has grown with what versions 0.171 to 0.191 added — the kinds of
+# the incoming transfers' two marks, of an address's removal, of the groups, of the three acts on what an estate holds, of the inventory, of the
+# external wallets and of the connections — and one row's words moved (a run "ended" where it "settled"). So the reader reads the record of 20
+# December, reference/estate-at-f4201382/: 255 kinds, 60 of them the machinery's own. What Spec T35 read, 201 kinds and 59 at 096ae1c9, stays on
+# record below and in reference/estate-at-096ae1c9/, which is not touched; `load(reference=ACTIONS_FILE_AT_096AE1C9)` still reads it.
+ACTIONS_COMMIT = "f4201382"
+ACTIONS_FILE = os.path.join("reference", "estate-at-f4201382", "packages", "shared", "src", "actions.ts")
+ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-f4201382/" % ACTIONS_COMMIT
+ACTIONS_FILE_AT_096AE1C9 = os.path.join("reference", "estate-at-096ae1c9", "packages", "shared", "src", "actions.ts")
+KINDS_AT_096AE1C9 = 201      # what Spec T35 counted in the record at 096ae1c9
+MACHINERY_AT_096AE1C9 = 59
 ACTION_GROUPS = ("people", "charter", "payees", "wallets", "agents", "recovery", "payments", "billing")  # actions.ts ACTION_GROUPS, in the page's order
 ACTION_PARTS = ("asked", "signed", "ended", "refused", "step")  # actions.ts ACTION_PARTS
 ACTIONS_READ_AT_THE_ROOT = "The estate’s record of actions is read at the root of the estate."  # actions.ts: what a person below the root is told
 ACTION_BY_NOBODY = "no person: the platform’s own act"  # actions.ts: who did it, where the row names nobody
 ACTIONS_PAGE_DEFAULT = 25  # actions.ts ACTIONS_PAGE_DEFAULT: a page of the read holds at most this many requests where none is asked for
-KINDS_AT_THE_COMMIT = 201  # counted in the record at 096ae1c9: every line of the table that opens with a kind
-MACHINERY_AT_THE_COMMIT = 59  # of them, the lines that say MACHINERY
+KINDS_AT_THE_COMMIT = 255  # counted in the record at f4201382: every line of the table that opens with a kind (201 at 096ae1c9)
+MACHINERY_AT_THE_COMMIT = 60  # of them, the lines that say MACHINERY (59 at 096ae1c9)
 
 Words = Optional[Tuple[str, str, str, str, str, str]]  # None: the machinery's own; else (group, part, label, sentence, on, subject)
 
@@ -48,9 +57,9 @@ _ROW = re.compile(
 _cache: Dict[str, Tuple[Optional[Dict[str, Words]], str]] = {}
 
 
-def actions_path(root: Optional[str] = None) -> str:
-    """Where the record stands: under the folder this module is in, unless a test names another."""
-    return os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), ACTIONS_FILE)
+def actions_path(root: Optional[str] = None, reference: Optional[str] = None) -> str:
+    """Where the record stands: under the folder this module is in, unless a test names another; the record of 20 December, unless an earlier one is named."""
+    return os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), reference if reference is not None else ACTIONS_FILE)
 
 
 def read_table(text: str) -> Tuple[Optional[Dict[str, Words]], str]:
@@ -81,9 +90,9 @@ def read_table(text: str) -> Tuple[Optional[Dict[str, Words]], str]:
     return table, "%d kinds, %d of them the machinery's own" % (len(table), sum(1 for words in table.values() if words is None))
 
 
-def load(root: Optional[str] = None) -> Tuple[Optional[Dict[str, Words]], str]:
+def load(root: Optional[str] = None, reference: Optional[str] = None) -> Tuple[Optional[Dict[str, Words]], str]:
     """The table as the record gives it, read once and kept: (the table, what was read), or (None, why it could not be read)."""
-    path = actions_path(root)
+    path = actions_path(root, reference)
     if path not in _cache:
         try:
             with io.open(path, "r", encoding="utf-8") as handle:

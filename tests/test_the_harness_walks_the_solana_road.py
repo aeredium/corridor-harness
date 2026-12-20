@@ -240,7 +240,10 @@ class TheCurveAndTheAlphabet(unittest.TestCase):
         # Spec T35: the five stations of today's estate — a person's limit, the unnamed sign-in, Holdings by network, the Actions page, the Completed list —
         # stand after the Bitcoin doors and before S8; the Solana stations still stand where Spec T29 put them
         self.assertEqual([s for s, _ in H.STATIONS], ["S1", "S2", "S3", "S3b", "S4", "S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3",
-                                                       "S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
+                                                       "S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2",
+                                                       # Spec T38: the thirteen stations of the estate of 20 December stand after them and before S8
+                                                       "S7i-1", "S7i-2", "S7r-1", "S7r-2", "S7g", "S7w-1", "S7w-2", "S7w-3", "S7v", "S7x-1", "S7x-2", "S7c-1", "S7c-2",
+                                                       "S8", "S9", "S10", "S11", "S12", "S14"])
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")

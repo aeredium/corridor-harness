@@ -34,6 +34,7 @@ S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": 
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C18", "value": {"entries": [{"name": "Harriet Founder", "email": "harness+harriet@aeredium.io"}]}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C12", "value": {"choice": "2"}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C12A", "value": {"choice": "No"}}
+S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C20", "value": {"cents": null}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "D0", "value": {"acknowledged": true}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "R0", "value": {"acknowledged": true}}
 S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "R1", "value": {"choice": "No"}}
@@ -245,6 +246,59 @@ S7h — GET /v1/aer360/wallets (as Harriet Founder)
 S7t-1 — GET /v1/actions (as Harriet Founder)
 S7t-1 — GET /v1/export/audit?limit=5000 (as Harriet Founder)
 S7t-2 — GET /v1/approvals/completed (as Harriet Founder), followed by its cursor for at most 5 pages
+S7i-1 — GET /v1/incoming-transfers?list=arrived (as Harriet Founder)
+S7i-1 — GET /v1/incoming-transfers?list=spam (as Harriet Founder)
+S7i-2 — POST /v1/incoming-transfers/<the first item of Arrived>/mark {"mark": "spam"} (as Cora Clerk)
+S7i-2 — POST /v1/incoming-transfers/<the first item of Arrived>/mark {"mark": "not_spam"} (as Cora Clerk)
+S7i-2 — GET /v1/actions (as Harriet Founder)
+S7r-1 — GET /v1/groups (as Harriet Founder)
+S7r-1 — GET /v1/payees (as Harriet Founder)
+S7r-1 — POST /v1/payees/addresses/<the removal probe's address id>/remove {} (as Harriet Founder)
+S7r-1 — POST /v1/payees/addresses/<the removal probe's address id>/remove/agree/options {} then …/agree {"issuedAtMs": "<issuedAtMs>", "response": "<assertion>"} (as each person in turn, each challenge answered before the next is asked)
+S7r-2 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<the removal probe's address id>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D001"}], "duplicatesAcknowledged": false} (as Cora Clerk)
+S7g — GET /v1/groups (as Harriet Founder)
+S7g — POST /v1/groups/changes <address_group.make, wallet_group.make, address_group.put_address, wallet_group.put_wallet, binding.make, each in turn> (as Harriet Founder)
+S7g — POST /v1/groups/changes/<change id>/agree/options {} then …/agree {"issuedAtMs": "<issuedAtMs>", "response": "<assertion>"} (as each person in turn, each challenge answered before the next is asked)
+S7g — POST /v1/sets/review {"pays": [{"payeeAddressId": "<an address outside the bound group>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D002"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)
+S7g — POST /v1/groups/changes <binding.end, wallet_group.take_wallet, wallet_group.end, address_group.take_address, address_group.end, each in turn> (as Harriet Founder)
+S7w-1 — GET /v1/wallets/acts (as Harriet Founder)
+S7w-1 — POST /v1/wallets/<the spare wallet>/name {"name": "Harness spare <the run's mark>"} (as Harriet Founder)
+S7w-1 — POST /v1/wallets/<the spare wallet>/labels {"labels": ["harness <the run's mark>"]} (as Harriet Founder)
+S7w-1 — POST /v1/estate-changes/<change id>/agree/options {} then …/agree {"issuedAtMs": "<issuedAtMs>", "response": "<assertion>"} (as each person in turn, each challenge answered before the next is asked)
+S7w-1 — POST /v1/wallets/<the spare wallet>/name {"name": "<its earlier name>"} (as Harriet Founder)
+S7w-1 — POST /v1/wallets/<the spare wallet>/labels {"labels": []} (as Harriet Founder)
+S7w-2 — POST /v1/wallets/<the spare wallet>/archive {} (as Harriet Founder)
+S7w-2 — POST /v1/sets/review {"pays": [{"payeeAddressId": "<the book's first payee>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D003"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)
+S7w-2 — POST /v1/wallets/<the spare wallet>/return {} (as Harriet Founder)
+S7w-3 — GET /v1/people/passkeys (as Harriet Founder)
+S7w-3 — POST /v1/invites {"displayName": "Olive Overseer second <the run's mark>", "email": "harness+olive@aeredium.io", "role": "viewer"} (as Harriet Founder)
+S7w-3 — POST /v1/people/passkeys/<the second passkey>/remove {} then /v1/estate-changes/<change id>/agree/options and …/agree (as Harriet Founder, then each person in turn)
+S7w-3 — POST /v1/auth/login/options {} then /v1/auth/login/verify — with the removed passkey
+S7w-3 — POST /v1/auth/login/options {} then /v1/auth/login/verify — with Olive Overseer's first passkey
+S7v — GET /v1/inventory (as Harriet Founder)
+S7v — POST /v1/inventory/changes {"kind": "inventory_named", "walletId": "<the spare wallet>"} (as Harriet Founder)
+S7v — POST /v1/inventory/changes {"kind": "provider_mark_put", "payeeId": "<the book probe payee>"} (as Harriet Founder)
+S7v — POST /v1/inventory/changes/<change id>/agree/options {} then …/agree {"issuedAtMs": "<issuedAtMs>", "response": "<assertion>"} (as each person in turn, each challenge answered before the next is asked)
+S7v — POST /v1/sets/review {"pays": [{"payeeAddressId": "<the provider's address>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D004"}], "duplicatesAcknowledged": false} (as Cora Clerk)
+S7v — POST /v1/sets/review {"pays": [{"payeeAddressId": "<the book's first payee>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D005"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)
+S7v — GET /v1/inventory/books (as Harriet Founder)
+S7v — POST /v1/inventory/changes {"kind": "provider_mark_taken_off", "payeeId": "<the book probe payee>"} (as Harriet Founder)
+S7v — POST /v1/inventory/changes {"kind": "inventory_name_ended", "walletId": "<the spare wallet>"} (as Harriet Founder)
+S7x-1 — GET /v1/external-wallets (as Harriet Founder)
+S7x-1 — POST /v1/external-wallets {"network": "arbitrum", "address": "<the address of a key made for this run>", "name": "Harness external <the run's mark>"} (as Harriet Founder)
+S7x-1 — POST /v1/external-wallets/<wallet id>/proof/message {} (as Harriet Founder)
+S7x-1 — POST /v1/external-wallets/<wallet id>/proof {"signature": "<the signature of the wallet's own key over the message>"} (as Harriet Founder)
+S7x-1 — GET /v1/external-wallets/<wallet id>/movements (as Harriet Founder)
+S7x-1 — GET /v1/aer360/holdings (as Harriet Founder)
+S7x-1 — POST /v1/external-wallets/<wallet id>/remove {} (as Harriet Founder)
+S7x-2 — POST /v1/external-wallets/<wallet id>/proof {"signature": "<the signature of another key of the run's own over the message>"} (as Harriet Founder)
+S7c-1 — GET /v1/connections (as Harriet Founder)
+S7c-1 — POST /v1/connections {"kind": "<the first kind the estate offers>", "providerId": "harnessnoprovider<the run's mark>", "name": "harnessnoprovider <the run's mark>", "supplied": {}} (as Harriet Founder)
+S7c-2 — POST /v1/estate-connections {"name": "Harness estates <the run's mark>"} (as Harriet Founder)
+S7c-2 — POST /v1/estate-connections/enter {"word": "<the word>", "name": "Harness estates <the run's mark>"} (as Harriet Founder (Harness Treasury))
+S7c-2 — POST /v1/estate-connections/<side id>/sign/options {} then …/sign (as each person of each company in turn, each challenge answered before the next is asked)
+S7c-2 — GET /v1/connections (as each company's founder)
+S7c-2 — POST /v1/estate-connections/<side id>/end {} (as Harriet Founder)
 S8 — GET /v1/journey
 S8 — GET /v1/workspace/readiness
 S9 — [out of scope] the tour's answers as Claude would see them: the harness is the founder, not Claude

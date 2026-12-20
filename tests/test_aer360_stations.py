@@ -91,10 +91,10 @@ class TheFoundersRoad(unittest.TestCase):
         # Spec T32: the book answers version 20; this double is the estate at version 15, which never asks version 20's one question (C9B)
         # Spec T35: the book answers version 24, read from the estate's code at 096ae1c9; this double is still the estate at version 15 (EstateDouble's default), which
         # asks nothing the versions after it added — by the book's own table (A.ADDED_BY_VERSION): the departments and A8D (17), PS1 (18), C9B (20), C9C (21)
-        self.assertIn("; the answer book answers catalog version 24, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
+        self.assertIn("; the answer book answers catalog version 25, and the estate served 25 question(s), every one known to the book (%s)" % H.ESTATE_STATES_NO_CATALOG_VERSION, o.line)
         given = [q for q, _, _, _ in self.runner.facts["answers"]["policy"]]
         after_15 = {qid for version, added in A.ADDED_BY_VERSION if version > 15 for qid in added["policy"]}
-        self.assertEqual(after_15, {"DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C"})
+        self.assertEqual(after_15, {"DP1", "DP2", "DP3", "A8D", "PS1", "C9B", "C9C", "C20"})  # Spec T38: and C20, which version 25 added
         self.assertEqual(given, [q.id for q in A.expected_walk("policy") if q.id not in after_15], "the estate served the questions the book expected of a version-15 estate, in order")
         self.assertIn("C11A", given)
         self.assertIn("C19", given)

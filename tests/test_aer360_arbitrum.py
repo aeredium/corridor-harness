@@ -414,7 +414,7 @@ class TheRegisterDouble(unittest.TestCase):
         self.assertIn(first_northwind, paid_ids, "the first run's whitelisted record on arbitrum")
         self.assertNotIn(on_ethereum["id"], paid_ids)
         self.assertEqual({double.addresses[i]["chain"] for i in paid_ids}, {"arbitrum"})
-        self.assertEqual(len(H.dry_lines()), 321, "Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D, PN2 in S5 and in S14, the eleven lines of the five stations after S7b-4 and S11's four "
+        self.assertEqual(len(H.dry_lines()), 375, "Spec T38 adds S3's answer to C20 and the fifty-three lines of the thirteen stations after S7t-2 (321 → 375); Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D, PN2 in S5 and in S14, the eleven lines of the five stations after S7b-4 and S11's four "
                                                    "for its two new probes (299 → 321); Spec T32 adds S3's answer to C9B and the Bitcoin stations' thirteen lines (285 → 299); "
                                                    "the conditional register read is one dry line under S7 (193 → 194); Spec T19 adds S5's head and S14 (194 → 231); Spec T24 adds the payee.env reads and the one-off's register read (231 → 234); "
                                                    "Spec T26 drops the three standing gas credits for two conditional cures (234 → 233); Spec T27 adds S3's answers to C2 and C3 (233 → 235); "

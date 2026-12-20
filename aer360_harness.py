@@ -310,6 +310,29 @@ how). (5) Five stations walk what the estate has gained, each reading or refused
 enforced; S7h, Holdings by network; S7t-1, the Actions page, held to the estate's own table of words (aer360_actions.py reads it from the dated
 record); S7t-2, the inbox's Completed list. (6) The double, the suite, the dry run and the words follow.
 
+Spec T38 (20 December 2026, on the owner's words of that day, the day version 0.191 of the estate went to production: "Do you want to run a
+harness over the entire estate now that we've got all those new features? Do you need to build the new features into the harness before we do
+that? In which case, prepare the brief, and let's put it on the road."): the estate harness walks the estate of 20 December 2026, whole. The
+session copied the estate's code and specifications at aeredium/AERAccounts main f4201382 to reference/estate-at-f4201382/, and everything new
+here was read there and never from memory; a fact in none of those files is taken from the estate's answer at the run, printed, and not
+matched. In nine groups. (1) The answer book answers catalog version 25, which added one question, C20, the floor below which an arriving
+transfer is set aside: answered left empty, no floor, so that none of the harness's own arrivals is set aside. (2) S7i-1 reads the incoming
+transfers and the Spam list and holds them to the specification; S7i-2 moves one item into the Spam list and takes it back, each act read back
+on the Actions page. (3) S7r-1 removes an approved address of a payee the harness adds for the purpose, agreed by the charter's count; S7r-2
+offers one payment to it to its review, which must not judge it as an approved address (judge_removed_destination says why the station takes a
+wait for an approval beside a refusal: the estate's own specifications say so under the book's charter). (4) S7g makes a group of addresses and
+a group of wallets, binds them, expects the review of a payment outside the bound group refused, and puts everything back. (5) S7w-1 renames
+and labels the spare wallet and gives it its earlier name again; S7w-2 archives it, expects a payment from it refused, and brings it back;
+S7w-3 enrols a second passkey for the one person who holds no seat, removes it by the estate's change, and expects its sign-in refused. (6) S7v
+names the spare wallet as inventory and marks a payee as a liquidity provider, expects two reviews refused in the inventory's own sentences,
+reads the books, and takes both off. (7) S7x-1 registers an external wallet at the address of a key made for the run and kept in memory only,
+proves it by the estate's message, reads it, and removes it; S7x-2 expects a proof by another key refused. (8) S7c-1 expects a connection with a
+provider the estate does not offer refused; S7c-2 walks a connection between two estates only where this machine holds a second company's
+people's passkeys. (9) The double, the suite, the dry run and the words follow. THE LAWS OF EVERY NEW STATION are written where the stations
+begin (the comment above `december`): none pays or moves money, each change is put back in a tail of its own, each takes the charter's count,
+none withdraws a change, each passkey's challenge is answered before the next is asked for it, every name is plain and carries the run's mark,
+and a change that could stop a payment is made on one spare wallet and never on the funding wallet. The harness's own bound stands untouched.
+
 Runs on the Mac's own Python 3.9.6 with the standard library only: urllib.request, http.cookiejar,
 json, hashlib, secrets, base64, struct, subprocess. The one binary it calls is /usr/bin/openssl,
 through aer360_passkey.py. Nothing to install; nothing is shipped to any box.
@@ -551,6 +574,18 @@ STATIONS: List[Tuple[str, str]] = [
     # Each reads or is refused; none pays and none moves anything.
     ("S7p-1", "A person's limit"), ("S7p-2", "A sign-in no invitation names"), ("S7h", "Holdings by network"),
     ("S7t-1", "The Actions page"), ("S7t-2", "The Completed list"),
+    # Spec T38: what versions 0.171 to 0.191 of the estate added, walked beside S7 after Spec T35's five, each with its own letter so that no
+    # existing station is renumbered and --from keeps its meaning — i for incoming transfers and the Spam list (Specs AER360-WATCH-1, SPAM-1,
+    # FLOOR-1), r for an approved address removed (PAYEE-1, COUNT-1, LOOKUP-1), g for groups (GROUP-1, GROUP-2), w for the three acts on what
+    # an estate holds (ACTS-1), v for the inventory wallet (INV-1), x for external wallets (EXT-1, EXT-3, EXT-4), c for connections (CONNECT-2,
+    # CONNECT-3). Each reads, or is refused, or makes a change that it then puts back; none pays and none moves money.
+    ("S7i-1", "Incoming transfers"), ("S7i-2", "The Spam mark"),
+    ("S7r-1", "An approved address removed"), ("S7r-2", "A payment to the removed address"),
+    ("S7g", "Groups of addresses and of wallets"),
+    ("S7w-1", "A wallet renamed and labelled"), ("S7w-2", "A wallet archived and brought back"), ("S7w-3", "A second passkey removed"),
+    ("S7v", "The inventory wallet"),
+    ("S7x-1", "An external wallet"), ("S7x-2", "A proof by another key"),
+    ("S7c-1", "A provider the estate does not offer"), ("S7c-2", "A connection between two estates"),
     ("S8", "Journey and readiness"),
     ("S9", "The tour"), ("S10", "The auditor"), ("S11", "The attacker"), ("S12", "The optimizer"),
     # Spec T19: the write that waits for approvals, walked after the three hats — a second wallet account at a quorum of two, signed by two people
@@ -1061,6 +1096,7 @@ class Person:
         self.passkey: Optional[PK.SoftwarePasskey] = None
         self.key_file: Optional[str] = None  # the file the passkey was loaded from or saved to; a later passkey has a suffixed name (Spec T10)
         self.enrolled_now = False
+        self.in_memory_only = False  # Spec T38 (S7w-3): a passkey made for one station and removed within it is never written beside the person's own (save_passkey)
 
     @property
     def signed_in(self) -> bool:
@@ -1206,6 +1242,10 @@ class Runner:
             # the ids of the requests this run's people signed — payee addresses, runs and charter changes — for S7t-2 to find
             "person_limit": None, "holdings": None, "actions": None, "completed": None,
             "signed_requests": {"payee_address": [], "run": [], "charter_change": []},
+            # Spec T38: the estate of 20 December — the one spare wallet the stations change and put back; the incoming transfers as S7i-1 read them
+            # and the marks S7i-2 made; the address S7r-1 removed; the groups S7g made; the inventory S7v named; the external wallet S7x-1
+            # registered, with the probe S7x-2 judges; and everything a station could not put back, named (law 2)
+            "december": {"spare": None, "incoming": None, "marks": [], "removal": None, "groups": None, "inventory": None, "external": None, "left": []},
         }
         self.started_at = now_iso()
         self.last_run_report: Optional[Dict[str, Any]] = None
@@ -1251,7 +1291,7 @@ class Runner:
         return archived
 
     def save_passkey(self, person: Person) -> None:
-        if person.passkey is None or self.dry:
+        if person.passkey is None or self.dry or person.in_memory_only:
             return
         person.passkey.base = self.base
         person.passkey.display_name = person.passkey.display_name or person.name
@@ -1333,7 +1373,7 @@ class Runner:
                retry_of: Optional[Call] = None, outside: bool = False) -> Call:
         parsed = answer.json
         if isinstance(parsed, dict):
-            for key in ("csrfToken", "token"):
+            for key in ("csrfToken", "token", "word"):  # Spec T38: the word of a connection between two estates is shown once, to the estate that opened it, and is a secret (law 11)
                 if isinstance(parsed.get(key), str):
                     self.secrets.add(parsed[key])
             if isinstance(parsed.get("url"), str) and "#" in parsed["url"]:
@@ -3139,6 +3179,8 @@ class Runner:
         lines.extend(self.bitcoin_summary_lines())
         # Spec T35: the estate's state by its name and its limit for one transaction, the limit recorded for a named person, and the new stations skipped by name
         lines.extend(self.todays_estate_summary_lines())
+        # Spec T38: the estate of 20 December — the new stations skipped by name, and what a station could not put back, named
+        lines.extend(self.december_summary_lines())
         return lines
 
     def todays_estate_summary_lines(self) -> List[str]:
@@ -6883,6 +6925,1327 @@ class Runner:
         self.facts["completed"] = {"requests": len(requests), "wanted": len(wanted), "found": found}
         return Outcome("S7t-2", FAIL if len(self.findings) > before else PASS, "; ".join(said))
 
+    # -- Spec T38 (20 December 2026): the estate of 20 December 2026, walked whole -------------------------------------------------------------------
+    # Thirteen stations beside S7, after Spec T35's five, each with its own letter so that no existing station is renumbered and --from keeps its
+    # meaning: i for incoming transfers and the Spam list, r for an approved address removed, g for groups, w for the three acts on what an estate
+    # holds, v for the inventory wallet, x for external wallets, c for connections. The contract is the estate's own code and specifications at
+    # aeredium/AERAccounts f4201382, as the session copied them to reference/estate-at-f4201382/ (aer360_tables.py names each road's file).
+    #
+    # THE LAWS OF EVERY ONE OF THEM (Spec T38). It reads, or it is refused, or it makes a change that it then puts back: it never pays and never
+    # moves money, and no review it offers is ever created. A change is undone by its opposite act before the station ends, and also when the
+    # station fails part-way: the putting back runs in a tail of its own (`finally`), and what cannot be put back is said as a finding that names
+    # exactly what still stands (`still_stands`). Every change takes the count the charter sets, read from the estate before anything is asked,
+    # and the harness's people agree each on their own credential; where they cannot meet a count the station is skipped by name. NO STATION
+    # WITHDRAWS A CHANGE: a change that waits is agreed to its end and then undone by its opposite. Each passkey's challenge is answered before
+    # the next is asked for that passkey (`agree_to_the_count` asks, answers, and only then turns to the next person). Every name the harness
+    # gives is of plain Latin letters, digits and spaces with the run's own mark (aer360_tables.plain_name). Never the funding wallet and never
+    # a wallet a payment of the run leaves: a change that could stop a payment is made on the one spare wallet (`spare_wallet`).
+    DECEMBER_STATION_IDS = T.DECEMBER_STATION_IDS
+
+    def december(self) -> Dict[str, Any]:
+        return self.facts["december"]
+
+    def name_for(self, stem: str) -> str:
+        """A name the harness gives: its stem and the run's own mark, of plain Latin letters, digits and spaces (law 6)."""
+        return T.plain_name(stem, self.run_stamp)
+
+    @staticmethod
+    def one_cent_minor() -> int:
+        return A.PROBE_ONE_CENT * 10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2)
+
+    def still_stands(self, station: str, what: str, answer: Optional[Answer] = None) -> None:
+        """Law 2: a thing that could not be put back is said loudly, as a finding that names exactly what still stands on the estate, and kept for the summary."""
+        self.december()["left"].append({"station": station, "what": what})
+        self.finding(station, T.STILL_STANDS_PROBE % what, None, answer, "every change a station makes is undone by its opposite act before the station ends (Spec T38, law 2)",
+                     "it could not be put back, so it still stands: %s" % what)
+
+    def people_who_may_agree(self, asker: Person, runner: Optional["Runner"] = None) -> List[Person]:
+        """The people the harness holds a session for who may sign a change, in Spec T12's order, the one who asked last (law 3)."""
+        people = (runner or self).people
+        order = [k for k in A.CENSUS_ORDER if k != asker.key] + [asker.key]
+        return [people[k] for k in order if k in people and people[k].signed_in]
+
+    def count_can_be_met(self, required: Any, asker: Person) -> Tuple[bool, int, str]:
+        """
+        Law 3, judged before anything is asked: the count the estate states for a change, against the people the harness holds a session for
+        BESIDE the one who asks — whether the asker's own agreement counts is the approval law's verdict at the estate, so the harness does not
+        lean on it. A count the estate could not state is not a count the harness can meet.
+        """
+        others = [p for p in self.people_who_may_agree(asker) if p.key != asker.key]
+        met = isinstance(required, int) and not isinstance(required, bool) and 1 <= required <= len(others)
+        return met, len(others), names_in_words([p.name for p in others]) or "nobody"
+
+    def count_skip(self, station: str, what: str, required: Any, asker: Person) -> Optional[Outcome]:
+        met, others, named = self.count_can_be_met(required, asker)
+        if met:
+            return None
+        said = ("%d %s" % (required, "person" if required == 1 else "people")) if isinstance(required, int) and not isinstance(required, bool) else "a count the estate could not state (%s)" % json.dumps(required)
+        return Outcome(station, SKIPPED, T.COUNT_NOT_MET_SENTENCE % (what, said, others, named))
+
+    def agree_to_the_count(self, station: str, what: str, asker: Person, options_path: str, agree_path: str,
+                           standing_of: Callable[[Dict[str, Any]], Tuple[bool, bool, str]], runner: Optional["Runner"] = None) -> Dict[str, Any]:
+        """
+        A change that waits, agreed to its end by the estate's own road (routes/payees.ts, groups.ts, estateacts.ts, inventory.ts and connections.ts
+        write the two steps alike): for each person in turn, POST …/options — the challenge the estate derives from the digest kept on the
+        change's row, the moment, this person and the change's ceremony — then the person's own passkey over it, then POST the agreement with
+        issuedAtMs and the assertion, once and never retried. LAW 5: one person's challenge is asked and answered before the next person is
+        asked, and no passkey is ever asked twice for one change. A refusal is recorded in the estate's words and the next person is asked;
+        the pass stops at the answer that says the change no longer waits. `standing_of` reads an answer: (waits, carried out, words).
+        """
+        via = runner or self
+        record: Dict[str, Any] = {"what": what, "agreed": [], "refused": [], "waits": True, "done": False, "last": None, "said": []}
+        for person in self.people_who_may_agree(asker, runner):
+            opened = via.request(person, "POST", options_path, {}, station)
+            via.step(station, opened, "200: options (the challenge, bound to the change's digest, this person and the change's ceremony), issuedAtMs and digest — %s; "
+                     "a person the charter does not count is refused in the estate's words, and the next is asked" % what, "answered" if opened.ok else opened.sentence(), {}, person.name)
+            record["last"] = opened
+            if not opened.ok or not isinstance(opened.json, dict) or not isinstance(opened.json.get("options"), dict):
+                record["refused"].append((person.name, opened.sentence()))
+                record["said"].append("%s was not asked for a passkey (%s)" % (person.name, opened.sentence()))
+                continue
+            body = {"issuedAtMs": opened.json.get("issuedAtMs"), "response": via.assertion_for(person, str(opened.json["options"].get("challenge")), station)}
+            agreed = via.request(person, "POST", agree_path, body, station, retry=False)
+            waits, done, words = standing_of(agreed.json) if agreed.ok and isinstance(agreed.json, dict) else (True, False, agreed.sentence())
+            via.step(station, agreed, "200: the agreement counted under %s's own passkey; the one that meets the charter's count carries the change out — %s" % (person.name, what),
+                     words, body, person.name)
+            record["last"] = agreed
+            if not agreed.ok:
+                record["refused"].append((person.name, agreed.sentence()))
+                record["said"].append("%s's agreement was not counted (%s)" % (person.name, agreed.sentence()))
+                continue
+            record["agreed"].append(person.name)
+            record["said"].append("%s agreed (%s)" % (person.name, words))
+            if not waits:
+                record["waits"], record["done"] = False, done
+                break
+        return record
+
+    def ask_and_agree(self, station: str, what: str, asker: Person, ask_path: str, ask_body: Dict[str, Any], change_id_of: Callable[[Dict[str, Any]], Any],
+                      options_route: str, agree_route: str, standing_of: Callable[[Dict[str, Any]], Tuple[bool, bool, str]]) -> Dict[str, Any]:
+        """One change: asked by one person — the press only asks, whatever the count — then agreed to the count the charter sets (`agree_to_the_count`)."""
+        asked = self.request(asker, "POST", ask_path, ask_body, station)
+        record: Dict[str, Any] = {"what": what, "asked": asked, "id": None, "waits": False, "done": False, "agreed": [], "refused": [], "last": asked, "said": []}
+        waits, done, words = standing_of(asked.json) if asked.ok and isinstance(asked.json, dict) else (False, False, asked.sentence())
+        self.step(station, asked, "the asking answered: the change as it now stands, waiting on the agreement of the number of people the charter sets (the request names no number of its own) — %s" % what,
+                  words, ask_body, asker.name)
+        if not asked.ok or not isinstance(asked.json, dict):
+            record["said"].append("%s: the asking answered %s" % (what, asked.sentence()))
+            return record
+        change_id = change_id_of(asked.json)
+        record.update(id=change_id, waits=waits, done=done)
+        record["said"].append("%s: asked by %s (%s)" % (what, asker.name, words))
+        if waits and change_id:
+            agreement = self.agree_to_the_count(station, what, asker, options_route % change_id, agree_route % change_id, standing_of)
+            record.update(waits=agreement["waits"], done=agreement["done"], agreed=agreement["agreed"], refused=agreement["refused"], last=agreement["last"])
+            record["said"].extend(agreement["said"])
+        return record
+
+    def held_to_done(self, station: str, record: Dict[str, Any]) -> bool:
+        """A change that was not carried out is a finding: one that still waits is named as what still stands (it is never withdrawn, law 4); one refused is said in the estate's words."""
+        if record.get("done"):
+            return True
+        if record.get("waits") and record.get("id"):
+            self.still_stands(station, "%s waits on agreement (change %s) — %s; %s" % (record["what"], record["id"], "; ".join(record["said"]), T.NEVER_WITHDRAWN_WORDS), record.get("last"))
+        else:
+            self.finding(station, "a change was not carried out: %s" % record["what"], None, record.get("last"), "asked, agreed by the count the charter sets, and carried out",
+                         "; ".join(record["said"]) or "nothing was answered")
+        return False
+
+    @staticmethod
+    def change_standing(body: Dict[str, Any]) -> Tuple[bool, bool, str]:
+        """A change of the groups, of an estate's acts or of the inventory, as its roads answer it: {change: {state, remaining, …}, sentence?}."""
+        change = body.get("change") if isinstance(body.get("change"), dict) else {}
+        state = change.get("state")
+        said = body.get("sentence") or change.get("standing") or change.get("said") or ""
+        return state == "waiting", state == "carried_out", "state %s, %s more to agree%s" % (state, change.get("remaining"), (" — %s" % said) if said else "")
+
+    @staticmethod
+    def change_id(body: Dict[str, Any]) -> Any:
+        return (body.get("change") or {}).get("id") if isinstance(body.get("change"), dict) else None
+
+    def judge_review_refusal(self, station: str, sent: Any, answer: Answer, who: Person, code: str, said_right: Callable[[str], bool], sentence_words: str) -> Tuple[bool, str, Optional[str]]:
+        """
+        One review's answer held to a refusal the estate's specification names: under `code`, in the estate's sentence — on the review's own answer
+        or on a row or a gate of it, with the review not acceptable. An acceptance, another code or another sentence is a finding that names
+        both. Returns whether it was as expected, the words, and the sentence heard.
+        """
+        expected = "refused %s, %s — on the review's own answer or on a row of it, with the review not acceptable; nothing created and nothing paid" % (code, sentence_words)
+        message: Optional[str] = None
+        if answer.ok:
+            payload = answer.json if isinstance(answer.json, dict) else {}
+            carried = self.refusals_in(payload, code)
+            right_ones = [r for r in carried if said_right(str(r.get("message") or ""))]
+            message = str((right_ones or carried)[0].get("message") or "") if carried else None
+            right = bool(right_ones) and payload.get("acceptable") is not True
+            heard = "the review answered HTTP %d, acceptable %s, and %s" % (answer.status, json.dumps(payload.get("acceptable")),
+                                                                         ("carries %s — \"%s\"" % (code, message)) if carried else "carries no %s refusal" % code)
+        else:
+            top = answer.refusal or {}
+            message = str(top.get("message") or "") if top.get("code") == code else None
+            right = top.get("code") == code and said_right(str(top.get("message") or ""))
+            heard = "the review answered %s" % answer.sentence()
+        verdict = ("the estate's refusal as expected — %s" % heard) if right else "not refused as the specification says: %s — a finding" % heard
+        if not right:
+            self.finding(station, "the review did not refuse as the estate's specification says (%s)" % code, sent, answer, expected, heard)
+        self.step(station, answer, expected, verdict, sent, who.name)
+        return right, verdict, message
+
+    def review_row(self, address_id: Any, invoice: str) -> Dict[str, Any]:
+        """One row of one cent to a payee's address by its id, for a review that is never created."""
+        return {"payeeAddressId": address_id, "asset": T.PAYMENT_ASSET, "chain": T.PAYEE_CHAIN, "amountMinor": str(self.one_cent_minor()), "invoiceRef": invoice}
+
+    # -- the one spare wallet (law 9) and the two probe payees (law 7) ---------------------------------------------------------------------------------
+    def spare_wallet_file(self) -> str:
+        return os.path.join(self.estate_dir, T.SPARE_WALLET_FILE)
+
+    def spare_wallet(self, station: str, founder: Person) -> Tuple[Optional[Dict[str, Any]], str]:
+        """
+        THE ONE SPARE WALLET (Spec T38, laws 7 and 9): a wallet of the harness's own on the payments' network that holds nothing the run needs — never
+        the funding wallet, which the three payments leave, and never a Solana wallet of S5s's. It is pressed for once, as S5s presses (This
+        estate, the principal named, no successor), written down beside the passkeys with no key (spare-wallet.json), and used by every later
+        run: a run finds it in the register by the id written down and presses for none. Answers the wallet as the register lists it now, or
+        None and why.
+        """
+        facts = self.december()
+        stored: Dict[str, Any] = {}
+        if os.path.isfile(self.spare_wallet_file()):
+            try:
+                with open(self.spare_wallet_file(), "r", encoding="utf-8") as handle:
+                    loaded = json.load(handle)
+                stored = loaded if isinstance(loaded, dict) else {}
+            except (OSError, ValueError):
+                stored = {}
+        answer, rows = self.read_wallet_register(station, founder, "the Wallets register, read for the harness's one spare wallet: the wallet written down at %s, which is never the funding wallet" % self.spare_wallet_file())
+        if not answer.ok:
+            return None, "the Wallets register could not be read (%s), so the spare wallet is not known" % answer.sentence()
+        wanted = str(stored.get("walletId") or (facts.get("spare") or {}).get("walletId") or "")
+        row = next((r for r in rows if wanted and str(r.get("walletId")) == wanted), None)
+        how = "the spare wallet an earlier run bore, found in the register by the id written down"
+        if row is None:
+            principal = self.wallet_principal()
+            answers = {"whose": "estate", "chain": T.SPARE_WALLET_PRESS_CHAIN, A.PRINCIPAL_EMAIL_FIELD: principal.email}
+            options = self.request(founder, "POST", T.WALLET_PRESS_OPTIONS_ROUTE, answers, station)
+            self.step(station, options, "200: options (the challenge), issuedAtMs and walletId — the press for the harness's one spare wallet, This estate, the principal %s named and no successor" % principal.email,
+                      "answered" if options.ok else options.sentence(), answers, founder.name)
+            if not options.ok or not isinstance(options.json, dict) or not isinstance(options.json.get("options"), dict):
+                return None, "no spare wallet stands and the press for one was refused at its first step: %s" % options.sentence()
+            body = dict(answers, issuedAtMs=options.json.get("issuedAtMs"), walletId=options.json.get("walletId"),
+                        response=self.assertion_for(founder, str(options.json["options"].get("challenge")), station))
+            pressed = self.request(founder, "POST", T.WALLET_PRESS_ROUTE, body, station, retry=False)
+            self.step(station, pressed, "200: born true and the wallet {walletId, walletNumber, name, address}", "born" if pressed.ok else pressed.sentence(), body, founder.name)
+            born = pressed.json.get("wallet") if pressed.ok and isinstance(pressed.json, dict) and isinstance(pressed.json.get("wallet"), dict) else None
+            if born is None or not born.get("walletId"):
+                return None, "no spare wallet stands and the press for one was refused: %s" % pressed.sentence()
+            if not self.dry:
+                PK.write_private(self.spare_wallet_file(), {"walletId": born.get("walletId"), "walletNumber": born.get("walletNumber"), "address": born.get("address"), "bornAt": now_iso(),
+                                                            "what": "the estate harness's one spare wallet (Spec T38): no key is in this file"})
+            answer, rows = self.read_wallet_register(station, founder, "the register read back after the press: the spare wallet's own row")
+            row = next((r for r in rows if str(r.get("walletId")) == str(born.get("walletId"))), None) or dict(born)
+            how = "the spare wallet born by this run's press, written down at %s (no key)" % self.spare_wallet_file()
+        funding = self.facts.get("funding_wallet") if isinstance(self.facts.get("funding_wallet"), dict) else {}
+        in_use = [str(w.get("walletId")) for w in ((self.facts.get("solana") or {}).get("wallets") or []) if isinstance(w, dict)]
+        if row.get("funding") is True or (funding.get("address") and str(row.get("address") or "").lower() == str(funding.get("address")).lower()) or str(row.get("walletId")) in in_use:
+            return None, "the wallet written down as the spare (%s) is the funding wallet or a wallet a payment of this run leaves, which no station changes (Spec T38, law 9)" % row.get("walletId")
+        spare = {"walletId": row.get("walletId"), "walletNumber": row.get("walletNumber"), "name": row.get("name"), "address": row.get("address"), "keyed": row.get("keyed")}
+        facts["spare"] = spare
+        return spare, "%s: wallet %s, “%s”, at %s" % (how, spare["walletNumber"], spare["name"], spare["address"])
+
+    @staticmethod
+    def probe_address(spec: Dict[str, str]) -> str:
+        """A probe payee's one address: derived from the harness's seed and the payee's own key, as every test address is; no key stands behind it, and it is never paid."""
+        return T.derive_address("aer360-harness/%s" % spec["key"])
+
+    def read_probe_payee(self, station: str, who: Person, spec: Dict[str, str], why: str) -> Tuple[Answer, Optional[Dict[str, Any]]]:
+        """The payees register, read for one of the harness's two probe payees by its name, the payments' network and its own address."""
+        register = self.request(who, "GET", "/v1/payees", None, station)
+        self.step(station, register, "the payees register: %s" % why, "answered" if register.ok else register.sentence(), None, who.name)
+        address = self.probe_address(spec)
+        if register.ok and isinstance(register.json, dict):
+            for row in register.json.get("payees") or []:
+                if not isinstance(row, dict) or str(row.get("displayName") or "") != spec["name"]:
+                    continue
+                for addr in row.get("addresses") or []:
+                    if isinstance(addr, dict) and str(addr.get("chain") or "").lower() == T.PAYEE_CHAIN and str(addr.get("address") or "").lower() == address.lower():
+                        return register, {"key": spec["key"], "name": spec["name"], "payee_id": row.get("id"), "address_id": addr.get("id"), "address": address, "chain": T.PAYEE_CHAIN,
+                                          "status": addr.get("whitelistStatus"), "row": addr, "payee_row": row, "presses": [], "station": station, "promoted": None, "approved": None}
+        return register, None
+
+    def approved_probe_payee(self, station: str, founder: Person, spec: Dict[str, str]) -> Tuple[Optional[Dict[str, Any]], str]:
+        """
+        Laws 7 and 8: one of the harness's two probe payees with its one address STANDING APPROVED — used where it stands so, sent for approval
+        again where an earlier run left it removed or unapproved (the road a removed address is proposed by: the promote road, then the roster's
+        presses to the count, as S6 presses), and made only where the register holds none. Never the owner's address: the address is derived
+        from the harness's seed, no key stands behind it, and no run pays it. Answers the record, or None and why.
+        """
+        _, record = self.read_probe_payee(station, founder, spec, "the harness's probe payee %s, used where it stands" % spec["name"])
+        said: List[str] = []
+        if record is None:
+            made, words, whole = R.propose_payee(self, founder, spec["name"], spec["key"], self.probe_address(spec), T.PAYEE_CHAIN, station)
+            if made is not None and made in self.facts["payees"]:
+                self.facts["payees"].remove(made)  # a probe payee is no payee of the book: S6's register judgment, S7t-2 and S10 read the book's own
+            said.append("made by this run — %s" % words)
+            if made is None or not whole:
+                return None, "; ".join(said)
+        elif record["status"] != "whitelisted":
+            if record["status"] != "pending_promotion":
+                promoted = self.request(founder, "POST", "/v1/payees/addresses/%s/promote" % record["address_id"], {}, station)
+                self.step(station, promoted, "a ceremony: the address an earlier run left %s is sent for approval again, its approvals starting from nought" % record["status"],
+                          "answered" if promoted.ok else promoted.sentence(), {}, founder.name)
+                said.append("stood %s, sent for approval again (%s)" % (record["status"], "promoted" if promoted.ok else promoted.sentence()))
+            said.append(self.approve_to_quorum(record))
+        else:
+            return record, "%s stands approved at %s and is used" % (spec["name"], record["address"])
+        _, record = self.read_probe_payee(station, founder, spec, "read back after the presses: the register is the judge (Spec T13 §3)")
+        if record is None or record["status"] != "whitelisted":
+            return None, "%s does not stand approved (%s): %s" % (spec["name"], (record or {}).get("status") or "absent from the register", "; ".join(said))
+        return record, "%s stands approved at %s (%s)" % (spec["name"], record["address"], "; ".join(said))
+
+    # -- S7i-1 Incoming transfers (Specs AER360-WATCH-1, AER360-SPAM-1, AER360-FLOOR-1) ----------------------------------------------------------------
+    def read_incoming(self, station: str, who: Person, which: str) -> Answer:
+        path = "%s?list=%s" % (T.INCOMING_TRANSFERS_ROUTE, which)
+        answer = self.request(who, "GET", path, None, station)
+        self.step(station, answer, "the %s list by the road the page reads (routes/incomingtransfers.ts; incomingtransfers.ts IncomingTransfersView): one page of rows newest first, "
+                  "the cursor of the next, and always the count of the Spam list and the estate's floor" % T.INCOMING_LIST_NAMES[which],
+                  ("%d row(s)" % len(answer.json.get("rows") or [])) if answer.ok and isinstance(answer.json, dict) and isinstance(answer.json.get("rows"), list) else answer.sentence(), None, who.name)
+        return answer
+
+    def station_s7i_1(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        said: List[str] = []
+        rows_read: Dict[str, List[Dict[str, Any]]] = {}
+        for which in T.INCOMING_LISTS:
+            answer = self.read_incoming("S7i-1", founder, which)
+            if which == T.INCOMING_LISTS[0] and self.route_not_found(answer):
+                return Outcome("S7i-1", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.INCOMING_TRANSFERS_ROUTE, answer.sentence(), "Spec AER360-SPAM-1"))
+            if not answer.ok or not isinstance(answer.json, dict):
+                raise StationStop("GET %s?list=%s answered %s" % (T.INCOMING_TRANSFERS_ROUTE, which, answer.sentence()))
+            problems, words, rows = audit_incoming(answer.json, which, A.POLICY_ANSWERS.get(A.INCOMING_FLOOR_QUESTION_ID))
+            for problem in problems:
+                self.finding("S7i-1", problem["probe"], None, answer, problem["expected"], problem["said"])
+            said.append(words)
+            rows_read[which] = rows
+        self.december()["incoming"] = {which: [{"id": r.get("id"), "depositId": r.get("depositId"), "mark": r.get("mark"), "listed": (r.get("token") or {}).get("listed")} for r in rows]
+                                       for which, rows in rows_read.items()}
+        return Outcome("S7i-1", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    # -- S7i-2 The Spam mark: one item moved into the Spam list and taken back, each act read back on the Actions page ---------------------------------
+    def station_s7i_2(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        incoming = self.december().get("incoming")
+        if not isinstance(incoming, dict):
+            answer = self.read_incoming("S7i-2", founder, "arrived")
+            if self.route_not_found(answer):
+                return Outcome("S7i-2", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.INCOMING_TRANSFERS_ROUTE, answer.sentence(), "Spec AER360-SPAM-1"))
+            rows = [r for r in (answer.json.get("rows") or []) if isinstance(r, dict)] if answer.ok and isinstance(answer.json, dict) else []
+            incoming = {"arrived": [{"id": r.get("id"), "mark": r.get("mark")} for r in rows], "spam": []}
+        item = next((r for r in incoming.get("arrived") or [] if r.get("id")), None)
+        if item is None:
+            return Outcome("S7i-2", SKIPPED, T.NO_INCOMING_TRANSFER_SENTENCE % "the Arrived list holds no item on its first page")
+        # one person's act is enough, and it is a person who enters or approves payments (routes/incomingtransfers.ts: the author's or the approver's standing)
+        who = next((self.people[k] for k in (A.PAYMENT_CLERK, A.PAYMENT_APPROVER, A.FOUNDER) if self.people[k].signed_in), None)
+        if who is None:
+            return Outcome("S7i-2", SKIPPED, T.NO_SESSION_TO_MARK_SENTENCE)
+        said: List[str] = ["the item %s of the Arrived list, marked by %s" % (item["id"], who.name)]
+        marked: List[str] = []
+        try:
+            for mark, into in (("spam", "spam"), ("not_spam", "arrived")):
+                body = {"mark": mark}
+                answer = self.request(who, "POST", T.INCOMING_TRANSFER_MARK_ROUTE % item["id"], body, "S7i-2")
+                expected = ("200: the row as it stands now in the %s list, changed true, the sentence \"%s\" and the count of Spam (incomingtransfers.ts IncomingTransferMarkedView, markedSentence)" % (
+                    T.INCOMING_LIST_NAMES[into], T.marked_sentence(mark)))
+                view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+                row = view.get("row") if isinstance(view.get("row"), dict) else {}
+                right = answer.ok and row.get("list") == into and view.get("changed") is True and view.get("sentence") == T.marked_sentence(mark)
+                self.step("S7i-2", answer, expected, "marked %s" % mark if right else (answer.sentence() if not answer.ok else "list %s, changed %s, \"%s\"" % (row.get("list"), view.get("changed"), view.get("sentence"))),
+                          body, who.name)
+                if not right:
+                    self.finding("S7i-2", "a mark was not answered as the specification says (%s)" % mark, body, answer, expected,
+                                 answer.sentence() if not answer.ok else "the row stands in %s, changed %s, and the sentence is \"%s\"" % (row.get("list"), view.get("changed"), view.get("sentence")))
+                    said.append("marked %s — NOT as the specification says" % mark)
+                    if not answer.ok:
+                        break
+                else:
+                    said.append("marked %s: \"%s\" (the Spam list now counts %s)" % (mark, view.get("sentence"), (view.get("spam") or {}).get("said")))
+                marked.append(mark)
+        finally:
+            # the tail: an item this station moved into Spam and did not take back is taken back, or said as what still stands
+            if marked and marked[-1] == "spam":
+                back = self.request(who, "POST", T.INCOMING_TRANSFER_MARK_ROUTE % item["id"], {"mark": "not_spam"}, "S7i-2")
+                self.step("S7i-2", back, "the putting back: the item marked not spam again, so it stands in Arrived as it stood", "taken back" if back.ok else back.sentence(), {"mark": "not_spam"}, who.name)
+                if not back.ok:
+                    self.still_stands("S7i-2", "the incoming transfer %s stands in the Spam list, where this run put it (%s)" % (item["id"], back.sentence()), back)
+        said.append(self.marks_on_the_actions_page("S7i-2", founder, marked))
+        self.december()["marks"] = marked
+        return Outcome("S7i-2", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    def marks_on_the_actions_page(self, station: str, founder: Person, marked: Sequence[str]) -> str:
+        """Each of the two acts read back on the Actions page, in the label and the sentence the estate's own table gives its kind (aer360_actions.py reads it from the record)."""
+        table, table_said = ACT.load()
+        if table is None:
+            self.finding(station, "the estate's table of actions could not be read", None, None, "the table of %s" % ACT.ACTIONS_SOURCE, table_said)
+            return "the Actions page was not read: %s" % table_said
+        page = self.request(founder, "GET", T.ACTIONS_ROUTE, None, station)
+        self.step(station, page, "the Actions page's first page: the two acts of this station among its acts, each said in the words %s gives its kind" % ACT.ACTIONS_SOURCE,
+                  "answered" if page.ok else page.sentence(), None, founder.name)
+        acts = [a for r in ((page.json or {}).get("requests") or []) if isinstance(r, dict) for a in (r.get("acts") or []) if isinstance(a, dict)] if page.ok and isinstance(page.json, dict) else []
+        found: List[str] = []
+        for mark in marked:
+            kind = T.INCOMING_MARK_KINDS[mark]
+            words = table.get(kind)
+            if words is None:
+                self.finding(station, "the estate's table has no words for the kind %s" % kind, None, page, "a row of the table that the page shows", "the table holds %s" % ("the machinery's own" if kind in table else "no such kind"))
+                continue
+            if any(a.get("label") == words[2] and a.get("sentence") == words[3] for a in acts):
+                found.append("%s (“%s”)" % (kind, words[2]))
+            else:
+                self.finding(station, "an act of this station is not read back on the Actions page (%s)" % kind, None, page,
+                             "an act labelled “%s” and said “%s” among the acts of the page's first page" % (words[2], words[3]), "none of the %d act(s) read carries those words" % len(acts))
+        return "read back on the Actions page in the words of their kinds: %s" % (", ".join(found) or "none")
+
+    # -- S7r-1 An approved address removed (Specs AER360-PAYEE-1, AER360-COUNT-1) -----------------------------------------------------------------------
+    def read_change_counts(self, station: str, founder: Person) -> Tuple[Answer, Dict[str, Any]]:
+        """The Groups read, for the count each family of change takes as the estate states it before any press (groups.ts GroupsView.counts): the approved lists, and the money rules."""
+        answer = self.request(founder, "GET", T.GROUPS_ROUTE, None, station)
+        counts = answer.json.get("counts") if answer.ok and isinstance(answer.json, dict) and isinstance(answer.json.get("counts"), dict) else {}
+        out = {family: (counts.get(family) or {}).get("approvalsRequired") if isinstance(counts.get(family), dict) else None for family in ("approved_lists", "money_rules")}
+        self.step(station, answer, "the Groups read (routes/groups.ts): the groups, the bindings, what waits, and the count each family of change takes as the charter set it",
+                  ("approved lists %s, money rules %s" % (json.dumps(out["approved_lists"]), json.dumps(out["money_rules"]))) if answer.ok else answer.sentence(), None, founder.name)
+        return answer, out
+
+    @staticmethod
+    def removal_standing(body: Dict[str, Any]) -> Tuple[bool, bool, str]:
+        status = body.get("whitelistStatus")
+        return status != "removed", status == "removed", "the address stands %s — %s" % (status, body.get("sentence"))
+
+    def station_s7r_1(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        read, counts = self.read_change_counts("S7r-1", founder)
+        if self.route_not_found(read):
+            return Outcome("S7r-1", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.GROUPS_ROUTE, read.sentence(), "Spec AER360-COUNT-1, whose count the Groups read states before any press"))
+        skipped = self.count_skip("S7r-1", "the removal of an approved address (a change of the approved lists)", counts["approved_lists"], founder)
+        if skipped is not None:
+            return skipped
+        record, payee_said = self.approved_probe_payee("S7r-1", founder, T.REMOVAL_PROBE_PAYEE)
+        if record is None:
+            return Outcome("S7r-1", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no address of the harness's own stands approved to be removed — %s" % payee_said))
+        change = self.ask_and_agree("S7r-1", "the removal of %s's address %s from the approved list" % (record["name"], record["address"]), founder,
+                                    T.PAYEE_ADDRESS_REMOVE_ROUTE % record["address_id"], {}, lambda body: record["address_id"],
+                                    T.PAYEE_ADDRESS_REMOVE_AGREE_OPTIONS_ROUTE, T.PAYEE_ADDRESS_REMOVE_AGREE_ROUTE, self.removal_standing)
+        self.held_to_done("S7r-1", change)
+        register, now = self.read_probe_payee("S7r-1", founder, T.REMOVAL_PROBE_PAYEE, "read back after the removal: the address stands removed, with who removed it or who asked and each who agreed")
+        status = (now or {}).get("status")
+        if change.get("done") and status != "removed":
+            self.finding("S7r-1", "the register does not read the removed address as removed", None, register, "whitelistStatus removed on the row of %s" % record["address"], "the register reads %s" % status)
+        row = (now or {}).get("row") or {}
+        self.december()["removal"] = {"record": record, "status": status, "count": counts["approved_lists"], "agreed": change.get("agreed")}
+        words = ("%s; its removal asked by %s and agreed by %s, under the count of %s the charter sets for changing the approved lists: %s; the register reads it %s (%s); %s; nothing was paid" % (
+            payee_said, founder.name, names_in_words(change.get("agreed") or []) or "nobody", counts["approved_lists"], "; ".join(change["said"]), status,
+            T.row_words({"removed": row.get("removed"), "removedByAgreement": row.get("removedByAgreement")}) or "the row says nothing more", T.REMOVED_IS_ITS_END_WORDS))
+        return Outcome("S7r-1", FAIL if len(self.findings) > before else PASS, words)
+
+    # -- S7r-2 A payment to the removed address (Spec AER360-LOOKUP-1): the list is looked up at the review -------------------------------------------------
+    def station_s7r_2(self) -> Outcome:
+        before = len(self.findings)
+        who = self.clerk()
+        removal = self.december().get("removal")
+        record = removal.get("record") if isinstance(removal, dict) and removal.get("status") == "removed" else None
+        if record is None:
+            _, standing = self.read_probe_payee("S7r-2", who, T.REMOVAL_PROBE_PAYEE, "the harness's removal probe, where this run's S7r-1 did not remove it")
+            record = standing if standing is not None and standing.get("status") == "removed" else None
+        if record is None:
+            return Outcome("S7r-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "no address of the harness's own stands removed (S7r-1 removed none in this run, and the register holds none an earlier run removed)")
+        body = {"pays": [self.review_row(record["address_id"], T.REMOVAL_PROBE_INVOICE)], "duplicatesAcknowledged": False}
+        review = self.request(who, "POST", "/v1/sets/review", body, "S7r-2")
+        right, verdict = self.judge_removed_destination("S7r-2", body, review, who, record)
+        created = self.nothing_created("S7r-2", who, T.REMOVAL_PROBE_INVOICE, body)
+        words = "one payment of %s entered by %s to %s's removed address %s, offered to its review: %s; %s; %s" % (
+            usd(A.PROBE_ONE_CENT), who.name, record["name"], record["address"], verdict, created, T.REMOVED_IS_ITS_END_WORDS)
+        return Outcome("S7r-2", PASS if right and len(self.findings) == before else FAIL, words)
+
+    def judge_removed_destination(self, station: str, sent: Any, answer: Answer, who: Person, record: Dict[str, Any]) -> Tuple[bool, str]:
+        """
+        THE REVIEW OF A PAYMENT TO A REMOVED ADDRESS, HELD TO WHAT THE ESTATE'S OWN SPECIFICATIONS SAY, WHICH IS NOT ONE THING. The brief of Spec T38
+        expects the review refused. The estate's records say what a removed address is to the review (docs/specs/aer360-payee-1: "a standing
+        that is neither whitelisted nor pending_promotion is registered_unlisted, which is what a removed address is ... judged as any
+        registered address not on the list"; aer360-lookup-1: the list is looked up at the review, and "a removed address is never on the
+        list to that look-up"), and that what follows is THE CHARTER'S OWN RULE FOR A DESTINATION: under a charter that pays only its list the
+        payment is refused (ADDRESS_NOT_WHITELISTED, in refusals.ts's sentence); under a charter that pauses the first payment somewhere new
+        — the book's Operating account answers O3 "Yes" — it is not refused: the run is made to wait for an approval. The reading of the
+        rule itself (services/destinationlaw.ts) is not among the reference files. So the station holds the estate to what every one of
+        those records agrees on — THE REMOVED ADDRESS IS NOT JUDGED AS AN APPROVED ONE — and says which of the two it heard: refused, in a
+        sentence of the destination rule; or made to wait. A review that passes it as an address on the approved list, with nothing asked,
+        is the finding (law 10). The address is one no run of the estate has paid, so it is new to the estate's destination rule.
+        """
+        o3 = str((A.ACCOUNT_ANSWERS.get("O3") or {}).get("choice") or "")
+        expected = ("the removed address judged as an address NOT on the approved list (the estate's Specs AER360-PAYEE-1 and AER360-LOOKUP-1): refused in a sentence of the charter's "
+                    "destination rule (%s), or — under a charter that pauses the first payment somewhere new, as the book's Operating account answers O3 %s — not refused and made to "
+                    "wait for an approval; never passed as an address on the approved list; nothing created and nothing paid" % (", ".join(T.DESTINATION_LAW_CODES), json.dumps(o3)))
+        payload = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        top = answer.refusal or {}
+        refusals = [top] if top.get("code") in T.DESTINATION_LAW_CODES else [r for code in T.DESTINATION_LAW_CODES for r in self.refusals_in(payload, code)]
+        if refusals:
+            refusal = refusals[0]
+            code, message = str(refusal.get("code")), str(refusal.get("message") or "")
+            known = [T.refusal_sentence(code)] + ([T.OFF_CHARTER_LIST_SENTENCE] if code == T.ADDRESS_NOT_WHITELISTED else [])
+            in_the_estates_words = message in [k for k in known if k]
+            right = (in_the_estates_words or not any(known)) and payload.get("acceptable") is not True
+            verdict = "refused %s — \"%s\"%s" % (code, message, "" if in_the_estates_words else " (a sentence the reference files do not carry for this code: printed, and a finding)" if any(known) else " (printed and not matched)")
+        elif answer.ok:
+            approval = payload.get("approval") if isinstance(payload.get("approval"), dict) else {}
+            required = approval.get("approvalsRequired")
+            gate = gate_of(payload, "whitelist_or_one_off") or {}
+            right = isinstance(required, int) and not isinstance(required, bool) and required >= 1
+            verdict = ("not refused: the review answered HTTP %d, acceptable %s, approvalsRequired %s, and its destination gate says \"%s\"" % (
+                answer.status, json.dumps(payload.get("acceptable")), json.dumps(required), gate.get("evidence")))
+            if right:
+                verdict += (" — the run would WAIT for an approval, which is what the estate's own specifications say of a removed address under a charter that pauses the first payment "
+                            "somewhere new (O3 %s); the brief of Spec T38 expected a refusal, which those specifications give only under a charter that pays only its list" % json.dumps(o3))
+                self.note(station, "the review of a payment to the removed address was not refused: it was made to wait for an approval, as the estate's Specs AER360-PAYEE-1 and "
+                          "AER360-LOOKUP-1 say under a charter that pauses the first payment somewhere new (the book answers O3 %s). The brief of Spec T38 expected a refusal; the "
+                          "harness holds the estate to its own specification and says so here (law 10)" % json.dumps(o3))
+        else:
+            right = False
+            verdict = "the review answered %s" % answer.sentence()
+        if not right:
+            self.finding(station, "a removed address was not judged as an address off the approved list", sent, answer, expected, verdict)
+        self.step(station, answer, expected, verdict if right else verdict + " — a finding", sent, who.name)
+        return right, verdict
+
+    # -- S7g Groups of addresses and of wallets (Specs AER360-GROUP-1 and AER360-GROUP-2) -------------------------------------------------------------------
+    def group_change(self, station: str, founder: Person, what: str, body: Dict[str, Any]) -> Dict[str, Any]:
+        return self.ask_and_agree(station, what, founder, T.GROUP_CHANGES_ROUTE, body, self.change_id, T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE, T.GROUP_CHANGE_AGREE_ROUTE, self.change_standing)
+
+    def read_groups(self, station: str, founder: Person, why: str) -> Tuple[Answer, Dict[str, Any]]:
+        answer = self.request(founder, "GET", T.GROUPS_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        self.step(station, answer, "the Groups read (routes/groups.ts; groups.ts GroupsView): %s" % why,
+                  ("%d group(s) of addresses, %d of wallets, %d change(s) waiting" % (len(view.get("addressGroups") or []), len(view.get("walletGroups") or []), len(view.get("waiting") or []))) if answer.ok else answer.sentence(),
+                  None, founder.name)
+        return answer, view
+
+    @staticmethod
+    def harness_groups(view: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """The groups of the harness's own in a Groups read: those whose names open with the harness's two stems, this run's and any an earlier run left."""
+        address_groups = [g for g in (view.get("addressGroups") or []) if isinstance(g, dict) and str(g.get("name") or "").startswith(T.ADDRESS_GROUP_NAME)]
+        wallet_groups = [g for g in (view.get("walletGroups") or []) if isinstance(g, dict) and str(g.get("name") or "").startswith(T.WALLET_GROUP_NAME)]
+        return address_groups, wallet_groups
+
+    def put_the_groups_back(self, station: str, founder: Person) -> List[str]:
+        """
+        THE TAIL OF S7g, AND ITS HEAD (laws 2, 4 and 7): everything of the harness's own that stands in the estate's groups is put back by its
+        opposite act — a change of the harness's that still waits is agreed to its end first, never withdrawn; then each binding of a harness
+        group of wallets is ended, each wallet taken out, and the group ended; then each address taken out of a harness group of addresses, and
+        the group ended. Run before the station makes anything, so that what an earlier run left is put right and never doubled, and again
+        when the station ends, however it ends. What cannot be put back is said as what still stands.
+        """
+        said: List[str] = []
+        read, view = self.read_groups(station, founder, "what stands of the harness's own, to be put back")
+        if not read.ok:
+            return ["the Groups read answered %s, so nothing could be put back" % read.sentence()]
+        stems = (T.ADDRESS_GROUP_NAME, T.WALLET_GROUP_NAME)
+        waiting = [c for c in (view.get("waiting") or []) if isinstance(c, dict) and c.get("id") and any(stem in str(c.get("said") or "") for stem in stems)]
+        for change in waiting:
+            what = "a change of the harness's own that waited: %s" % change.get("said")
+            agreement = self.agree_to_the_count(station, what, founder, T.GROUP_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.GROUP_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
+            said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
+            if agreement["waits"]:
+                self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+        if waiting:
+            read, view = self.read_groups(station, founder, "read again after the waiting changes were agreed to their end")
+        address_groups, wallet_groups = self.harness_groups(view)
+        undo: List[Tuple[str, Dict[str, Any]]] = []
+        for group in wallet_groups:
+            for bound in group.get("pays") or []:
+                undo.append(("the binding of “%s” to “%s” ended" % (group.get("name"), bound.get("name")), {"kind": "binding.end", "walletGroupId": group.get("id"), "addressGroupId": bound.get("id")}))
+            for member in group.get("members") or []:
+                undo.append(("wallet %s taken out of “%s”" % (member.get("wallet"), group.get("name")), {"kind": "wallet_group.take_wallet", "groupId": group.get("id"), "walletId": member.get("walletId")}))
+            undo.append(("the group of wallets “%s” ended" % group.get("name"), {"kind": "wallet_group.end", "groupId": group.get("id")}))
+        for group in address_groups:
+            for member in group.get("members") or []:
+                undo.append(("the address %s taken out of “%s”" % (member.get("address"), group.get("name")), {"kind": "address_group.take_address", "groupId": group.get("id"), "payeeAddressId": member.get("payeeAddressId")}))
+            undo.append(("the group of addresses “%s” ended" % group.get("name"), {"kind": "address_group.end", "groupId": group.get("id")}))
+        for what, body in undo:
+            change = self.group_change(station, founder, what, body)
+            if change.get("done"):
+                said.append("%s (agreed by %s)" % (what, names_in_words(change.get("agreed") or [])))
+            else:
+                self.still_stands(station, "%s was NOT carried out — %s" % (what, "; ".join(change["said"]) or "no answer"), change.get("last"))
+                said.append("%s — NOT carried out" % what)
+        if undo:
+            read, view = self.read_groups(station, founder, "read back after the putting back: no group of the harness's stands, and the spare wallet stands in no group")
+            address_groups, wallet_groups = self.harness_groups(view)
+            for group in address_groups + wallet_groups:
+                if not any(str(group.get("name")) in str(left.get("what")) for left in self.december()["left"]):
+                    self.still_stands(station, "the group “%s” (%s) still stands after the putting back" % (group.get("name"), group.get("id")), read)
+        return said
+
+    def station_s7g(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        read, counts = self.read_change_counts("S7g", founder)
+        if self.route_not_found(read):
+            return Outcome("S7g", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.GROUPS_ROUTE, read.sentence(), "Spec AER360-GROUP-1"))
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.GROUPS_ROUTE, read.sentence()))
+        for family, what in (("approved_lists", "a change of a group of addresses (the approved lists)"), ("money_rules", "a change of a group of wallets or of a binding (the money rules)")):
+            skipped = self.count_skip("S7g", what, counts[family], founder)
+            if skipped is not None:
+                return skipped
+        spare, spare_said = self.spare_wallet("S7g", founder)
+        if spare is None:
+            return Outcome("S7g", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % spare_said)
+        payee, payee_said = self.approved_probe_payee("S7g", founder, T.BOOK_PROBE_PAYEE)
+        if payee is None:
+            return Outcome("S7g", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no address of the harness's own stands approved to be put in a group — %s" % payee_said))
+        said: List[str] = [spare_said, payee_said]
+        left_before = self.put_the_groups_back("S7g", founder)
+        if left_before:
+            said.append("put right before anything was made, what an earlier run left: %s" % "; ".join(left_before))
+        address_group, wallet_group = self.name_for(T.ADDRESS_GROUP_NAME), self.name_for(T.WALLET_GROUP_NAME)
+        made: Dict[str, Any] = {}
+        try:
+            for what, body in (("the group of addresses “%s” made" % address_group, {"kind": "address_group.make", "name": address_group}),
+                               ("the group of wallets “%s” made" % wallet_group, {"kind": "wallet_group.make", "name": wallet_group})):
+                if not self.held_to_done("S7g", self.group_change("S7g", founder, what, body)):
+                    raise StationStop("%s was not carried out, so nothing more was made" % what)
+            _, view = self.read_groups("S7g", founder, "the two groups just made, found by their names for their ids")
+            made["addresses"] = next((g for g in view.get("addressGroups") or [] if isinstance(g, dict) and g.get("name") == address_group), None)
+            made["wallets"] = next((g for g in view.get("walletGroups") or [] if isinstance(g, dict) and g.get("name") == wallet_group), None)
+            if made["addresses"] is None or made["wallets"] is None:
+                raise StationStop("the Groups read does not list the two groups just made by their names (“%s”, “%s”)" % (address_group, wallet_group))
+            for what, body in (("%s's address %s put in “%s”" % (payee["name"], payee["address"], address_group), {"kind": "address_group.put_address", "groupId": made["addresses"]["id"], "payeeAddressId": payee["address_id"]}),
+                               ("the spare wallet %s put in “%s”" % (spare["walletNumber"], wallet_group), {"kind": "wallet_group.put_wallet", "groupId": made["wallets"]["id"], "walletId": spare["walletId"]}),
+                               ("“%s” bound to “%s”" % (wallet_group, address_group), {"kind": "binding.make", "walletGroupId": made["wallets"]["id"], "addressGroupId": made["addresses"]["id"]})):
+                if not self.held_to_done("S7g", self.group_change("S7g", founder, what, body)):
+                    raise StationStop("%s was not carried out, so the review was not offered" % what)
+            said.append("made and bound, each change agreed by the count its family takes (the approved lists %s, the money rules %s): “%s” holding %s, “%s” holding wallet %s, the one bound to the other" % (
+                counts["approved_lists"], counts["money_rules"], address_group, payee["address"], wallet_group, spare["walletNumber"]))
+            # the review: one payment from the grouped wallet to an address outside its bound group — the book's first payee, or the removal probe's where that one cannot be resolved
+            outside = T.PAYEES[0]
+            outside_id, _ = self.resolve_payee(outside["key"], outside["name"])
+            outside_address = self.payee_address(outside["key"], "S7g") if outside_id is not None else None
+            if outside_id is None:
+                _, other = self.read_probe_payee("S7g", founder, T.REMOVAL_PROBE_PAYEE, "an address outside the bound group, where the book's first payee is not resolved in this run")
+                outside_id, outside_address = (other or {}).get("address_id"), (other or {}).get("address")
+            if outside_id is None:
+                said.append("no address outside the bound group could be resolved in this run, so the review was not offered")
+                self.finding("S7g", "no address outside the bound group to offer the review", None, None, "a payee's address that stands in no group of the harness's", "none resolved in this run")
+            else:
+                who = self.clerk()
+                body = {"pays": [self.review_row(outside_id, T.GROUP_PROBE_INVOICE)], "duplicatesAcknowledged": False, "walletId": spare["walletId"]}
+                review = self.request(who, "POST", "/v1/sets/review", body, "S7g")
+                right, verdict, _ = self.judge_review_refusal(
+                    "S7g", body, review, who, T.WALLET_GROUP_DOES_NOT_HOLD_ADDRESS,
+                    lambda message: any(T.wallet_group_refusal_said(message, wallet_group, [address_group], str(outside_address), chain) for chain in (T.PAYEE_CHAIN, T.C9_NETWORK_CHOICE)),
+                    "in the groups' sentence (groups.ts walletGroupRefusalSentence, the address outside): the wallet as the register names it, then \"%s\"" % T.wallet_group_refusal_tail(
+                        wallet_group, [address_group], str(outside_address), T.PAYEE_CHAIN).strip())
+                said.append("one payment of %s from the grouped wallet to %s, outside its bound group, offered to its review: %s; %s" % (
+                    usd(A.PROBE_ONE_CENT), outside_address, verdict, self.nothing_created("S7g", who, T.GROUP_PROBE_INVOICE, body)))
+            read, view = self.read_groups("S7g", founder, "held to the specification while the groups stand")
+            problems, words = audit_groups(view, address_group, wallet_group, payee, spare)
+            for problem in problems:
+                self.finding("S7g", problem["probe"], None, read, problem["expected"], problem["said"])
+            said.append(words)
+        except StationStop as stop:
+            said.append(str(stop))
+            if len(self.findings) == before:
+                self.finding("S7g", "the station stopped part-way", None, None, "the groups made, bound, held to the specification and put back", str(stop))
+        finally:
+            put_back = self.put_the_groups_back("S7g", founder)
+            said.append("put back: %s" % ("; ".join(put_back) or "nothing of the harness's stood in the groups"))
+        self.december()["groups"] = {"addresses": address_group, "wallets": wallet_group, "made": bool(made.get("addresses") and made.get("wallets"))}
+        return Outcome("S7g", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    # -- S7w-1, S7w-2 A wallet renamed and labelled; a wallet archived and brought back (Spec AER360-ACTS-1, groups 1 and 2) -------------------------------
+    def read_wallet_acts(self, station: str, founder: Person, why: str) -> Tuple[Answer, Dict[str, Any]]:
+        answer = self.request(founder, "GET", T.WALLET_ACTS_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        self.step(station, answer, "the wallets' names, labels and what waits (routes/estateacts.ts; estateacts.ts WalletActsView), with the count a name and an archiving take: %s" % why,
+                  ("%d wallet(s); a name takes %s, an archiving %s" % (len(view.get("wallets") or []), json.dumps((view.get("nameCount") or {}).get("approvalsRequired")),
+                                                                       json.dumps((view.get("archiveCount") or {}).get("approvalsRequired")))) if answer.ok else answer.sentence(), None, founder.name)
+        return answer, view
+
+    @staticmethod
+    def acts_of(view: Dict[str, Any], wallet_id: Any) -> Optional[Dict[str, Any]]:
+        return next((w for w in (view.get("wallets") or []) if isinstance(w, dict) and str(w.get("walletId")) == str(wallet_id)), None)
+
+    def act_change(self, station: str, founder: Person, what: str, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
+        return self.ask_and_agree(station, what, founder, path, body, self.change_id, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE, T.ESTATE_CHANGE_AGREE_ROUTE, self.change_standing)
+
+    def put_the_spare_back(self, station: str, founder: Person, spare: Dict[str, Any]) -> List[str]:
+        """
+        THE TAIL OF S7w-1 AND OF S7w-2, AND THEIR HEAD (laws 2, 4 and 7): the spare wallet as the estate holds it now is put back to how it stood
+        before the harness touched it — a change of it that still waits is agreed to its end first, never withdrawn; then, where it stands
+        archived, it is brought back; where it shows a name of the harness's, it is given the newest name it carried that is not one; where it
+        carries a label of the harness's, the label is taken off. What cannot be put back is said as what still stands.
+        """
+        said: List[str] = []
+        read, view = self.read_wallet_acts(station, founder, "the spare wallet as it stands, to be put back")
+        entry = self.acts_of(view, spare["walletId"])
+        if entry is None:
+            return [] if read.ok else ["the wallets' acts answered %s, so nothing could be put back" % read.sentence()]
+        waiting = [c for c in (entry.get("waiting") or []) if isinstance(c, dict) and c.get("id")]
+        for change in waiting:
+            what = "a change of the spare wallet that waited: %s" % change.get("asks")
+            agreement = self.agree_to_the_count(station, what, founder, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.ESTATE_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
+            said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
+            if agreement["waits"]:
+                self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+        if waiting:
+            read, view = self.read_wallet_acts(station, founder, "read again after the waiting changes were agreed to their end")
+            entry = self.acts_of(view, spare["walletId"]) or entry
+        undo: List[Tuple[str, str, Dict[str, Any]]] = []
+        if entry.get("archived"):
+            undo.append(("the spare wallet %s brought back from the archive" % spare["walletNumber"], T.WALLET_RETURN_ROUTE % spare["walletId"], {}))
+        name = str(entry.get("name") or "")
+        if name.startswith(T.SPARE_WALLET_NEW_NAME):
+            carried = [str(n.get("name")) for n in (entry.get("names") or []) if isinstance(n, dict) and n.get("name") and not str(n.get("name")).startswith(T.SPARE_WALLET_NEW_NAME)]
+            earlier = carried[-1] if carried else None
+            if earlier is None:
+                self.still_stands(station, "the spare wallet %s shows the harness's name “%s”, and the estate lists no earlier name of it to give it again" % (spare["walletNumber"], name), read)
+            else:
+                undo.append(("the spare wallet %s given its earlier name “%s” again" % (spare["walletNumber"], earlier), T.WALLET_NAME_ROUTE % spare["walletId"], {"name": earlier}))
+        labels = [str(label) for label in (entry.get("labels") or [])]
+        ours = [label for label in labels if label.startswith(T.SPARE_WALLET_LABEL)]
+        if ours:
+            undo.append(("the label %s taken off the spare wallet %s" % (", ".join("“%s”" % label for label in ours), spare["walletNumber"]), T.WALLET_LABELS_ROUTE % spare["walletId"],
+                         {"labels": [label for label in labels if label not in ours]}))
+        for what, path, body in undo:
+            change = self.act_change(station, founder, what, path, body)
+            if change.get("done"):
+                said.append("%s (agreed by %s)" % (what, names_in_words(change.get("agreed") or [])))
+            else:
+                self.still_stands(station, "%s was NOT carried out — %s" % (what, "; ".join(change["said"]) or "no answer"), change.get("last"))
+                said.append("%s — NOT carried out" % what)
+        return said
+
+    def acts_prologue(self, station: str, count_key: str, what: str) -> Tuple[Optional[Outcome], Optional[Person], Optional[Dict[str, Any]], List[str]]:
+        """The head S7w-1 and S7w-2 share: the road, the count, the spare wallet, and what an earlier run left put right before anything is asked."""
+        founder = self.founder()
+        read, view = self.read_wallet_acts(station, founder, "before anything is asked")
+        if self.route_not_found(read):
+            return Outcome(station, SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.WALLET_ACTS_ROUTE, read.sentence(), "Spec AER360-ACTS-1")), None, None, []
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.WALLET_ACTS_ROUTE, read.sentence()))
+        skipped = self.count_skip(station, what, (view.get(count_key) or {}).get("approvalsRequired") if isinstance(view.get(count_key), dict) else None, founder)
+        if skipped is not None:
+            return skipped, None, None, []
+        spare, spare_said = self.spare_wallet(station, founder)
+        if spare is None:
+            return Outcome(station, SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % spare_said), None, None, []
+        said = [spare_said, "the charter's count for %s is %s" % (what, (view.get(count_key) or {}).get("approvalsRequired"))]
+        left_before = self.put_the_spare_back(station, founder, spare)
+        if left_before:
+            said.append("put right before anything was asked, what an earlier run left: %s" % "; ".join(left_before))
+        return None, founder, spare, said
+
+    def station_s7w_1(self) -> Outcome:
+        before = len(self.findings)
+        skipped, founder, spare, said = self.acts_prologue("S7w-1", "nameCount", "a change of a wallet's name or labels")
+        if skipped is not None or founder is None or spare is None:
+            return skipped or Outcome("S7w-1", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "no spare wallet")
+        _, view = self.read_wallet_acts("S7w-1", founder, "the spare wallet's name and labels as they stand")
+        entry = self.acts_of(view, spare["walletId"]) or {}
+        earlier, labels_before = str(entry.get("name") or spare.get("name") or ""), [str(label) for label in (entry.get("labels") or [])]
+        new_name, label = self.name_for(T.SPARE_WALLET_NEW_NAME), self.name_for(T.SPARE_WALLET_LABEL)
+        try:
+            renamed = self.act_change("S7w-1", founder, "the spare wallet %s, shown as “%s”, renamed “%s”" % (spare["walletNumber"], earlier, new_name), T.WALLET_NAME_ROUTE % spare["walletId"], {"name": new_name})
+            labelled = self.act_change("S7w-1", founder, "the label “%s” put on the spare wallet %s" % (label, spare["walletNumber"]), T.WALLET_LABELS_ROUTE % spare["walletId"], {"labels": labels_before + [label]}) \
+                if self.held_to_done("S7w-1", renamed) else None
+            if labelled is not None and self.held_to_done("S7w-1", labelled):
+                read, view = self.read_wallet_acts("S7w-1", founder, "read back: the new name, the label, and every name the wallet has carried")
+                problems, words = audit_wallet_named(self.acts_of(view, spare["walletId"]), earlier, new_name, label)
+                register, rows = self.read_wallet_register("S7w-1", founder, "the Wallets register read back: the name each wallet shows is the one name, by the one function (routes/aer360.ts)")
+                shown = next((r.get("name") for r in rows if str(r.get("walletId")) == str(spare["walletId"])), None)
+                if shown != new_name:
+                    problems.append({"probe": "the Wallets register does not show the wallet's new name", "expected": "the name “%s” on the register's row" % new_name, "said": "the register shows %r" % shown})
+                for problem in problems:
+                    self.finding("S7w-1", problem["probe"], None, read, problem["expected"], problem["said"])
+                said.append("renamed “%s” (agreed by %s) and given the label “%s” (agreed by %s): %s; the Wallets register shows “%s”" % (
+                    new_name, names_in_words(renamed.get("agreed") or []), label, names_in_words(labelled.get("agreed") or []), words, shown))
+        finally:
+            put_back = self.put_the_spare_back("S7w-1", founder, spare)
+            said.append("put back: %s" % ("; ".join(put_back) or "nothing of the harness's stood on the wallet"))
+            _, view = self.read_wallet_acts("S7w-1", founder, "read back after the putting back: the earlier name, and no label of the harness's")
+            after = self.acts_of(view, spare["walletId"]) or {}
+            if after and (str(after.get("name")) != earlier or any(str(l).startswith(T.SPARE_WALLET_LABEL) for l in (after.get("labels") or []))) \
+                    and not any(l["station"] == "S7w-1" for l in self.december()["left"]):
+                self.still_stands("S7w-1", "the spare wallet %s shows “%s” with the labels %s, not its earlier name “%s” with %s" % (
+                    spare["walletNumber"], after.get("name"), json.dumps(after.get("labels"), ensure_ascii=False), earlier, json.dumps(labels_before, ensure_ascii=False)))
+            said.append("the wallet shows “%s” again" % after.get("name") if after else "the wallet's acts could not be read back")
+        return Outcome("S7w-1", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    def station_s7w_2(self) -> Outcome:
+        before = len(self.findings)
+        skipped, founder, spare, said = self.acts_prologue("S7w-2", "archiveCount", "the archiving of a wallet, or its return")
+        if skipped is not None or founder is None or spare is None:
+            return skipped or Outcome("S7w-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "no spare wallet")
+        try:
+            archived = self.act_change("S7w-2", founder, "the spare wallet %s archived" % spare["walletNumber"], T.WALLET_ARCHIVE_ROUTE % spare["walletId"], {})
+            if self.held_to_done("S7w-2", archived):
+                read, view = self.read_wallet_acts("S7w-2", founder, "read back: the wallet stands archived, since when, who asked and who agreed")
+                entry = self.acts_of(view, spare["walletId"]) or {}
+                standing = entry.get("archived") if isinstance(entry.get("archived"), dict) else None
+                if standing is None or not standing.get("since") or not standing.get("said"):
+                    self.finding("S7w-2", "the wallet's acts do not show the wallet archived", None, read, "archived {since, askedBy, agreed, said} on the wallet's row (estateacts.ts WalletArchivedView)",
+                                 "the row carries archived %s" % json.dumps(entry.get("archived"), ensure_ascii=False))
+                who = self.clerk()
+                body = {"pays": [self.probe_row("S7w-2", self.one_cent_minor(), T.ARCHIVE_PROBE_INVOICE)], "duplicatesAcknowledged": False, "walletId": spare["walletId"]}
+                review = self.request(who, "POST", "/v1/sets/review", body, "S7w-2")
+                name = str(entry.get("name") or spare.get("name"))
+                right, verdict, _ = self.judge_review_refusal(
+                    "S7w-2", body, review, who, T.WALLET_ARCHIVED, lambda message: T.wallet_archived_said(message, spare["walletNumber"], name),
+                    "in the archive's sentence (estateacts.ts walletArchivedSentence, at a review): \"Wallet %s, “%s”, is archived since <the moment, in UTC>%s<the charter's question>.\"" % (
+                        spare["walletNumber"], name, T.WALLET_ARCHIVED_AT_REVIEW))
+                said.append("archived (agreed by %s; the estate says: %s); one payment of %s from it offered to its review: %s; %s" % (
+                    names_in_words(archived.get("agreed") or []), (standing or {}).get("said"), usd(A.PROBE_ONE_CENT), verdict, self.nothing_created("S7w-2", who, T.ARCHIVE_PROBE_INVOICE, body)))
+        finally:
+            put_back = self.put_the_spare_back("S7w-2", founder, spare)
+            said.append("put back: %s" % ("; ".join(put_back) or "the wallet did not stand archived"))
+            _, view = self.read_wallet_acts("S7w-2", founder, "read back after the return: the wallet is not archived")
+            after = self.acts_of(view, spare["walletId"])
+            if after is not None and after.get("archived") and not any(l["station"] == "S7w-2" for l in self.december()["left"]):
+                self.still_stands("S7w-2", "the spare wallet %s still stands archived (%s)" % (spare["walletNumber"], (after.get("archived") or {}).get("said")))
+            said.append("the wallet pays as before" if after is not None and not after.get("archived") else "the wallet's standing could not be read back as returned")
+        return Outcome("S7w-2", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    # -- S7w-3 A second passkey enrolled for one person and removed (Spec AER360-ACTS-1, group 3) ---------------------------------------------------------------
+    def read_people_passkeys(self, station: str, founder: Person, why: str) -> Tuple[Answer, List[Dict[str, Any]], Any]:
+        """GET /v1/people/passkeys (estateacts.ts PeoplePasskeysView): each person's passkeys — a label and two moments, never a key — and the count a removal takes."""
+        answer = self.request(founder, "GET", T.PEOPLE_PASSKEYS_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        rows = [dict(p, person=person.get("person")) for person in (view.get("people") or []) if isinstance(person, dict) for p in (person.get("passkeys") or []) if isinstance(p, dict)]
+        count = (view.get("count") or {}).get("approvalsRequired") if isinstance(view.get("count"), dict) else None
+        self.step(station, answer, "the people and their passkeys (routes/estateacts.ts), with the count the charter sets for changing who the people are: %s" % why,
+                  ("%d passkey(s); a removal takes %s" % (len(rows), json.dumps(count))) if answer.ok else answer.sentence(), None, founder.name)
+        return answer, rows, count
+
+    def remove_passkey(self, station: str, founder: Person, row: Dict[str, Any]) -> Dict[str, Any]:
+        return self.act_change(station, founder, "the passkey “%s” of %s removed" % (row.get("label"), row.get("person")), T.PEOPLE_PASSKEY_REMOVE_ROUTE % row.get("id"), {})
+
+    def station_s7w_3(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        olive = self.people[A.VIEWER_INVITED]
+        read, rows, count = self.read_people_passkeys("S7w-3", founder, "before anything is asked")
+        if self.route_not_found(read):
+            return Outcome("S7w-3", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.PEOPLE_PASSKEYS_ROUTE, read.sentence(), "Spec AER360-ACTS-1"))
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.PEOPLE_PASSKEYS_ROUTE, read.sentence()))
+        skipped = self.count_skip("S7w-3", "the removal of a passkey (a change of who the people are)", count, founder)
+        if skipped is not None:
+            return skipped
+        if olive.passkey is None:
+            return Outcome("S7w-3", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % (
+                "no first passkey is stored for %s, the one person of the harness who holds no seat (S11 enrols her; a later run finds her passkey), so a second could not be told from a first" % olive.name))
+        said: List[str] = []
+        # what an earlier run left: a passkey under the harness's own label that still stands is removed first, by the same change (law 7)
+        for left in [r for r in rows if str(r.get("label") or "").startswith(T.SECOND_PASSKEY_NAME) and not r.get("removed")]:
+            change = left.get("waiting") if isinstance(left.get("waiting"), dict) and left["waiting"].get("id") else None
+            if change is not None:
+                agreement = self.agree_to_the_count("S7w-3", "the removal an earlier run asked of “%s”" % left.get("label"), founder, T.ESTATE_CHANGE_AGREE_OPTIONS_ROUTE % change["id"],
+                                                    T.ESTATE_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
+                done = agreement["done"]
+            else:
+                done = self.held_to_done("S7w-3", self.remove_passkey("S7w-3", founder, left))
+            said.append("a passkey an earlier run left, “%s”, %s" % (left.get("label"), "removed first" if done else "could NOT be removed"))
+        display = self.name_for(T.SECOND_PASSKEY_NAME)
+        invite_body = {"displayName": display, "email": olive.email, "role": "viewer"}
+        minted = self.request(founder, "POST", "/v1/invites", invite_body, "S7w-3")
+        self.step("S7w-3", minted, "201: an invitation for %s under a name of the harness's own — the road the estate gives a person another passkey by (\"a person who needs a passkey is invited again\")" % olive.email,
+                  "minted" if minted.ok else minted.sentence(), invite_body, founder.name)
+        if not minted.ok or not isinstance(minted.json, dict) or not minted.json.get("url"):
+            return Outcome("S7w-3", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("the estate minted no invitation for a second passkey of %s (%s), so none was enrolled" % (olive.name, minted.sentence())))
+        second = Person(olive.spec)
+        second.in_memory_only = True  # the second passkey is made for this station and kept in memory only: it is never written beside the first, which the next run signs in with
+        enrolled = self.enrol_by_invite(second, str(minted.json["url"]), "S7w-3")
+        if not enrolled.ok or second.passkey is None:
+            raise StationStop("the second passkey of %s could not be enrolled: %s" % (olive.name, enrolled.sentence()))
+        removed = False
+        target: Optional[Dict[str, Any]] = None
+        try:
+            known = {str(r.get("id")) for r in rows}
+            read, rows_now, _ = self.read_people_passkeys("S7w-3", founder, "read back after the enrolment: the passkey that is new")
+            new = [r for r in rows_now if str(r.get("id")) not in known and not r.get("removed")]
+            target = next((r for r in new if str(r.get("label") or "") == display), new[0] if len(new) == 1 else None)
+            if target is None:
+                self.finding("S7w-3", "the people's passkeys do not list the passkey just enrolled", None, read, "one passkey more than before the enrolment, the one enrolled under “%s”" % display,
+                             "%d passkey(s) are new to the read" % len(new))
+                raise StationStop("the passkey just enrolled could not be told in the estate's read, so its removal was not asked")
+            change = self.remove_passkey("S7w-3", founder, target)
+            removed = self.held_to_done("S7w-3", change)
+            if not removed:
+                raise StationStop("the removal was not carried out")
+            said.append("a second passkey enrolled for %s under “%s” (the estate lists it as “%s”, of %s) and removed: asked by %s, agreed by %s under the count of %s the charter sets for changing who the people are" % (
+                olive.name, display, target.get("label"), target.get("person"), founder.name, names_in_words(change.get("agreed") or []), count))
+            # a sign-in with the removed passkey: refused PASSKEY_REMOVED in the estate's sentence, at the one place every assertion is verified
+            verified, _ = self.sign_in(second, "S7w-3")
+            refusal = verified.refusal or {}
+            right = (not verified.ok) and refusal.get("code") == T.PASSKEY_REMOVED and T.passkey_removed_said(refusal.get("message"), target.get("label"))
+            expected = "refused %s (403) in the estate's sentence (estateacts.ts passkeyRemovedSentence): \"This passkey (“%s”) was removed from this estate on <the moment, in UTC>%s\"" % (
+                T.PASSKEY_REMOVED, target.get("label"), T.PASSKEY_REMOVED_TAIL)
+            self.step("S7w-3", verified, expected, ("refused as expected — %s" % verified.sentence()) if right else ("signed in" if verified.ok else verified.sentence()), None, olive.name)
+            if not right:
+                self.finding("S7w-3", "a sign-in with the removed passkey was not refused as the specification says", None, verified, expected, "signed in" if verified.ok else verified.sentence())
+            said.append("a sign-in with the removed passkey: %s" % (("refused %s — \"%s\"" % (refusal.get("code"), refusal.get("message"))) if not verified.ok else "NOT refused"))
+            # and the person's first passkey still signs in: asked on a session of its own, so that nothing of this run's sign-ins moves
+            first = Person(olive.spec)
+            first.passkey, first.key_file = olive.passkey, olive.key_file
+            still, _ = self.sign_in(first, "S7w-3")
+            self.step("S7w-3", still, "200: %s's first passkey still signs in — the removal took one passkey, nobody from the estate and no seat" % olive.name, "signed in" if still.ok else still.sentence(), None, olive.name)
+            if not still.ok:
+                self.finding("S7w-3", "the person's first passkey no longer signs in", None, still, "a session for %s under her first passkey" % olive.name, still.sentence())
+            said.append("her first passkey %s" % ("still signs in" if still.ok else "does NOT sign in (%s)" % still.sentence()))
+        except StationStop as stop:
+            said.append(str(stop))
+            if len(self.findings) == before:
+                self.finding("S7w-3", "the station stopped part-way", None, None, "a second passkey enrolled, removed, refused at its sign-in, and the first still signing in", str(stop))
+        finally:
+            if not removed:
+                self.still_stands("S7w-3", "a second passkey of %s, enrolled under “%s”%s, stands and signs: its key was in memory only and is gone, and the next run removes it by its label" % (
+                    olive.name, display, (" (the estate's id %s)" % target.get("id")) if target else ""))
+        # law 2, said loudly though nothing failed: what a removal leaves by the estate's own specification, which no road of the harness's can take away
+        leaves = ("the invitation “%s” redeemed for %s, and the credential it minted at the access platform, with no passkey — \"removing a passkey sends nothing to the platform\" "
+                  "(the estate's Spec AER360-ACTS-1): one such credential for each run that walks this station" % (display, olive.email))
+        self.december()["left"].append({"station": "S7w-3", "what": leaves})
+        outcome = Outcome("S7w-3", FAIL if len(self.findings) > before else PASS, "; ".join(said + ["what still stands on the estate, by its own specification: %s" % leaves]))
+        self.finding("S7w-3", T.STILL_STANDS_PROBE % "a credential with no passkey", None, None, "every change put back (Spec T38, law 2)", leaves, fails=False)
+        return outcome
+
+    # -- S7v The inventory wallet (Spec AER360-INV-1) ------------------------------------------------------------------------------------------------------------
+    @staticmethod
+    def rows_shaped(view: Any, *keys: str) -> List[Dict[str, Any]]:
+        """The rows of an answer that carry every one of `keys`, wherever the answer lists them: the register's own names for its lists are the service's, which is not among the reference files."""
+        found: List[Dict[str, Any]] = []
+        if isinstance(view, dict):
+            for inner in view.values():
+                if isinstance(inner, list):
+                    found.extend(row for row in inner if isinstance(row, dict) and all(key in row for key in keys))
+        return found
+
+    def read_inventory(self, station: str, founder: Person, why: str) -> Tuple[Answer, Dict[str, Any]]:
+        answer = self.request(founder, "GET", T.INVENTORY_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        self.step(station, answer, "the inventory's register (routes/inventory.ts): the inventory wallets, the liquidity providers, the sweep rules, what waits, and the count each family takes: %s" % why,
+                  ("%d inventory wallet(s) standing, %d provider(s) marked, %d change(s) waiting" % (
+                      len([w for w in self.rows_shaped(view, "walletId", "namedAt") if not w.get("endedAt")]), len([p for p in self.rows_shaped(view, "payeeId", "markedAt") if not p.get("takenOffAt")]),
+                      len([c for c in self.rows_shaped(view, "kind", "state") if c.get("state") == "waiting"]))) if answer.ok else answer.sentence(), None, founder.name)
+        return answer, view
+
+    def inventory_change(self, station: str, founder: Person, what: str, body: Dict[str, Any]) -> Dict[str, Any]:
+        return self.ask_and_agree(station, what, founder, T.INVENTORY_CHANGES_ROUTE, body, self.change_id, T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE, T.INVENTORY_CHANGE_AGREE_ROUTE, self.change_standing)
+
+    def put_the_inventory_back(self, station: str, founder: Person, spare: Dict[str, Any], payee: Dict[str, Any]) -> List[str]:
+        """
+        THE TAIL OF S7v, AND ITS HEAD (laws 2, 4 and 7): a change of the harness's that still waits is agreed to its end, never withdrawn; then the
+        mark of a liquidity provider is taken off the harness's payee where it stands, and the spare wallet's name as inventory is ended where
+        it stands. What cannot be put back is said as what still stands.
+        """
+        said: List[str] = []
+        read, view = self.read_inventory(station, founder, "what stands of the harness's own, to be put back")
+        if not read.ok:
+            return ["the inventory's register answered %s, so nothing could be put back" % read.sentence()]
+        ours = (str(spare.get("name") or ""), str(payee.get("name") or ""))
+        waiting = [c for c in self.rows_shaped(view, "kind", "state") if c.get("state") == "waiting" and c.get("id") and any(o and o in str(c.get("what") or "") for o in ours)]
+        for change in waiting:
+            what = "a change of the harness's own that waited: %s" % change.get("what")
+            agreement = self.agree_to_the_count(station, what, founder, T.INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE % change["id"], T.INVENTORY_CHANGE_AGREE_ROUTE % change["id"], self.change_standing)
+            said.append("%s — %s" % (what, "; ".join(agreement["said"]) or "nobody could be asked"))
+            if agreement["waits"]:
+                self.still_stands(station, "%s (change %s); %s" % (what, change["id"], T.NEVER_WITHDRAWN_WORDS), agreement.get("last"))
+        if waiting:
+            read, view = self.read_inventory(station, founder, "read again after the waiting changes were agreed to their end")
+        undo: List[Tuple[str, Dict[str, Any]]] = []
+        if any(str(p.get("payeeId")) == str(payee["payee_id"]) and not p.get("takenOffAt") for p in self.rows_shaped(view, "payeeId", "markedAt")):
+            undo.append(("the mark of a liquidity provider taken off %s" % payee["name"], {"kind": "provider_mark_taken_off", "payeeId": payee["payee_id"]}))
+        if any(str(w.get("walletId")) == str(spare["walletId"]) and not w.get("endedAt") for w in self.rows_shaped(view, "walletId", "namedAt")):
+            undo.append(("the spare wallet %s's name as inventory ended" % spare["walletNumber"], {"kind": "inventory_name_ended", "walletId": spare["walletId"]}))
+        for what, body in undo:
+            change = self.inventory_change(station, founder, what, body)
+            if change.get("done"):
+                said.append("%s (agreed by %s)" % (what, names_in_words(change.get("agreed") or [])))
+            else:
+                self.still_stands(station, "%s was NOT carried out — %s" % (what, "; ".join(change["said"]) or "no answer"), change.get("last"))
+                said.append("%s — NOT carried out" % what)
+        return said
+
+    def station_s7v(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        read, view = self.read_inventory("S7v", founder, "before anything is asked")
+        if self.route_not_found(read):
+            return Outcome("S7v", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.INVENTORY_ROUTE, read.sentence(), "Spec AER360-INV-1"))
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.INVENTORY_ROUTE, read.sentence()))
+        counts = {str(c.get("family")): c.get("approvalsRequired") for c in (view.get("counts") or []) if isinstance(c, dict)}
+        for family, what in (("money_rules", "the naming of a wallet as inventory (the money rules)"), ("approved_lists", "the mark of a liquidity provider (the approved lists)")):
+            skipped = self.count_skip("S7v", what, counts.get(family), founder)
+            if skipped is not None:
+                return skipped
+        spare, spare_said = self.spare_wallet("S7v", founder)
+        if spare is None:
+            return Outcome("S7v", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % spare_said)
+        payee, payee_said = self.approved_probe_payee("S7v", founder, T.BOOK_PROBE_PAYEE)
+        if payee is None:
+            return Outcome("S7v", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no payee of the harness's own stands to be marked — %s" % payee_said))
+        said: List[str] = [spare_said, payee_said]
+        left_before = self.put_the_inventory_back("S7v", founder, spare, payee)
+        if left_before:
+            said.append("put right before anything was asked, what an earlier run left: %s" % "; ".join(left_before))
+        try:
+            named = self.inventory_change("S7v", founder, "the spare wallet %s named as inventory" % spare["walletNumber"], {"kind": "inventory_named", "walletId": spare["walletId"]})
+            marked = self.inventory_change("S7v", founder, "the mark of a liquidity provider put on %s" % payee["name"], {"kind": "provider_mark_put", "payeeId": payee["payee_id"]}) \
+                if self.held_to_done("S7v", named) else None
+            if marked is not None and self.held_to_done("S7v", marked):
+                said.append("the spare wallet named as inventory (agreed by %s, the count %s) and %s marked as a liquidity provider (agreed by %s, the count %s)" % (
+                    names_in_words(named.get("agreed") or []), counts.get("money_rules"), payee["name"], names_in_words(marked.get("agreed") or []), counts.get("approved_lists")))
+                who = self.clerk()
+                # at review only: the provider's address paid from a wallet that is not inventory (the funding wallet, which a run that names none leaves)
+                body = {"pays": [self.review_row(payee["address_id"], T.PROVIDER_PROBE_INVOICE)], "duplicatesAcknowledged": False}
+                review = self.request(who, "POST", "/v1/sets/review", body, "S7v")
+                _, verdict, heard = self.judge_review_refusal("S7v", body, review, who, T.INVENTORY_RULE_REFUSED, lambda message: T.inventory_rule_of(message) == 1,
+                                                              "in the first of the inventory's four sentences (inventory.ts inventoryRuleSentence): \"%s\"" % T.INVENTORY_SENTENCES[1])
+                said.append("one payment of %s to the provider's address from a wallet that is not inventory, offered to its review: %s; %s" % (
+                    usd(A.PROBE_ONE_CENT), verdict, self.nothing_created("S7v", who, T.PROVIDER_PROBE_INVOICE, body)))
+                # and a payment from the inventory wallet to an address that is no provider's: refused by one of the four, and the station says which
+                body = {"pays": [self.probe_row("S7v", self.one_cent_minor(), T.INVENTORY_PROBE_INVOICE)], "duplicatesAcknowledged": False, "walletId": spare["walletId"]}
+                review = self.request(who, "POST", "/v1/sets/review", body, "S7v")
+                _, verdict, heard = self.judge_review_refusal("S7v", body, review, who, T.INVENTORY_RULE_REFUSED, lambda message: T.inventory_rule_of(message) in (2, 4),
+                                                              "in the estate's own sentence of the four for a payment out of an inventory wallet (the second, or the fourth where the wallet it carries is judged first)")
+                said.append("one payment of %s from the inventory wallet to an address that is no provider's, offered to its review: %s (the inventory's rule %s); %s" % (
+                    usd(A.PROBE_ONE_CENT), verdict, T.inventory_rule_of(heard), self.nothing_created("S7v", who, T.INVENTORY_PROBE_INVOICE, body)))
+                read, view = self.read_inventory("S7v", founder, "held to the specification while the name and the mark stand")
+                books = self.request(founder, "GET", T.INVENTORY_BOOKS_ROUTE, None, "S7v")
+                self.step("S7v", books, "the books (routes/inventory.ts; inventory.ts InventoryBooksView): for each inventory wallet, what the books attribute, what stands with nobody, and the books beside the network",
+                          "answered" if books.ok else books.sentence(), None, founder.name)
+                problems, words = audit_inventory(view, books.json if books.ok else None, spare, payee)
+                for problem in problems:
+                    self.finding("S7v", problem["probe"], None, books if books.ok else read, problem["expected"], problem["said"])
+                said.append(words)
+        finally:
+            put_back = self.put_the_inventory_back("S7v", founder, spare, payee)
+            said.append("put back: %s; no sweep rule was written, nothing was swept and nothing was paid" % ("; ".join(put_back) or "neither the name nor the mark stood"))
+            read, view = self.read_inventory("S7v", founder, "read back after the putting back: the wallet is no inventory wallet and the payee carries no mark")
+            stands = [w for w in self.rows_shaped(view, "walletId", "namedAt") if str(w.get("walletId")) == str(spare["walletId"]) and not w.get("endedAt")] + \
+                     [p for p in self.rows_shaped(view, "payeeId", "markedAt") if str(p.get("payeeId")) == str(payee["payee_id"]) and not p.get("takenOffAt")]
+            if stands and not any(l["station"] == "S7v" for l in self.december()["left"]):
+                self.still_stands("S7v", "the inventory's register still holds %s" % json.dumps(stands, ensure_ascii=False)[:400], read)
+        self.december()["inventory"] = {"wallet": spare["walletId"], "payee": payee["payee_id"]}
+        return Outcome("S7v", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    # -- S7x-1, S7x-2 An external wallet proven and removed; a proof by another key (Specs AER360-EXT-1, AER360-EXT-3, AER360-EXT-4) ----------------------------------
+    def read_external_wallets(self, station: str, founder: Person, why: str) -> Tuple[Answer, Dict[str, Any]]:
+        answer = self.request(founder, "GET", T.EXTERNAL_WALLETS_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        self.step(station, answer, "the register of external wallets (routes/externalwallets.ts; wire.ts ExternalWalletsView): the wallets standing, the networks offered, and whether the register is open: %s" % why,
+                  ("%d wallet(s) standing, %d network(s) offered, room %s" % (len(view.get("wallets") or []), len(view.get("networks") or []), json.dumps(view.get("room")))) if answer.ok else answer.sentence(),
+                  None, founder.name)
+        return answer, view
+
+    @staticmethod
+    def external_row(view: Dict[str, Any], address: str) -> Optional[Dict[str, Any]]:
+        return next((w for w in (view.get("wallets") or []) if isinstance(w, dict) and str(w.get("address") or "").lower() == address.lower()), None)
+
+    def remove_external_wallet(self, station: str, founder: Person, row: Dict[str, Any], why: str) -> bool:
+        removed = self.request(founder, "POST", T.EXTERNAL_WALLET_REMOVE_ROUTE % row.get("id"), {}, station)
+        gone = removed.ok and isinstance(removed.json, dict) and not any(str(w.get("id")) == str(row.get("id")) for w in (removed.json.get("wallets") or []) if isinstance(w, dict))
+        self.step(station, removed, "the register as it now stands, without the wallet: %s" % why, "removed" if gone else removed.sentence(), {}, founder.name)
+        if not gone:
+            self.still_stands(station, "the external wallet “%s” at %s on %s (the estate's id %s) stands in the register: its removal answered %s" % (
+                row.get("name"), row.get("address"), row.get("network"), row.get("id"), removed.sentence()), removed)
+        return gone
+
+    def station_s7x_1(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        read, view = self.read_external_wallets("S7x-1", founder, "before anything is added")
+        if self.route_not_found(read):
+            return Outcome("S7x-1", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.EXTERNAL_WALLETS_ROUTE, read.sentence(), "Spec AER360-EXT-1"))
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.EXTERNAL_WALLETS_ROUTE, read.sentence()))
+        said: List[str] = []
+        # what an earlier run left is removed first, by the estate's own road (law 7): a wallet under the harness's own name, whose key is long gone
+        for left in [w for w in (view.get("wallets") or []) if isinstance(w, dict) and str(w.get("name") or "").startswith(T.EXTERNAL_WALLET_NAME)]:
+            said.append("an external wallet an earlier run left, “%s”, %s" % (left.get("name"), "removed first" if self.remove_external_wallet("S7x-1", founder, left, "what an earlier run left, put right") else "could NOT be removed"))
+        network = next((n for n in (view.get("networks") or []) if isinstance(n, dict) and str(n.get("id") or "").lower() == T.PAYEE_CHAIN), None)
+        if view.get("closed") or view.get("full") or network is None or view.get("mayChange") is False:
+            lacking = (view.get("closed") or view.get("full") or ("this sign-in may not add an external wallet" if view.get("mayChange") is False else
+                       "the estate offers no network the harness makes a key for (%s is not among %s)" % (T.PAYEE_CHAIN, json.dumps([n.get("id") for n in (view.get("networks") or []) if isinstance(n, dict)]))))
+            return Outcome("S7x-1", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no external wallet can be added: %s" % lacking))
+        key, other = T.RunKey(), T.RunKey()  # made for this run, kept in memory only, never written, logged or printed; the second signs the probe and nothing else
+        name = self.name_for(T.EXTERNAL_WALLET_NAME)
+        body = {"network": network.get("id"), "address": key.address, "name": name}
+        added = self.request(founder, "POST", T.EXTERNAL_WALLETS_ROUTE, body, "S7x-1")
+        row = self.external_row(added.json, key.address) if added.ok and isinstance(added.json, dict) else None
+        self.step("S7x-1", added, "the register as it now stands, with the wallet at the address of a key the harness made for this run: read, never paid from, and nobody has proven who controls it",
+                  "added" if row is not None else added.sentence(), body, founder.name)
+        if row is None:
+            raise StationStop("POST %s answered %s, and the register lists no wallet at %s" % (T.EXTERNAL_WALLETS_ROUTE, added.sentence(), key.address))
+        probe: Dict[str, Any] = {"made": False}
+        self.december()["external"] = {"name": name, "address": key.address, "network": network.get("id"), "probe": probe, "removed": False}
+        try:
+            if row.get("control") != T.EXTERNAL_WALLET_CONTROL_NOT_PROVEN:
+                self.finding("S7x-1", "a wallet just added is not said to be unproven", body, added, "control: \"%s\" (wire.ts EXTERNAL_WALLET_CONTROL_NOT_PROVEN)" % T.EXTERNAL_WALLET_CONTROL_NOT_PROVEN,
+                             "the row says %r" % row.get("control"))
+            if row.get("cannotBeProven"):
+                raise StationStop("the estate says this wallet cannot be proven by a signed message: %s" % row.get("cannotBeProven"))
+            asked = self.request(founder, "POST", T.EXTERNAL_WALLET_PROOF_MESSAGE_ROUTE % row["id"], {}, "S7x-1")
+            asking = (self.external_row(asked.json, key.address) or {}).get("proofAsking") if asked.ok and isinstance(asked.json, dict) else None
+            message = asking.get("message") if isinstance(asking, dict) else None
+            self.step("S7x-1", asked, "the register with the message that waits on the wallet's row (wire.ts ExternalWalletProofAskingView): the message to the letter, and the form its network's signature takes",
+                      ("a message of %d characters waits; the signature's form: %s" % (len(message), asking.get("signatureForm"))) if isinstance(message, str) and message else asked.sentence(), {}, founder.name)
+            if not isinstance(message, str) or not message:
+                raise StationStop("POST …/proof/message answered %s, and no message waits on the wallet's row" % asked.sentence())
+            # the probe (S7x-2's): the message signed by ANOTHER key of the run's own — refused, and nothing of the wallet changed
+            probe.update(made=True, **self.proof_by_another_key("S7x-1", founder, row, message, other))
+            signature = key.sign_message(message)
+            if (T.signer_of_message(message, signature) or "").lower() != key.address.lower():
+                raise HarnessError("the harness's own signature failed its own check before it was sent")
+            self.secrets.add(signature)
+            proven = self.request(founder, "POST", T.EXTERNAL_WALLET_PROOF_ROUTE % row["id"], {"signature": signature}, "S7x-1", retry=False)
+            now = self.external_row(proven.json, key.address) if proven.ok and isinstance(proven.json, dict) else None
+            control = str((now or {}).get("control") or "")
+            right = now is not None and isinstance(now.get("proof"), dict) and control.startswith(T.EXTERNAL_WALLET_PROVEN_HEAD) and control.endswith(T.EXTERNAL_WALLET_PROVEN_TAIL)
+            expected = "the wallet read back as proven: proof {provenAt, provenBy, message} and control \"%s<the day> (UTC), by a signed message, and the proof was brought by <who>.%s\" (wire.ts externalWalletControlProvenSaid)" % (
+                T.EXTERNAL_WALLET_PROVEN_HEAD, T.EXTERNAL_WALLET_PROVEN_TAIL)
+            self.step("S7x-1", proven, expected, ("proven — %s" % control) if right else (proven.sentence() if not proven.ok else "the row says %r" % control), {"signature": "<the signature of the wallet's own key over the message>"}, founder.name)
+            if not right:
+                self.finding("S7x-1", "the wallet is not read back as proven", None, proven, expected, proven.sentence() if not proven.ok else "the row's control says %r and its proof is %s" % (control, json.dumps((now or {}).get("proof"))))
+            elif now["proof"].get("message") != message:
+                self.finding("S7x-1", "the proof does not keep the message that was signed", None, proven, "proof.message, to the letter", "another message is kept")
+            said.append("an external wallet registered on %s at the address of a key made for this run (%s), the estate's message signed with that key, and the wallet read back: %s" % (
+                network.get("name") or network.get("id"), key.address, control or "NOT proven"))
+            moves = self.request(founder, "GET", T.EXTERNAL_WALLET_MOVEMENTS_ROUTE % row["id"], None, "S7x-1")
+            self.step("S7x-1", moves, "the wallet's own page (wire.ts ExternalWalletMovementsView): its movements as they were read, newest first, and everything that was not read, each in a sentence",
+                      "answered" if moves.ok else moves.sentence(), None, founder.name)
+            holdings = self.request(founder, "GET", T.HOLDINGS_ROUTE, None, "S7x-1")
+            self.step("S7x-1", holdings, "Holdings: the external wallets under their own heading, \"%s\", apart from the estate's own and counted in no total of it; a wallet no close has read yet has no line" % T.HOLDINGS_EXTERNAL_WALLETS,
+                      "answered" if holdings.ok else holdings.sentence(), None, founder.name)
+            problems, words = audit_external_wallet(now or row, moves.json if moves.ok else None, holdings.json if holdings.ok else None, moves.sentence(), holdings.sentence())
+            for problem in problems:
+                self.finding("S7x-1", problem["probe"], None, moves, problem["expected"], problem["said"])
+            said.append(words)
+        except StationStop as stop:
+            said.append(str(stop))
+            if len(self.findings) == before:
+                self.finding("S7x-1", "the station stopped part-way", None, None, "the wallet registered, proven, read and removed", str(stop))
+        finally:
+            removed = self.remove_external_wallet("S7x-1", founder, row, "the putting back: the wallet removed by the estate's own road")
+            self.december()["external"]["removed"] = removed
+            said.append("the wallet removed by the estate's own road" if removed else "the wallet could NOT be removed")
+        return Outcome("S7x-1", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    def proof_by_another_key(self, station: str, founder: Person, row: Dict[str, Any], message: str, other: Any) -> Dict[str, Any]:
+        """The one probe of the external wallets: the estate's message signed by another key of the run's own, brought as the wallet's proof. Recorded for S7x-2, which judges it."""
+        signature = other.sign_message(message)
+        self.secrets.add(signature)
+        answer = self.request(founder, "POST", T.EXTERNAL_WALLET_PROOF_ROUTE % row["id"], {"signature": signature}, station, retry=False)
+        after = self.request(founder, "GET", T.EXTERNAL_WALLETS_ROUTE, None, station)
+        still = self.external_row(after.json, str(row.get("address"))) if after.ok and isinstance(after.json, dict) else None
+        return {"answer": answer, "after": after, "unproven": still is not None and still.get("proof") is None and still.get("control") == T.EXTERNAL_WALLET_CONTROL_NOT_PROVEN,
+                "sent": {"signature": "<the signature of another key of the run's own over the message>"}}
+
+    def station_s7x_2(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        external = self.december().get("external")
+        probe = external.get("probe") if isinstance(external, dict) else None
+        if not isinstance(probe, dict) or not probe.get("made"):
+            return Outcome("S7x-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "S7x-1 registered no external wallet with a message waiting to be signed in this run, so no proof by another key could be brought")
+        answer: Answer = probe["answer"]
+        refusal = answer.refusal or {}
+        sentence = T.refusal_sentence(T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS)
+        coded = (not answer.ok) and refusal.get("code") == T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS
+        worded = coded and (sentence is None or refusal.get("message") == sentence)
+        expected = "refused %s in the estate's sentence, \"%s\" (refusals.ts at %s), and nothing of the wallet changed: no proof stands on its row" % (
+            T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS, sentence or "<the record of refusals.ts could not be read: printed and not matched>", T.DECEMBER_ESTATE_COMMIT)
+        verdict = ("refused as expected — %s" % answer.sentence()) if worded and probe.get("unproven") else ("accepted (HTTP %d)" % answer.status if answer.ok else answer.sentence())
+        self.step("S7x-2", answer, expected, verdict, probe.get("sent"), founder.name)
+        self.step("S7x-2", probe["after"], "the register after the refusal: the wallet still unproven", "unproven" if probe.get("unproven") else "NOT unproven", None, founder.name)
+        if not worded:
+            self.finding("S7x-2", "a proof signed by another key was not refused as the specification says", probe.get("sent"), answer, expected, verdict)
+        if not probe.get("unproven"):
+            self.finding("S7x-2", "the wallet did not stay unproven after a proof by another key", probe.get("sent"), probe["after"], "no proof on the wallet's row, and control \"%s\"" % T.EXTERNAL_WALLET_CONTROL_NOT_PROVEN,
+                         "the row no longer reads unproven")
+        return Outcome("S7x-2", FAIL if len(self.findings) > before else PASS,
+                       "the estate's message signed by another key of the run's own and brought as the wallet's proof (made within S7x-1, while the message waited): %s; the wallet %s" % (
+                           verdict, "stayed unproven" if probe.get("unproven") else "did NOT stay unproven"))
+
+    # -- S7c-1 A provider the estate does not offer; S7c-2 A connection between two estates (Specs AER360-CONNECT-2 and AER360-CONNECT-3) ------------------------
+    def read_connections(self, station: str, who: Person, why: str, runner: Optional["Runner"] = None) -> Tuple[Answer, Dict[str, Any]]:
+        via = runner or self
+        answer = via.request(who, "GET", T.CONNECTIONS_ROUTE, None, station)
+        view = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        between = view.get("betweenEstates") if isinstance(view.get("betweenEstates"), dict) else {}
+        via.step(station, answer, "the Connections read (routes/connections.ts; connections.ts ConnectionsView): the kinds and their providers, the connections, the deployment's ceiling, and the connections between estates: %s" % why,
+                 ("%d kind(s), %d connection(s), %d between estates" % (len(view.get("kinds") or []), len(view.get("connections") or []), len(between.get("connections") or []))) if answer.ok else answer.sentence(),
+                 None, who.name)
+        return answer, view
+
+    def station_s7c_1(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        read, view = self.read_connections("S7c-1", founder, "before the probe")
+        if self.route_not_found(read):
+            return Outcome("S7c-1", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.CONNECTIONS_ROUTE, read.sentence(), "Spec AER360-CONNECT-2"))
+        if not read.ok:
+            raise StationStop("GET %s answered %s" % (T.CONNECTIONS_ROUTE, read.sentence()))
+        kind = next((k for k in (view.get("kinds") or []) if isinstance(k, dict) and k.get("id")), None)
+        if kind is None or view.get("closed") or view.get("full"):
+            return Outcome("S7c-1", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no connection can be asked for: %s" % (view.get("closed") or view.get("full") or "the estate offers no kind of connection")))
+        provider = T.PROVIDER_NOT_OFFERED + "".join(ch for ch in T.plain_mark(self.run_stamp) if ch.isalnum())
+        if any(str(p.get("id")) == provider for p in (kind.get("providers") or []) if isinstance(p, dict)):
+            return Outcome("S7c-1", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "the estate offers a provider under the harness's own made-up identifier, so nothing can be proved by it")
+        name = self.name_for(T.PROVIDER_NOT_OFFERED)
+        body = {"kind": kind["id"], "providerId": provider, "name": name, "supplied": {}}  # nothing is supplied: no provider's key is ever given to the harness
+        answer = self.request(founder, "POST", T.CONNECTIONS_ROUTE, body, "S7c-1")
+        refusal = answer.refusal or {}
+        sentence = T.refusal_sentence(T.CONNECTION_PROVIDER_NOT_OFFERED)
+        right = (not answer.ok) and refusal.get("code") == T.CONNECTION_PROVIDER_NOT_OFFERED and (sentence is None or refusal.get("message") == sentence)
+        expected = "refused %s in the estate's sentence, \"%s\" (refusals.ts at %s); nothing asked of any provider and nothing saved" % (
+            T.CONNECTION_PROVIDER_NOT_OFFERED, sentence or "<the record of refusals.ts could not be read: printed and not matched>", T.DECEMBER_ESTATE_COMMIT)
+        verdict = ("refused as expected — %s" % answer.sentence()) if right else ("accepted (HTTP %d)" % answer.status if answer.ok else answer.sentence())
+        self.step("S7c-1", answer, expected, verdict, body, founder.name)
+        if not right:
+            self.finding("S7c-1", "a connection with a provider the estate does not offer was not refused as the specification says", body, answer, expected, verdict)
+        after, view = self.read_connections("S7c-1", founder, "after the probe: no connection stands under the harness's name")
+        standing = [c for c in (view.get("connections") or []) if isinstance(c, dict) and str(c.get("name") or "") == name and c.get("state") != "removed"]
+        for connection in standing:
+            self.still_stands("S7c-1", "a connection “%s” (the estate's id %s, state %s) stands after a probe that should have been refused" % (name, connection.get("id"), connection.get("state")), after)
+        return Outcome("S7c-1", FAIL if len(self.findings) > before else PASS,
+                       "a connection of the kind %s asked with a provider the estate does not offer (%s), nothing supplied: %s; %s. No provider's account is connected by the harness: no provider's key is ever given to it" % (
+                           kind.get("id"), provider, verdict, "no connection stands of it" if not standing else "a connection STANDS of it"))
+
+    @staticmethod
+    def connection_standing(body: Dict[str, Any]) -> Tuple[bool, bool, str]:
+        connection = body.get("connection") if isinstance(body.get("connection"), dict) else {}
+        state = connection.get("state")
+        return state == "waiting", state in ("agreed", "connected"), "state %s, %s of %s approval(s) — %s" % (state, connection.get("approvalsGiven"), connection.get("approvalsRequired"), connection.get("said"))
+
+    @staticmethod
+    def estate_side(view: Dict[str, Any], side_id: Any) -> Optional[Dict[str, Any]]:
+        between = view.get("betweenEstates") if isinstance(view.get("betweenEstates"), dict) else {}
+        return next((c for c in (between.get("connections") or []) if isinstance(c, dict) and str(c.get("id")) == str(side_id)), None)
+
+    def end_estate_side(self, station: str, who: Person, side: Dict[str, Any], whose: str, runner: Optional["Runner"] = None) -> bool:
+        via = runner or self
+        ended = via.request(who, "POST", T.ESTATE_CONNECTION_END_ROUTE % side.get("id"), {}, station)
+        done = ended.ok and isinstance(ended.json, dict) and (ended.json.get("connection") or {}).get("state") == "ended"
+        via.step(station, ended, "the connection ended by its opposite act, at once and alone (routes/estateconnections.ts): %s's side reads ended" % whose, "ended" if done else ended.sentence(), {}, who.name)
+        if not done:
+            self.still_stands(station, "%s's side of the connection “%s” (the estate's id %s, state %s) stands: its ending answered %s" % (whose, side.get("name"), side.get("id"), side.get("state"), ended.sentence()), ended)
+        return done
+
+    def station_s7c_2(self) -> Outcome:
+        founder = self.founder()
+        before = len(self.findings)
+        t = self.for_treasury()
+        second = T.TREASURY["short"]
+        stored = [p for p in t.people.values() if p.passkey is not None and p.key in A.CENSUS_ORDER]
+        if t.people[A.FOUNDER].passkey is None:
+            return Outcome("S7c-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % (
+                "the settings on this machine name no second company of the harness's own with its people's passkeys (%s holds none for %s's founder)" % (t.estate_dir, second)))
+        # THE COUNT, BEFORE ANYTHING IS ASKED (law 3). No road of the estate states the count for adding a connection before one is asked for, and a
+        # connection asked for and not agreed could only be withdrawn, which no station does (law 4). Both companies' charters were written from
+        # the book, whose C12 is the count of every change while C12A answers No; so the count is the book's, and each company needs that many
+        # people with passkeys on this machine — the one who asks counted among them only where the book's C15 lets a preparer count.
+        book_count = int(A.POLICY_ANSWERS["C12"]["choice"]) if (A.POLICY_ANSWERS.get("C12A") or {}).get("choice") == "No" else None
+        asker_counts = (A.POLICY_ANSWERS.get("C15") or {}).get("choice") == "Yes"
+        able_here = len(self.people_who_may_agree(founder)) - (0 if asker_counts else 1)
+        able_there = len(stored) - (0 if asker_counts else 1)
+        if book_count is None or able_there < book_count or able_here < book_count:
+            return Outcome("S7c-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % (
+                "a connection takes the agreement of %s at each company by the charter both were written with (the book's C12, every change's count while C12A answers No), and this machine holds "
+                "passkeys for %d person(s) of %s (%s) and sessions for %d of %s, so the harness's people cannot meet the count at both; the count for a connection is stated by no road before one is "
+                "asked for, and a connection asked for and not agreed could only be withdrawn, which no station does (laws 3 and 4)" % (
+                    ("%d people" % book_count) if book_count else "a number the book does not state", len(stored), second, names_in_words([p.name for p in stored]) or "nobody",
+                    len(self.people_who_may_agree(founder)), self.estate["company"])))
+        for person in stored:
+            if not person.signed_in:
+                verified, _ = t.sign_in(person, "S7c-2")
+                t.step("S7c-2", verified, "a session for %s at %s, with the passkey stored for them there" % (person.name, second), "signed in" if verified.ok else verified.sentence(), None, person.name)
+        t_founder = t.people[A.FOUNDER]
+        if not t_founder.signed_in or len([p for p in stored if p.signed_in]) - (0 if asker_counts else 1) < book_count:
+            return Outcome("S7c-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("the people of %s could not all sign in with the passkeys stored for them, so its count could not be met; nothing was asked" % second))
+        said: List[str] = []
+        views = {}
+        for whose, runner, who in ((self.estate["company"], self, founder), (second, t, t_founder)):
+            read, view = self.read_connections("S7c-2", who, "%s, before anything is asked" % whose, runner if runner is not self else None)
+            if self.route_not_found(read):
+                return Outcome("S7c-2", SKIPPED, T.DECEMBER_ROAD_NOT_KNOWN_SENTENCE % ("GET", T.CONNECTIONS_ROUTE, read.sentence(), "Spec AER360-CONNECT-3"))
+            if not read.ok or view.get("closed") or view.get("full"):
+                return Outcome("S7c-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("no connection can be asked for at %s: %s" % (whose, view.get("closed") or view.get("full") or read.sentence())))
+            views[whose] = view
+            # what an earlier run left is ended first, by the estate's own road (law 7)
+            for left in [c for c in ((view.get("betweenEstates") or {}).get("connections") or []) if isinstance(c, dict)
+                         and str(c.get("name") or "").startswith(T.ESTATE_CONNECTION_NAME) and c.get("state") in T.ESTATE_CONNECTION_STATES_HELD]:
+                said.append("a connection an earlier run left at %s, “%s”, %s" % (whose, left.get("name"), "ended first" if self.end_estate_side("S7c-2", who, left, whose, runner if runner is not self else None) else "could NOT be ended"))
+        name = self.name_for(T.ESTATE_CONNECTION_NAME)
+        opened = self.request(founder, "POST", T.ESTATE_CONNECTIONS_ROUTE, {"name": name}, "S7c-2")
+        ours = opened.json.get("connection") if opened.ok and isinstance(opened.json, dict) and isinstance(opened.json.get("connection"), dict) else None
+        word = opened.json.get("word") if ours is not None else None
+        if isinstance(word, str) and word:
+            self.secrets.add(word)  # the word is shown once and is a secret between the two estates: never printed, logged or written (law 11)
+        self.step("S7c-2", opened, "the connection opened by %s, waiting, and the word for the other estate, this once (estateconnections.ts EstateConnectionOpenedView)" % self.estate["company"],
+                  "opened" if ours is not None and word else opened.sentence(), {"name": name}, founder.name)
+        if ours is None or not word:
+            raise StationStop("POST %s answered %s" % (T.ESTATE_CONNECTIONS_ROUTE, opened.sentence()))
+        theirs: Optional[Dict[str, Any]] = None
+        ended = False
+        try:
+            entered = t.request(t_founder, "POST", T.ESTATE_CONNECTION_ENTER_ROUTE, {"word": word, "name": name}, "S7c-2")
+            theirs = entered.json.get("connection") if entered.ok and isinstance(entered.json, dict) and isinstance(entered.json.get("connection"), dict) else None
+            t.step("S7c-2", entered, "the word entered by %s: its own side of the connection, waiting on its own approvals" % second, "entered" if theirs is not None else entered.sentence(), {"word": "<the word>", "name": name}, t_founder.name)
+            if theirs is None:
+                raise StationStop("POST %s answered %s" % (T.ESTATE_CONNECTION_ENTER_ROUTE, entered.sentence()))
+            for whose, runner, who, side in ((second, t, t_founder, theirs), (self.estate["company"], None, founder, ours)):
+                agreement = self.agree_to_the_count("S7c-2", "%s's side of the connection “%s”" % (whose, name), who, T.ESTATE_CONNECTION_SIGN_OPTIONS_ROUTE % side["id"],
+                                                    T.ESTATE_CONNECTION_SIGN_ROUTE % side["id"], self.connection_standing, runner)
+                said.append("%s agreed by %s (%s)" % (whose, names_in_words(agreement["agreed"]) or "nobody", "; ".join(agreement["said"])))
+                if agreement["waits"]:
+                    raise StationStop("%s's side still waits on its approvals" % whose)
+            for whose, runner, who, side, other in ((self.estate["company"], None, founder, ours, second), (second, t, t_founder, theirs, self.estate["company"])):
+                read, view = self.read_connections("S7c-2", who, "%s, read back: connected, and the other estate named" % whose, runner)
+                row = self.estate_side(view, side["id"]) or {}
+                if row.get("state") != "connected" or not (row.get("otherEstate") or row.get("otherEstateReference")):
+                    self.finding("S7c-2", "the connection is not read back as connected at %s" % whose, None, read, "state connected, and the other estate (%s) said by its name or its reference" % other,
+                                 "state %s, the other estate %r" % (row.get("state"), row.get("otherEstate")))
+                said.append("read back at %s: %s, the other estate %s" % (whose, row.get("state"), row.get("otherEstate") or row.get("otherEstateReference")))
+            ended = self.end_estate_side("S7c-2", founder, ours, self.estate["company"])
+            for whose, runner, who, side in ((self.estate["company"], None, founder, ours), (second, t, t_founder, theirs)):
+                read, view = self.read_connections("S7c-2", who, "%s, read back after the ending" % whose, runner)
+                row = self.estate_side(view, side["id"]) or {}
+                if row.get("state") != "ended":
+                    self.finding("S7c-2", "the connection is not read back as ended at %s" % whose, None, read, "state ended on both sides: either side ends it, at once and alone", "state %s" % row.get("state"))
+            said.append("ended by %s, and read back as ended on both" % self.estate["company"])
+        except StationStop as stop:
+            said.append(str(stop))
+            if len(self.findings) == before:
+                self.finding("S7c-2", "the station stopped part-way", None, None, "asked by the one, agreed by the other, read back on both, and ended", str(stop))
+        finally:
+            if not ended:
+                ended = self.end_estate_side("S7c-2", founder, ours, self.estate["company"])
+                if not ended and theirs is not None:
+                    self.end_estate_side("S7c-2", t_founder, theirs, second, t)
+                said.append("put back: the connection %s" % ("ended" if ended else "could NOT be ended from %s" % self.estate["company"]))
+        return Outcome("S7c-2", FAIL if len(self.findings) > before else PASS, "; ".join(said))
+
+    def december_summary_lines(self) -> List[str]:
+        """Spec T38: the report's summary for the estate of 20 December — the new stations skipped by name, counted as skipped and never as passed, and what each station left on the estate."""
+        lines: List[str] = []
+        skipped = [o.station for o in self.outcomes if o.station in self.DECEMBER_STATION_IDS and o.outcome == SKIPPED]
+        if skipped:
+            lines.append("The estate of 20 December (Spec T38): stations skipped by name, counted as skipped and never as passed: %d (%s)." % (len(skipped), ", ".join(skipped)))
+        left = self.december().get("left") or []
+        if left:
+            lines.append("WHAT STILL STANDS ON THE ESTATE (Spec T38, law 2): %s." % "; ".join("%s — %s" % (item["station"], item["what"]) for item in left))
+        elif any(o.station in self.DECEMBER_STATION_IDS and o.outcome in (PASS, FAIL) for o in self.outcomes):
+            lines.append("The estate of 20 December (Spec T38): every change a station made was put back by its opposite act; no change was withdrawn, nothing was paid and nothing was moved by these stations.")
+        return lines
+
     # -- S8 Journey and readiness --------------------------------------------------------
     def station_s8(self) -> Outcome:
         founder = self.founder()
@@ -7996,6 +9359,14 @@ def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[s
         return "; ".join(spoken_entry(e) for e in entries) or "No entries."
     if kind == "money":
         cents = value.get("cents")
+        if question_id == A.INCOMING_FLOOR_QUESTION_ID:
+            # Spec T38 (the estate's Spec AER360-FLOOR-1, catalog version 25; services/onboarding.ts spokenAnswer at f4201382): the floor for arriving
+            # transfers "is no limit on a payment, and is read back as what it is" — left empty, that no floor is set; an amount, what an arrival
+            # below it is called. "No limit; the loosest possible answer" would say of it what is not so.
+            if cents is None:
+                return A.INCOMING_FLOOR_NONE_READ_BACK
+            floor_whole, floor_frac = divmod(int(cents), 100)
+            return A.incoming_floor_read_back("US$%s and %02d cents" % ("{:,}".format(floor_whole), floor_frac))
         if cents is None:
             return "Left empty — no limit; the loosest possible answer."
         whole, frac = divmod(int(cents), 100)
@@ -8458,6 +9829,13 @@ def audit_charter(interview_type: str, charter: Dict[str, Any], answers: Dict[st
             else:
                 held_want = held_got if held_got in ([T.BITCOIN_CHAIN], [T.BITCOIN_TESTNET_CHAIN]) else [T.BITCOIN_CHAIN]
             expect("the networks held (C9B)", held_want, held_got, c9b)
+        # Spec T38 — the floor for arriving transfers (C20; catalog version 25), as questioncatalog.ts says the compiler writes it at f4201382: "the
+        # charter records the answer (incomingFloor.usdCents): the amount in US cents, or null where the field was left empty, which is no floor.
+        # Never asked, the charter carries no such key." Held to nothing where the Policy Interview never asked C20.
+        if A.INCOMING_FLOOR_QUESTION_ID in answers:
+            floor_got = charter.get(A.INCOMING_FLOOR_CHARTER_FIELD)
+            expect("the floor for arriving transfers (C20), in US cents; null is no floor", {"usdCents": cents(A.INCOMING_FLOOR_QUESTION_ID)},
+                   {"usdCents": floor_got.get("usdCents")} if isinstance(floor_got, dict) else floor_got, {A.INCOMING_FLOOR_QUESTION_ID: cents(A.INCOMING_FLOOR_QUESTION_ID)})
     else:
         expect("the name (WN)", text("WN"), charter.get("name"), text("WN"))
         expect("the purpose (W1)", choice("W1"), charter.get("purpose"), choice("W1"))
@@ -8802,6 +10180,259 @@ def audit_actions(view: Dict[str, Any], trail: Sequence[Dict[str, Any]], table: 
     counts = {"requests": len(requests), "acts": len(acts), "held": held, "shown_of_run": len(shown_of_run), "found_of_run": len(found_of_run),
               "beyond": len(shown_of_run - found_of_run), "machinery_of_run": machinery_of_run, "unknown": unknown, "kinds_found": kinds_found}
     return problems, counts
+
+
+def _digits(value: Any) -> bool:
+    return isinstance(value, str) and value.isdigit() and value.isascii()
+
+
+def audit_incoming(view: Dict[str, Any], which: str, book_floor: Any) -> Tuple[List[Dict[str, str]], str, List[Dict[str, Any]]]:
+    """
+    One page of one of the estate's two lists of incoming transfers, held to the specification (Spec T38; the estate's Specs AER360-WATCH-1,
+    AER360-SPAM-1 and AER360-FLOOR-1; incomingtransfers.ts IncomingTransfersView at f4201382): the list asked for; its rows newest first, each
+    saying its network, its token — by the estate's own name for a token it lists, and by the estate's words for one it does not, never by a
+    word of the token's — its amount (in the asset's units, or the raw figure and that it is raw), and where it stands and why (`says`, the
+    person's mark where one stands, what the floor judged it by where one did); and always, whichever list was asked, the count of the Spam
+    list as it is said and the estate's floor. Answers the problems, the words, and the rows.
+    """
+    problems: List[Dict[str, str]] = []
+    named = T.INCOMING_LIST_NAMES[which]
+
+    def problem(probe: str, expected: str, said: str) -> None:
+        problems.append({"probe": "incoming transfers (%s): %s" % (named, probe), "expected": expected, "said": said})
+
+    if view.get("list") != which:
+        problem("the list answered", "list %r, the one asked for" % which, "list %r" % view.get("list"))
+    if not isinstance(view.get("rows"), list):
+        problem("the rows", "a list of rows", "rows is %s" % json.dumps(view.get("rows"))[:120])
+    rows = [r for r in (view.get("rows") or []) if isinstance(r, dict)]
+    if len(rows) > T.INCOMING_PAGE_MAX:
+        problem("the page's size", "at most %d rows on one page" % T.INCOMING_PAGE_MAX, "%d rows" % len(rows))
+    mined = [instant_of(r.get("minedAt")) for r in rows]
+    if all(m is not None for m in mined) and any(mined[i] < mined[i + 1] for i in range(len(mined) - 1)):  # type: ignore[operator]
+        problem("the order", "newest first, by when each row's block was mined", "the rows are not newest first")
+    for r in rows:
+        ident = r.get("id")
+        token = r.get("token") if isinstance(r.get("token"), dict) else {}
+        amount = r.get("amount") if isinstance(r.get("amount"), dict) else {}
+        mark = r.get("mark")
+        floor = r.get("floor")
+        if r.get("list") != which:
+            problem("a row that stands in another list (%s)" % ident, "list %r on every row of this page" % which, "the row says list %r" % r.get("list"))
+        if not (isinstance(r.get("network"), str) and r.get("network")):
+            problem("a row that names no network (%s)" % ident, "the network, as the record names it", "network %s" % json.dumps(r.get("network")))
+        if not isinstance(token.get("listed"), bool) or not token.get("name") or not token.get("contract"):
+            problem("a row whose token is not said (%s)" % ident, "token {listed, name, contract}", json.dumps(r.get("token"), ensure_ascii=False)[:200])
+        elif token["listed"] is False and token["name"] not in (T.TOKEN_NOT_LISTED, T.TOKEN_NO_LONGER_LISTED):
+            problem("a token the estate does not list, said by another word than the estate's (%s)" % ident, "\"%s\" or \"%s\": never a word of the token's own" % (T.TOKEN_NOT_LISTED, T.TOKEN_NO_LONGER_LISTED),
+                    "the row names it %r" % token.get("name"))
+        if amount.get("raw") is True:
+            amount_right = isinstance(amount.get("figure"), str) and bool(amount.get("figure")) and amount.get("said") == T.RAW_FIGURE_SAID
+        else:
+            amount_right = amount.get("raw") is False and _digits(amount.get("minor")) and isinstance(amount.get("decimals"), int) and bool(amount.get("asset"))
+        if not amount_right or (token.get("listed") is False and amount.get("raw") is not True):
+            problem("a row whose amount is not said as the specification says (%s)" % ident, "in the asset's units for a listed token {raw false, minor, decimals, asset}; the raw figure for any other, "
+                    "with \"%s\"" % T.RAW_FIGURE_SAID, json.dumps(r.get("amount"), ensure_ascii=False)[:200])
+        says = r.get("says")
+        if not (isinstance(says, list) and says and all(isinstance(s, str) and s for s in says)):
+            problem("a row that does not say where it stands and why (%s)" % ident, "says: what the row is counted in and what it is not, in sentences", json.dumps(says, ensure_ascii=False)[:200])
+        if mark is not None and not (isinstance(mark, dict) and mark.get("mark") in T.INCOMING_MARKS and mark.get("by") and mark.get("at")):
+            problem("a mark that does not say which, by whom and when (%s)" % ident, "mark {mark, by, at}, or null where no person marked the row", json.dumps(mark, ensure_ascii=False)[:200])
+        if floor is not None and not (isinstance(floor, dict) and floor.get("call") in T.INCOMING_FLOOR_CALLS):
+            problem("what the floor judged a row by is not one of the four calls (%s)" % ident, "floor.call one of %s, or null where no floor judged it" % ", ".join(T.INCOMING_FLOOR_CALLS),
+                    json.dumps(floor, ensure_ascii=False)[:200])
+        marked = mark.get("mark") if isinstance(mark, dict) else None
+        if which == "spam" and token.get("listed") is True and marked != "spam" and not (isinstance(floor, dict) and floor.get("call") == "below"):
+            problem("a transfer of a listed token in Spam with neither a person's mark nor the floor's call (%s)" % ident,
+                    "a token the estate lists is shown as a deposit unless a person marked it spam or the estate's own floor set it aside", "mark %s, floor %s" % (json.dumps(mark), json.dumps(floor)))
+        if which == "arrived" and (marked == "spam" or (token.get("listed") is False and marked != "not_spam")):
+            problem("a row in Arrived that the rule puts in Spam (%s)" % ident, "a token the estate does not list goes to the Spam list unless a person marked it not spam, and a row marked spam stands in Spam",
+                    "listed %s, mark %s" % (json.dumps(token.get("listed")), json.dumps(marked)))
+    spam = view.get("spam")
+    if not (isinstance(spam, dict) and isinstance(spam.get("count"), int) and isinstance(spam.get("more"), bool) and spam.get("said") == T.spam_count_said(spam["count"], spam["more"])):
+        problem("the count of the Spam list", "always, whichever list is asked: spam {count, more, ceiling, said}, said as the count or \"more than 1,000\"", json.dumps(spam, ensure_ascii=False)[:200])
+    elif which == "spam" and not spam["more"] and view.get("nextCursor") is None and spam["count"] != len(rows):
+        problem("the count of Spam is not the rows of the Spam list", "the count %d on a list read whole" % len(rows), "the count says %d" % spam["count"])
+    floor_view = view.get("floor")
+    if not (isinstance(floor_view, dict) and isinstance(floor_view.get("known"), bool) and isinstance(floor_view.get("sentence"), str) and floor_view.get("sentence")):
+        problem("the estate's floor is not said", "always, whichever list is asked: floor {known, set, sentence} — set, none set, or not known and why", json.dumps(floor_view, ensure_ascii=False)[:200])
+        floor_words = "not said"
+    else:
+        floor_words = floor_view["sentence"]
+        if floor_view["known"] and floor_view.get("set") is False and floor_view["sentence"] != T.NO_FLOOR_SET_SAID:
+            problem("the sentence of an estate that set no floor", "\"%s\" (incomingfloor.ts NO_FLOOR_SET_SAID)" % T.NO_FLOOR_SET_SAID, "the estate says %r" % floor_view["sentence"])
+        if floor_view["known"] and floor_view.get("set") is True and book_floor == {"cents": None}:
+            problem("the estate holds a floor the book never set", "no floor: the book leaves %s empty, and an estate never asked it has none" % A.INCOMING_FLOOR_QUESTION_ID, "the estate says %r" % floor_view["sentence"])
+    words = "the %s list (%s?list=%s): %d row(s)%s, each held to its network, its token, its amount and where it stands and why; the Spam list counts %s; the floor — %s" % (
+        named, T.INCOMING_TRANSFERS_ROUTE, which, len(rows), " on its first page" if view.get("nextCursor") else "", (spam or {}).get("said") if isinstance(spam, dict) else "nothing it says", floor_words)
+    return problems, words, rows
+
+
+def audit_groups(view: Dict[str, Any], address_group: str, wallet_group: str, payee: Dict[str, Any], spare: Dict[str, Any]) -> Tuple[List[Dict[str, str]], str]:
+    """
+    The Groups read held to the specification while the harness's two groups stand (Spec T38; groups.ts GroupsView at f4201382): the group of
+    addresses holds the one address, approved, and is bound by the group of wallets; the group of wallets holds the one wallet, pays the group
+    of addresses and says so in a sentence; the wallet's own entry names its group and what it pays; each family's count is said; whose rule
+    it is is said; nothing of the harness's still waits; and a person of the whole estate is told of no narrowing.
+    """
+    problems: List[Dict[str, str]] = []
+
+    def problem(probe: str, expected: str, said: Any) -> None:
+        problems.append({"probe": "groups: %s" % probe, "expected": expected, "said": said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)[:300]})
+
+    addresses = next((g for g in (view.get("addressGroups") or []) if isinstance(g, dict) and g.get("name") == address_group), None)
+    wallets = next((g for g in (view.get("walletGroups") or []) if isinstance(g, dict) and g.get("name") == wallet_group), None)
+    if addresses is None or wallets is None:
+        problem("the two groups are not both listed", "“%s” among the groups of addresses and “%s” among the groups of wallets" % (address_group, wallet_group),
+                "listed: %s and %s" % (json.dumps([g.get("name") for g in view.get("addressGroups") or [] if isinstance(g, dict)], ensure_ascii=False),
+                                       json.dumps([g.get("name") for g in view.get("walletGroups") or [] if isinstance(g, dict)], ensure_ascii=False)))
+        return problems, "the Groups read does not list the two groups"
+    members = [m for m in (addresses.get("members") or []) if isinstance(m, dict)]
+    if [str(m.get("payeeAddressId")) for m in members] != [str(payee["address_id"])]:
+        problem("the group of addresses does not hold the one address", "one member, %s" % payee["address"], members)
+    elif members[0].get("whitelistStatus") != "whitelisted" or members[0].get("notPaidSaid") is not None:
+        problem("the group's address is not said to stand approved", "whitelistStatus whitelisted and notPaidSaid null", members[0])
+    if [b.get("name") for b in (addresses.get("boundBy") or []) if isinstance(b, dict)] != [wallet_group]:
+        problem("the group of addresses is not bound by the group of wallets", "boundBy [“%s”]" % wallet_group, addresses.get("boundBy"))
+    if [str(m.get("walletId")) for m in (wallets.get("members") or []) if isinstance(m, dict)] != [str(spare["walletId"])]:
+        problem("the group of wallets does not hold the one wallet", "one member, wallet %s" % spare["walletNumber"], wallets.get("members"))
+    if [b.get("name") for b in (wallets.get("pays") or []) if isinstance(b, dict)] != [address_group]:
+        problem("the group of wallets does not pay the group of addresses", "pays [“%s”]" % address_group, wallets.get("pays"))
+    if not (isinstance(wallets.get("paysSaid"), str) and wallets.get("paysSaid")):
+        problem("what the group's wallets pay is not said", "paysSaid, in one sentence", wallets.get("paysSaid"))
+    entry = next((w for w in (view.get("wallets") or []) if isinstance(w, dict) and str(w.get("walletId")) == str(spare["walletId"])), None)
+    if entry is None or (entry.get("group") or {}).get("name") != wallet_group or [p.get("name") for p in (entry.get("pays") or []) if isinstance(p, dict)] != [address_group]:
+        problem("the wallet's own entry does not name its group and what it pays", "group “%s”, pays [“%s”]" % (wallet_group, address_group), entry)
+    for family in ("approved_lists", "money_rules"):
+        count = (view.get("counts") or {}).get(family) if isinstance(view.get("counts"), dict) else None
+        if not (isinstance(count, dict) and isinstance(count.get("approvalsRequired"), int) and count.get("said") and count.get("notRead") is False):
+            problem("the count of the family %s is not said" % family, "counts.%s {approvalsRequired, said, notRead false}" % family, count)
+    if not (isinstance(view.get("heldBy"), str) and view.get("heldBy")):
+        problem("whose rule the groups are is not said", "heldBy, in one sentence", view.get("heldBy"))
+    if view.get("narrowedSaid") is not None:
+        problem("a person of the whole estate is told of a narrowing", "narrowedSaid null", view.get("narrowedSaid"))
+    still = [c.get("said") for c in (view.get("waiting") or []) if isinstance(c, dict) and (address_group in str(c.get("said") or "") or wallet_group in str(c.get("said") or ""))]
+    if still:
+        problem("a change of the harness's still waits after it was carried out", "no change of these groups among those that wait", still)
+    return problems, "the Groups read, held to the specification: “%s” holds %s (approved) and is bound by “%s”; “%s” holds wallet %s and the estate says of it: %s; whose rule it is: %s" % (
+        address_group, payee["address"], wallet_group, wallet_group, spare["walletNumber"], wallets.get("paysSaid"), view.get("heldBy"))
+
+
+def audit_wallet_named(entry: Optional[Dict[str, Any]], earlier: str, new_name: str, label: str) -> Tuple[List[Dict[str, str]], str]:
+    """A wallet's name and labels read back after a rename and a label were carried out (Spec T38; estateacts.ts WalletActsWalletView at f4201382): the new name shown, the label carried, and every name it has carried, the new one last with who asked and who agreed and the earlier one kept."""
+    problems: List[Dict[str, str]] = []
+    if entry is None:
+        return [{"probe": "the wallets' acts do not list the wallet", "expected": "the wallet's own row", "said": "no such row"}], "the wallet is not listed"
+    if entry.get("name") != new_name:
+        problems.append({"probe": "the wallet does not show its new name", "expected": "name “%s”" % new_name, "said": "name %r" % entry.get("name")})
+    if label not in (entry.get("labels") or []):
+        problems.append({"probe": "the wallet does not carry the label", "expected": "the label “%s” among its labels" % label, "said": json.dumps(entry.get("labels"), ensure_ascii=False)})
+    names = [n for n in (entry.get("names") or []) if isinstance(n, dict)]
+    last = names[-1] if names else {}
+    if last.get("name") != new_name or last.get("until") is not None or not last.get("askedBy") or not last.get("agreed"):
+        problems.append({"probe": "the names the wallet has carried do not end with the new name, who asked for it and who agreed", "expected": "the last of names: “%s”, until null, askedBy and agreed" % new_name,
+                         "said": json.dumps(last, ensure_ascii=False)[:300]})
+    if not any(n.get("name") == earlier and n.get("until") for n in names[:-1]):
+        problems.append({"probe": "the earlier name is not kept among the names the wallet has carried", "expected": "“%s” with the moment it was shown until: a record that wrote a name keeps it" % earlier,
+                         "said": json.dumps([n.get("name") for n in names], ensure_ascii=False)})
+    return problems, "read back: the wallet shows “%s” with the labels %s, and has carried %d name(s), the earlier “%s” kept among them" % (
+        entry.get("name"), json.dumps(entry.get("labels"), ensure_ascii=False), len(names), earlier)
+
+
+def audit_inventory(view: Dict[str, Any], books: Any, spare: Dict[str, Any], payee: Dict[str, Any]) -> Tuple[List[Dict[str, str]], str]:
+    """
+    The inventory's register and its books held to the specification while the name and the mark stand (Spec T38; inventory.ts at f4201382): the
+    wallet named as inventory and the payee marked are listed as standing; whose rules these are and that nothing moves by itself are said; no
+    sweep rule of the harness's stands, since it wrote none; and the books carry the inventory wallet, their amounts whole numbers of the
+    asset's smallest unit, with the four things they say of themselves.
+    """
+    problems: List[Dict[str, str]] = []
+
+    def problem(probe: str, expected: str, said: Any) -> None:
+        problems.append({"probe": "inventory: %s" % probe, "expected": expected, "said": said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)[:300]})
+
+    if not any(str(w.get("walletId")) == str(spare["walletId"]) and not w.get("endedAt") for w in Runner.rows_shaped(view, "walletId", "namedAt")):
+        problem("the register does not list the wallet named as inventory", "wallet %s among the inventory wallets that stand" % spare["walletNumber"], Runner.rows_shaped(view, "walletId", "namedAt"))
+    marked = next((p for p in Runner.rows_shaped(view, "payeeId", "markedAt") if str(p.get("payeeId")) == str(payee["payee_id"]) and not p.get("takenOffAt")), None)
+    if marked is None:
+        problem("the register does not list the payee marked as a liquidity provider", "%s among the liquidity providers that stand" % payee["name"], Runner.rows_shaped(view, "payeeId", "markedAt"))
+    elif not any(str(a.get("address") or "").lower() == str(payee["address"]).lower() for a in (marked.get("addresses") or []) if isinstance(a, dict)):
+        problem("the provider's row does not carry its address", "every address the payee holds: %s among them" % payee["address"], marked.get("addresses"))
+    if view.get("wholeEstate") is not True:
+        problem("a person of the whole estate is not read the whole register", "wholeEstate true", view.get("wholeEstate"))
+    said = view.get("said") if isinstance(view.get("said"), dict) else {}
+    if not (said.get("rules") and said.get("nothingMovesByItself")):
+        problem("whose rules these are, and that nothing moves by itself, are not said", "said {rules, nothingMovesByItself}", view.get("said"))
+    sweeps = [r for r in Runner.rows_shaped(view, "from", "into") if not r.get("endedAt") and str(spare["walletId"]) in json.dumps(r)]
+    if sweeps:
+        problem("a sweep rule stands on the harness's wallet, which wrote none", "no sweep rule: nothing is swept by the harness", sweeps)
+    lines = 0
+    if not isinstance(books, dict):
+        problem("the books could not be read", "the books (GET %s)" % T.INVENTORY_BOOKS_ROUTE, "no answer to read")
+    else:
+        ours = next((w for w in (books.get("wallets") or []) if isinstance(w, dict) and str((w.get("wallet") or {}).get("walletId")) == str(spare["walletId"])), None)
+        if ours is None:
+            problem("the books do not carry the inventory wallet", "wallet %s among the books' wallets" % spare["walletNumber"], [((w.get("wallet") or {}).get("walletNumber")) for w in books.get("wallets") or [] if isinstance(w, dict)])
+        else:
+            lines = len(ours.get("lines") or [])
+            for line in ours.get("lines") or []:
+                amounts = [a.get("amountMinor") for a in (line.get("attributed") or []) if isinstance(a, dict)] + [line.get("onItsWayInMinor")]
+                if not all(_digits(a) for a in amounts):
+                    problem("an amount of the books that is no whole number of the asset's smallest unit", "digits alone", amounts)
+        if books.get("wholeEstate") is not True:
+            problem("a person of the whole estate is not read the whole books", "wholeEstate true", books.get("wholeEstate"))
+        books_said = books.get("said") if isinstance(books.get("said"), dict) else {}
+        if not all(books_said.get(key) for key in ("books", "doNotAdjust", "rules", "nothingMovesByItself")):
+            problem("what the books say of themselves is not said", "said {books, doNotAdjust, rules, nothingMovesByItself}", books.get("said"))
+    return problems, "the register and the books, held to the specification: the wallet stands named as inventory and %s stands marked; the books carry the wallet with %d line(s); the estate says: %s" % (
+        payee["name"], lines, said.get("nothingMovesByItself"))
+
+
+def audit_external_wallet(row: Dict[str, Any], moves: Any, holdings: Any, moves_said: str, holdings_said: str) -> Tuple[List[Dict[str, str]], str]:
+    """
+    An external wallet's own page and its place in Holdings, held to the specification (Spec T38; wire.ts ExternalWalletMovementsView and
+    HoldingsGroupView at f4201382): the page is the wallet's, says of who controls it what its row says, states what it shows, lists its
+    movements, and says everything that was not read — a wallet no round has come to says that; in Holdings an external wallet stands under
+    its own heading with what is always said under it, and never under the estate's own.
+    """
+    problems: List[Dict[str, str]] = []
+
+    def problem(probe: str, expected: str, said: Any) -> None:
+        problems.append({"probe": "external wallet: %s" % probe, "expected": expected, "said": said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)[:300]})
+
+    page_words = "its own page could not be read (%s)" % moves_said
+    if not isinstance(moves, dict):
+        problem("the wallet's own page could not be read", "the movements read", moves_said)
+    else:
+        wallet = moves.get("wallet") if isinstance(moves.get("wallet"), dict) else {}
+        if str(wallet.get("id")) != str(row.get("id")) or str(wallet.get("address") or "").lower() != str(row.get("address") or "").lower() or wallet.get("network") != row.get("network"):
+            problem("the page is not this wallet's", "wallet {id, address, network} as the register's row has them", wallet)
+        if wallet.get("control") != row.get("control"):
+            problem("the page says of who controls it what its row does not", "control %r" % row.get("control"), wallet.get("control"))
+        if not (isinstance(moves.get("statement"), str) and moves.get("statement")):
+            problem("the page's statement is not said", "statement, always", moves.get("statement"))
+        not_read = moves.get("notRead")
+        if not isinstance(moves.get("movements"), list) or not isinstance(not_read, list):
+            problem("the page lists neither its movements nor what was not read", "movements and notRead, each a list", {"movements": moves.get("movements"), "notRead": not_read})
+        elif not moves["movements"] and not moves.get("readSaid") and not not_read:
+            problem("a wallet no round has come to does not say so", "notRead is never empty of what is so", not_read)
+        page_words = "its own page: %d movement(s) read, and of what was not read the estate says: %s" % (len(moves.get("movements") or []), "; ".join(str(s) for s in (not_read or [])) or "nothing")
+    holdings_words = "Holdings could not be read (%s)" % holdings_said
+    if not isinstance(holdings, dict):
+        problem("Holdings could not be read", "the Holdings read", holdings_said)
+    else:
+        groups = [g for g in (holdings.get("groups") or []) if isinstance(g, dict)]
+        under = lambda g: [w for line in (g.get("lines") or []) if isinstance(line, dict) for w in (line.get("wallets") or []) if isinstance(w, dict) and str(w.get("walletId")) == str(row.get("id"))]  # noqa: E731
+        for group in groups:
+            if group.get("key") == T.HOLDINGS_EXTERNAL_GROUP:
+                if group.get("heading") != T.HOLDINGS_EXTERNAL_WALLETS or not (isinstance(group.get("statement"), str) and group.get("statement")):
+                    problem("the external wallets' heading in Holdings", "heading \"%s\" and, always, the statement under it" % T.HOLDINGS_EXTERNAL_WALLETS, {"heading": group.get("heading"), "statement": group.get("statement")})
+            elif under(group):
+                problem("an external wallet under a heading that is not its own", "under \"%s\" alone: no figure adds the two headings together" % T.HOLDINGS_EXTERNAL_WALLETS, group.get("heading"))
+        listed = any(under(g) for g in groups if g.get("key") == T.HOLDINGS_EXTERNAL_GROUP)
+        holdings_words = "Holdings: %s" % ("its line stands under \"%s\"" % T.HOLDINGS_EXTERNAL_WALLETS if listed else
+                                           "no line of it yet — %s" % ("no close has read it (its row: lastReading null)" if row.get("lastReading") is None else "its last reading stands on its row"))
+    return problems, "%s; %s" % (page_words, holdings_words)
 
 
 def audit_journey(journey: Dict[str, Any], registers: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -9367,6 +10998,94 @@ def _j(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+# Spec T38: every call of the walk of the estate of 20 December, as the dry run prints it without connecting — the station, the call, and
+# what is expected of it. The calls are written out whole, so the frozen record of them (tests/fixtures/aer360-dry-calls.txt) is these lines
+# to the letter; a test holds each road, each reference and each name here to aer360_tables.py's own.
+_AGREE = '{} then …/agree {"issuedAtMs": "<issuedAtMs>", "response": "<assertion>"} (as each person in turn, each challenge answered before the next is asked)'
+_AGREED = ("expect each agreement counted under that person's own passkey over the change's digest, and the one that meets the count the charter sets carrying the change out; "
+           "a person the charter does not count is refused in the estate's words and the next is asked; nothing is ever withdrawn")
+DECEMBER_DRY_CALLS: Tuple[Tuple[str, str, str], ...] = (
+    ("S7i-1", "GET /v1/incoming-transfers?list=arrived (as Harriet Founder)",
+     "expect the Arrived list by the road the page reads (Specs AER360-WATCH-1, AER360-SPAM-1, AER360-FLOOR-1): rows newest first, each with its network, its token (the estate's own name, or its words for one it does not list), its amount and where it stands and why; and always the count of Spam and the estate's floor — the book leaves C20 empty, so no floor"),
+    ("S7i-1", "GET /v1/incoming-transfers?list=spam (as Harriet Founder)",
+     "expect the Spam list, held the same way: a listed token stands there only by a person's mark or the floor's call, and the count said is the list's own"),
+    ("S7i-2", 'POST /v1/incoming-transfers/<the first item of Arrived>/mark {"mark": "spam"} (as Cora Clerk)',
+     "only where the list holds an item (else skipped by name) → expect 200: the row in the Spam list, changed true, \"The transfer is marked spam and stands in the Spam list. No balance and no figure was changed.\""),
+    ("S7i-2", 'POST /v1/incoming-transfers/<the first item of Arrived>/mark {"mark": "not_spam"} (as Cora Clerk)',
+     "expect 200: the row back in the Arrived list, changed true, in the estate's sentence; the putting back runs in a tail of its own"),
+    ("S7i-2", "GET /v1/actions (as Harriet Founder)",
+     "expect each of the two acts read back on the Actions page in the label and the sentence the estate's own table gives its kind (incoming_transfer.marked_spam, incoming_transfer.marked_not_spam)"),
+    ("S7r-1", "GET /v1/groups (as Harriet Founder)",
+     "expect the count the charter sets for changing the approved lists, stated before any press; where the harness's people cannot meet it, skipped by name"),
+    ("S7r-1", "GET /v1/payees (as Harriet Founder)",
+     "the harness's own payee \"Harness removal probe\" and its one address, derived from the harness's seed and never the owner's: used where it stands approved, sent for approval again where an earlier run removed it, made only where it is lacking"),
+    ("S7r-1", "POST /v1/payees/addresses/<the removal probe's address id>/remove {} (as Harriet Founder)",
+     "expect the removal asked: it removes nothing where the charter's count is more than one, and waits on agreement (Specs AER360-PAYEE-1, AER360-COUNT-1)"),
+    ("S7r-1", "POST /v1/payees/addresses/<the removal probe's address id>/remove/agree/options " + _AGREE,
+     _AGREED + "; then GET /v1/payees reads the address removed, which is its end"),
+    ("S7r-2", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the removal probe\'s address id>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D001"}], "duplicatesAcknowledged": false} (as Cora Clerk)',
+     "expect the removed address judged as an address NOT on the approved list (Specs AER360-PAYEE-1, AER360-LOOKUP-1): refused in a sentence of the charter's destination rule, or — under a charter that pauses the first payment somewhere new, as the book's answers O3 — made to wait for an approval and said so; never passed as an approved address; nothing is created and nothing is paid"),
+    ("S7g", "GET /v1/groups (as Harriet Founder)",
+     "expect the Groups read (Specs AER360-GROUP-1, AER360-GROUP-2) and each family's count; what an earlier run left of the harness's own is put back first"),
+    ("S7g", "POST /v1/groups/changes <address_group.make, wallet_group.make, address_group.put_address, wallet_group.put_wallet, binding.make, each in turn> (as Harriet Founder)",
+     "expect each change asked and waiting: a group of addresses holding one approved address of the harness's own, a group of wallets holding the one spare wallet (never the funding wallet), and the one bound to the other; every name of plain Latin letters, digits and spaces with the run's mark"),
+    ("S7g", "POST /v1/groups/changes/<change id>/agree/options " + _AGREE, _AGREED),
+    ("S7g", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<an address outside the bound group>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D002"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)',
+     "expect refused WALLET_GROUP_DOES_NOT_HOLD_ADDRESS in the groups' sentence, naming the wallet's group and the group of addresses it is bound to; nothing is created and nothing is paid; then the Groups read is held to the specification"),
+    ("S7g", "POST /v1/groups/changes <binding.end, wallet_group.take_wallet, wallet_group.end, address_group.take_address, address_group.end, each in turn> (as Harriet Founder)",
+     "the putting back, in a tail of its own, each agreed to the count: the binding ended, the wallet taken out, so that it pays the estate's whole book as before, and the two empty groups ended"),
+    ("S7w-1", "GET /v1/wallets/acts (as Harriet Founder)",
+     "expect each wallet's shown name, its labels, every name it has carried and what waits, and the count a name takes (Spec AER360-ACTS-1); what an earlier run left on the spare wallet is put back first"),
+    ("S7w-1", 'POST /v1/wallets/<the spare wallet>/name {"name": "Harness spare <the run\'s mark>"} (as Harriet Founder)', "expect the rename asked and waiting; nothing changes until the count has agreed"),
+    ("S7w-1", 'POST /v1/wallets/<the spare wallet>/labels {"labels": ["harness <the run\'s mark>"]} (as Harriet Founder)', "expect the label asked and waiting; no rule reads a label"),
+    ("S7w-1", "POST /v1/estate-changes/<change id>/agree/options " + _AGREE, _AGREED + "; then the name and the label are read back, on the wallets' acts and on the Wallets register"),
+    ("S7w-1", 'POST /v1/wallets/<the spare wallet>/name {"name": "<its earlier name>"} (as Harriet Founder)', "the putting back, in a tail of its own, agreed to the count: the wallet given its earlier name again"),
+    ("S7w-1", 'POST /v1/wallets/<the spare wallet>/labels {"labels": []} (as Harriet Founder)', "the putting back: the harness's label taken off, agreed to the count"),
+    ("S7w-2", "POST /v1/wallets/<the spare wallet>/archive {} (as Harriet Founder)", "expect the archiving asked and, agreed to the count the charter sets for the money rules, carried out; never the funding wallet"),
+    ("S7w-2", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the book\'s first payee>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D003"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)',
+     "expect refused WALLET_ARCHIVED in the archive's sentence — the wallet, since when, that AER 360 itself holds this rule, and how it is brought back; nothing is created and nothing is paid"),
+    ("S7w-2", "POST /v1/wallets/<the spare wallet>/return {} (as Harriet Founder)", "the putting back, in a tail of its own, agreed to the count: the wallet brought back, and it pays as before"),
+    ("S7w-3", "GET /v1/people/passkeys (as Harriet Founder)", "expect the people and their passkeys — a label and two moments, never a key — and the count the charter sets for changing who the people are"),
+    ("S7w-3", 'POST /v1/invites {"displayName": "Olive Overseer second <the run\'s mark>", "email": "harness+olive@aeredium.io", "role": "viewer"} (as Harriet Founder)',
+     "expect 201; then invite/options and invite/verify enrol a second passkey for Olive Overseer, who holds no seat — a key made for this station and kept in memory only, never written beside her first"),
+    ("S7w-3", "POST /v1/people/passkeys/<the second passkey>/remove {} then /v1/estate-changes/<change id>/agree/options and …/agree (as Harriet Founder, then each person in turn)",
+     "expect the removal asked and, agreed to the count, carried out: one passkey removed, nobody from the estate and no seat"),
+    ("S7w-3", "POST /v1/auth/login/options {} then /v1/auth/login/verify — with the removed passkey", "expect refused PASSKEY_REMOVED in the estate's sentence: this passkey was removed, when, and that it signs nothing here"),
+    ("S7w-3", "POST /v1/auth/login/options {} then /v1/auth/login/verify — with Olive Overseer's first passkey", "expect 200: her first passkey still signs in"),
+    ("S7v", "GET /v1/inventory (as Harriet Founder)", "expect the inventory's register and each family's count (Spec AER360-INV-1); what an earlier run left of the harness's own is put back first"),
+    ("S7v", 'POST /v1/inventory/changes {"kind": "inventory_named", "walletId": "<the spare wallet>"} (as Harriet Founder)', "expect 202: the change waits on agreement, whatever the count; never the funding wallet"),
+    ("S7v", 'POST /v1/inventory/changes {"kind": "provider_mark_put", "payeeId": "<the book probe payee>"} (as Harriet Founder)', "expect 202: the mark of a liquidity provider on a payee of the harness's own, never the owner's"),
+    ("S7v", "POST /v1/inventory/changes/<change id>/agree/options " + _AGREE, _AGREED),
+    ("S7v", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the provider\'s address>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D004"}], "duplicatesAcknowledged": false} (as Cora Clerk)',
+     "expect refused INVENTORY_RULE_REFUSED by the first of the four: a liquidity provider's address is paid only by an inventory wallet; nothing is created and nothing is paid"),
+    ("S7v", 'POST /v1/sets/review {"pays": [{"payeeAddressId": "<the book\'s first payee>", "asset": "USDC", "chain": "arbitrum", "amountMinor": "10000", "invoiceRef": "HH-D005"}], "duplicatesAcknowledged": false, "walletId": "<the spare wallet>"} (as Cora Clerk)',
+     "expect refused INVENTORY_RULE_REFUSED in the estate's own sentence of the four for a payment out of an inventory wallet to an address that is no provider's; nothing is created and nothing is paid"),
+    ("S7v", "GET /v1/inventory/books (as Harriet Founder)", "expect the books, held to the specification: the inventory wallet among them, every amount a whole number of the asset's smallest unit"),
+    ("S7v", 'POST /v1/inventory/changes {"kind": "provider_mark_taken_off", "payeeId": "<the book probe payee>"} (as Harriet Founder)', "the putting back, in a tail of its own, agreed to the count: the mark taken off"),
+    ("S7v", 'POST /v1/inventory/changes {"kind": "inventory_name_ended", "walletId": "<the spare wallet>"} (as Harriet Founder)', "the putting back, agreed to the count: the wallet's name as inventory ended; no sweep rule was written, nothing was swept and nothing was paid"),
+    ("S7x-1", "GET /v1/external-wallets (as Harriet Founder)", "expect the register of external wallets, the networks offered and whether the register is open (Spec AER360-EXT-1); a wallet an earlier run left under the harness's name is removed first"),
+    ("S7x-1", 'POST /v1/external-wallets {"network": "arbitrum", "address": "<the address of a key made for this run>", "name": "Harness external <the run\'s mark>"} (as Harriet Founder)',
+     "expect the wallet standing in the register, unproven: \"Nobody has proven to AER 360 who controls it.\" The key is made for this run and kept in memory only"),
+    ("S7x-1", "POST /v1/external-wallets/<wallet id>/proof/message {} (as Harriet Founder)", "expect the message that waits on the wallet's row, to the letter (Spec AER360-EXT-3)"),
+    ("S7x-1", 'POST /v1/external-wallets/<wallet id>/proof {"signature": "<the signature of the wallet\'s own key over the message>"} (as Harriet Founder)',
+     "expect the wallet read back as proven: control proven on its date, by a signed message, and by whom the proof was brought"),
+    ("S7x-1", "GET /v1/external-wallets/<wallet id>/movements (as Harriet Founder)", "expect its own page: its movements as they were read, and everything that was not read, each in a sentence"),
+    ("S7x-1", "GET /v1/aer360/holdings (as Harriet Founder)", "expect the external wallets under their own heading, \"External wallets\", never under the estate's own; a wallet no close has read yet has no line"),
+    ("S7x-1", "POST /v1/external-wallets/<wallet id>/remove {} (as Harriet Founder)", "the putting back, in a tail of its own: the wallet removed by the estate's own road"),
+    ("S7x-2", 'POST /v1/external-wallets/<wallet id>/proof {"signature": "<the signature of another key of the run\'s own over the message>"} (as Harriet Founder)',
+     "made within S7x-1, while the message waits → expect refused EXTERNAL_WALLET_PROOF_OTHER_ADDRESS in the estate's sentence, and the wallet still unproven"),
+    ("S7c-1", "GET /v1/connections (as Harriet Founder)", "expect the kinds and their providers and the deployment's ceiling (Spec AER360-CONNECT-2); no provider's account is connected: no provider's key is ever given to the harness"),
+    ("S7c-1", 'POST /v1/connections {"kind": "<the first kind the estate offers>", "providerId": "harnessnoprovider<the run\'s mark>", "name": "harnessnoprovider <the run\'s mark>", "supplied": {}} (as Harriet Founder)',
+     "expect refused CONNECTION_PROVIDER_NOT_OFFERED: \"That is not one of the places this kind of connection can be made to.\" Nothing is asked of any provider and nothing is saved"),
+    ("S7c-2", 'POST /v1/estate-connections {"name": "Harness estates <the run\'s mark>"} (as Harriet Founder)',
+     "only where this machine holds the passkeys of enough people of a second company of the harness's own, Harness Treasury, to meet its charter's count (else skipped by name) → expect the connection opened and its word, this once (Spec AER360-CONNECT-3); the word is never printed"),
+    ("S7c-2", 'POST /v1/estate-connections/enter {"word": "<the word>", "name": "Harness estates <the run\'s mark>"} (as Harriet Founder (Harness Treasury))', "expect the other estate's own side of the connection, waiting on its own approvals"),
+    ("S7c-2", "POST /v1/estate-connections/<side id>/sign/options {} then …/sign (as each person of each company in turn, each challenge answered before the next is asked)", "expect each side agreed under its own charter's count, and the connection made"),
+    ("S7c-2", "GET /v1/connections (as each company's founder)", "expect the connection read back on both: connected, and the other estate said by its name or its reference"),
+    ("S7c-2", "POST /v1/estate-connections/<side id>/end {} (as Harriet Founder)", "the putting back, in a tail of its own: ended at once and alone, and read back as ended on both; a word is never withdrawn"),
+)
+
+
 def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_invite: bool = True) -> List[str]:
     origin = base.rstrip("/")
     lines: List[str] = []
@@ -9764,6 +11483,9 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
         T.AUDIT_EXPORT_ROUTE, T.AUDIT_EXPORT_LIMIT, founder.name, ACT.ACTIONS_SOURCE))
     line("S7t-2", "GET %s (as %s), followed by its cursor for at most %d pages → expect the inbox's Completed list (Spec AER360-TRAIL-1): each request this run's people signed — a payee's address promoted on their presses, a run they signed, a change to the charter they approved — read back as completed, found by the id the estate gave it; the row's own words are printed and not matched; where they signed none, skipped by name" % (
         T.COMPLETED_ROUTE, founder.name, T.COMPLETED_PAGES_AT_MOST))
+    # Spec T38: the estate of 20 December — thirteen stations, each reading, or refused, or making a change that it then puts back; none pays
+    for station, call, expectation in DECEMBER_DRY_CALLS:
+        line(station, "%s → %s" % (call, expectation))
     # S8
     line("S8", "GET /v1/journey → printed: the stage, the stages done")
     line("S8", "GET /v1/workspace/readiness → printed: transactable True once the wallet exists (False, reason \"%s\", before it), and the funding wallet's address" % NO_FUNDING_WALLET_REASON)

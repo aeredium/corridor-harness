@@ -1,0 +1,53 @@
+{
+  "what": "The frozen record of what the answer book learned for Spec T38 (20 December 2026): what AER 360 catalog version 25 added, changed or retired since version 24, in both interviews. Read from aeredium/AERAccounts main f4201382 (20 December 2026, version 0.191, CATALOG_VERSION = 25; its files are those of commit 5d8064c2) in the files the session copied to reference/estate-at-f4201382/: apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts, services/onboarding.ts for how the answer is validated on the wire and read back, and packages/shared/src/incomingfloor.ts, the one home of the new question's words. The catalogue's own header says of this version: \"THIS VERSION ADDS ONE QUESTION AND CHANGES NOTHING ELSE\". The records of 21 September, of version 15, of version 20 and of versions 21 to 24 stay in their own files, untouched.",
+  "catalog": {
+    "version": 25,
+    "commit": "f4201382",
+    "source": "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at f4201382, as copied to reference/estate-at-f4201382/",
+    "addedByVersion": {
+      "25": {"policy": ["C20"], "wallet_account": []}
+    },
+    "changedByVersion": {
+      "25": "nothing beside the one question added: every other word is version 24's (questioncatalog.words.ts)"
+    },
+    "retiredSinceVersion24": []
+  },
+  "added": {
+    "policy": [
+      {
+        "questionId": "C20",
+        "version": 25,
+        "specification": "AER360-FLOOR-1",
+        "part": "Part C — The company’s rules",
+        "kind": "money",
+        "prompt": "Should small arriving amounts of the digital assets your estate lists be set aside as spam and, if so, below what amount?",
+        "help": [
+          "Anybody can send a very small amount of a digital asset to any address. Your answer decides what your estate calls such an arrival: a transfer in, or spam.",
+          "Leave the field empty and no floor is set: every arriving transfer of a digital asset your estate lists is recorded as a transfer in, however small. That is also what stands for an estate that was never asked this.",
+          "Write an amount and it is your estate’s floor. An arriving transfer of a digital asset your estate lists whose worth, when it is recorded, is below your floor stands in the Spam list of the Incoming transfers page and is not recorded as a transfer in. One whose worth is at your floor, or above it, is recorded as a transfer in.",
+          "The worth is taken by the valuation your books use. Where no worth can be had for a transfer when it is recorded, it is not set aside: it is recorded as a transfer in, and its row says that the floor was not applied to it.",
+          "Setting a transfer aside changes no balance. The digital assets are in your wallet whatever the transfer is called, and a balance shows what the network shows. A person who enters or approves payments can move a transfer out of Spam, or into it, on the Incoming transfers page, and that is recorded.",
+          "A transfer is judged once, when it is recorded, by the charter in force then. Changing this answer later judges what arrives later, and nothing already recorded is called anew."
+        ],
+        "figureInstruction": "Left blank, no floor is set and no arriving transfer is set aside for its amount. A zero is not a floor: leave the field empty for none, or write an amount above zero.",
+        "required": false,
+        "arrivesWritten": null,
+        "recommended": null,
+        "servedAfter": "C12D",
+        "servedBefore": "D0",
+        "zeroRefused": "A floor of zero would set nothing aside, so it is not taken as a floor. Leave the field empty to set no floor, or write an amount above zero.",
+        "readBackLeftEmpty": "Left empty: no floor is set. Every arriving transfer of a digital asset this estate lists is recorded as a transfer in, however small.",
+        "compilesTo": {"field": "incomingFloor", "leftEmpty": {"usdCents": null}},
+        "wire": {"cents": null}
+      }
+    ],
+    "wallet_account": []
+  },
+  "answeredInTheBook": {
+    "policy": {
+      "C20": {"cents": null}
+    },
+    "wallet_account": {}
+  },
+  "why": "left empty, which is no floor: the harness's own arrivals are of cents (the one-dollar book: 0.50, 0.01 and 0.49), and a floor of any amount above zero could set one of them aside as spam"
+}

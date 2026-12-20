@@ -214,6 +214,32 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
   carry under the account's own hold of 10.00, so where that book is in force PN1 is answered No, as before this spec. WHAT RECORDING IT
   CHANGES is said in the README and in the pull request: from the first run that writes it, AER 360 refuses from the funding wallet every
   payment Cora enters above one dollar, and every payment entered under a sign-in that no invitation names, the founder's first key among them.
+
+  SPEC T38 (20 December 2026, on the owner's words of that day, the day version 0.191 of the estate went to production: "Do you want to run a
+  harness over the entire estate now that we've got all those new features? Do you need to build the new features into the harness before we
+  do that? In which case, prepare the brief, and let's put it on the road."): THE BOOK LEARNS CATALOG VERSION 25, FROM THE ESTATE'S OWN CODE.
+  For this spec the session copied the estate's files to reference/estate-at-f4201382/ (aeredium/AERAccounts main f4201382, 20 December 2026,
+  version 0.191; its files are those of commit 5d8064c2), and what is named below was read there at that commit: apps/server/src/services/
+  questioncatalog.ts and questioncatalog.words.ts (CATALOG_VERSION = 25), services/onboarding.ts (validateValue, spokenAnswer) and
+  packages/shared/src/incomingfloor.ts, the one home of the new question's words. What versions 24 to 25 added, changed or retired, in both
+  interviews, as the catalogue's own header tells it ("THIS VERSION ADDS ONE QUESTION AND CHANGES NOTHING ELSE"; the frozen record is
+  tests/fixtures/aer360-version-25-added.json):
+
+    version 25 (Spec AER360-FLOOR-1)      C20, a `money` question, the last of Part C, after C12D and before D0: "Should small arriving amounts
+                                          of the digital assets your estate lists be set aside as spam and, if so, below what amount?" NOT
+                                          compulsory, and nothing arrives written. Left empty, the answer is none; an amount is above zero (a
+                                          zero is refused at the page, ANSWER_INVALID, in INCOMING_FLOOR_ZERO_REFUSED's words). Nothing was
+                                          added to the Account Creation Interview, nothing was changed and nothing was retired.
+
+  WHAT THE BOOK CHOSE, AND WHY. C20 IS LEFT EMPTY: {cents: null}, which validateValue takes as an answer of a money field that is not
+  compulsory, and which the charter records as no floor (incomingFloor.usdCents null). The brief of Spec T38 asks that none of the harness's
+  own arrivals be set aside by the floor, and the harness's arrivals are small by the owner's own bound: the whole book is one dollar, its
+  payments 0.50, 0.01 and 0.49, and the Treasury's shortfall payment to Harness Holdings is of that size. A floor of any amount above zero
+  could set a one-cent arrival aside as spam; no floor sets nothing aside, so "every arriving transfer of a digital asset this estate lists
+  is recorded as a transfer in, however small" (INCOMING_FLOOR_NONE_READ_BACK). The same answer goes to Harness Treasury, whose interviews
+  are the book's. It is also what stands for an estate that was never asked ("an estate whose charter was written before this version
+  stands as it stood, with no floor"), so the answer changes nothing of how the harness's estates already judge an arrival. No option
+  string exists for a money field; the question's id, its prompt and its read-back are carried below byte for byte from incomingfloor.ts.
 """
 from __future__ import annotations
 
@@ -224,17 +250,22 @@ from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aer360_tables as T  # noqa: E402
 
-CATALOG_COMMIT = "096ae1c9"  # aeredium/AERAccounts main, 12 December 2026 (tree 5fffc276), version 0.170: the commit every answer new with Spec T35 was read at
-CATALOG_REFERENCE = "reference/estate-at-096ae1c9/"  # where the session copied the estate's files to, in this repository, byte for byte (manifest.txt)
-CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 096ae1c9 (main, 12 December 2026, "
-                  "version 0.170), CATALOG_VERSION = 24, as copied to reference/estate-at-096ae1c9/")
-CATALOG_VERSION_READ = 24
-# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32; 24 since Spec T35). S3 reports it beside what the estate serves;
+CATALOG_COMMIT = "f4201382"  # aeredium/AERAccounts main, 20 December 2026 (its files are those of commit 5d8064c2, tree f05fb7a6), version 0.191: the commit every answer new with Spec T38 was read at
+CATALOG_REFERENCE = "reference/estate-at-f4201382/"  # where the session copied the estate's files to, in this repository (manifest.txt says which ten differ from the estate's, and by what rule)
+CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at f4201382 (main, 20 December 2026, "
+                  "version 0.191), CATALOG_VERSION = 25, as copied to reference/estate-at-f4201382/")
+CATALOG_VERSION_READ = 25
+# What Spec T35 read, kept on record beside what Spec T38 read: version 24 at 096ae1c9, whose answers stand unchanged in this book.
+CATALOG_COMMIT_AT_VERSION_24 = "096ae1c9"  # aeredium/AERAccounts main, 12 December 2026 (tree 5fffc276), version 0.170: the commit every answer new with Spec T35 was read at
+CATALOG_REFERENCE_AT_VERSION_24 = "reference/estate-at-096ae1c9/"
+CATALOG_SOURCE_AT_VERSION_24 = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 096ae1c9 (main, 12 December 2026, "
+                                "version 0.170), CATALOG_VERSION = 24, as copied to reference/estate-at-096ae1c9/")
+# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32; 24 since Spec T35; 25 since Spec T38). S3 reports it beside what the estate serves;
 # a question the estate serves that the book does not know is reported with this figure in the sentence, so a moved catalog names the two
 # versions it stands between. Since Spec T35 the version read from the estate's code and the version answered are one, 24. What the earlier
 # specs read stays on record: version 15 from the code at b523cbf (CATALOG_SOURCE_AT_VERSION_15), and version 20's one question from the estate's
 # specification (CATALOG_VERSION_20_SOURCE), since confirmed in the code at 096ae1c9.
-CATALOG_VERSION_ANSWERED = 24
+CATALOG_VERSION_ANSWERED = 25  # 24 from Spec T35 until Spec T38
 CATALOG_SOURCE_AT_VERSION_15 = "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts at b523cbf (Spec AER360-115, PR #137), CATALOG_VERSION = 15"
 CATALOG_VERSION_20_SOURCE = ("Spec AER360-BTC-1 (aeredium/AERAccounts), section 1 \"The question (catalog version 20)\", and Finding 8 of its security "
                              "reading of 12 November 2026 for the note's words, as the builder brief of Spec T32 carries the specification whole "
@@ -253,7 +284,9 @@ ADDED_IN_V20 = {"policy": ("C9B",), "wallet_account": ()}
 # The one question catalog version 21 added (Spec AER360-BTC-2; Spec T35): the client's Bitcoin fee scale, behind C9B's Yes.
 ADDED_IN_V21 = {"policy": ("C9C",), "wallet_account": ()}
 # Every version that added questions, in order, for a double standing in for an estate at an earlier version and for S3's words.
-ADDED_BY_VERSION = ((14, ADDED_IN_V14), (15, ADDED_IN_V15), (17, ADDED_IN_V17), (18, ADDED_IN_V18), (20, ADDED_IN_V20), (21, ADDED_IN_V21))
+# The one question catalog version 25 added (Spec AER360-FLOOR-1; Spec T38): the estate's floor for arriving transfers, in the Policy Interview only.
+ADDED_IN_V25 = {"policy": ("C20",), "wallet_account": ()}
+ADDED_BY_VERSION = ((14, ADDED_IN_V14), (15, ADDED_IN_V15), (17, ADDED_IN_V17), (18, ADDED_IN_V18), (20, ADDED_IN_V20), (21, ADDED_IN_V21), (25, ADDED_IN_V25))
 # What versions 21 to 24 changed without adding or retiring a question, as questioncatalog.ts's own headers tell it at 096ae1c9; and what
 # versions 16 and 19 changed, which the book had not read from the code before Spec T35. None retired a question.
 CHANGED_SINCE_V20 = {
@@ -263,6 +296,10 @@ CHANGED_SINCE_V20 = {
     24: "the helps of B1 and PN2: the two states are limited mode and production mode, and a named person's limits are enforced by AER 360",
 }
 RETIRED_SINCE_V20: Tuple[str, ...] = ()
+# What version 25 changed beside the one question it added, and what it retired, as questioncatalog.ts's own header tells it at f4201382
+# ("THIS VERSION ADDS ONE QUESTION AND CHANGES NOTHING ELSE"; "No id is reused"): nothing, in either interview.
+CHANGED_SINCE_V24: Dict[int, str] = {25: "C20 added, the last question of Part C; nothing else changed, in either interview (questioncatalog.words.ts: \"Every other word here is version 24's\")"}
+RETIRED_SINCE_V24: Tuple[str, ...] = ()
 
 # ---------------------------------------------------------------------------
 # The estate and its people.
@@ -558,6 +595,25 @@ HOLD_BITCOIN_NOTE = ("Some companies keep part of their value in bitcoin, as a s
                      "network; wrapped bitcoin is not offered.")
 
 
+# Version 25's one question (Spec AER360-FLOOR-1; Spec T38), in the words of its one home, packages/shared/src/incomingfloor.ts at f4201382, byte
+# for byte: its id, its own sentence, the instruction beside its field, the page's refusal of a zero, and the two forms of its read-back. NO
+# FIGURE IS HERE, as none is in the estate's file: "no default, no suggestion, no amount in any sentence".
+INCOMING_FLOOR_QUESTION_ID = "C20"
+INCOMING_FLOOR_PROMPT = "Should small arriving amounts of the digital assets your estate lists be set aside as spam and, if so, below what amount?"
+INCOMING_FLOOR_FIGURE_INSTRUCTION = ("Left blank, no floor is set and no arriving transfer is set aside for its amount. A zero is not a floor: leave the field empty for none, "
+                                     "or write an amount above zero.")
+INCOMING_FLOOR_ZERO_REFUSED = "A floor of zero would set nothing aside, so it is not taken as a floor. Leave the field empty to set no floor, or write an amount above zero."
+INCOMING_FLOOR_NONE_READ_BACK = "Left empty: no floor is set. Every arriving transfer of a digital asset this estate lists is recorded as a transfer in, however small."
+INCOMING_FLOOR_CHARTER_FIELD = "incomingFloor"  # questioncatalog.ts, C20's compilesTo: "the charter records the answer (incomingFloor.usdCents): the amount in US cents, or null"
+
+
+def incoming_floor_read_back(figure: str) -> str:
+    """`incomingFloorReadBack` (incomingfloor.ts at f4201382): the read-back of an amount, `figure` being the amount as the read-back speaks every figure."""
+    return ("%s. An arriving transfer of a digital asset this estate lists whose worth, when it is recorded, is below this amount "
+            "stands in the Spam list of the Incoming transfers page and is not recorded as a transfer in; one at this amount or above it is recorded as a transfer in. "
+            "Where no worth can be had for a transfer, it is not set aside." % figure)
+
+
 def _gate(question_id: str, one_of: Sequence[str]) -> Dict[str, Any]:
     return {"questionId": question_id, "oneOf": list(one_of)}
 
@@ -616,6 +672,10 @@ POLICY_CATALOG: List[Question] = [
     Question("C12B", "single_choice", _gate("C12A", ["Yes"]), list(ONE_TO_FIVE)),
     Question("C12C", "single_choice", _gate("C12A", ["Yes"]), list(ONE_TO_FIVE)),
     Question("C12D", "single_choice", _gate("C12A", ["Yes"]), list(ONE_TO_FIVE)),
+    # version 25 (Spec AER360-FLOOR-1; Spec T38): the estate's floor for arriving transfers, the last question of Part C, a blank money field —
+    #   C20 "Should small arriving amounts of the digital assets your estate lists be set aside as spam and, if so, below what amount?"
+    # not compulsory, nothing written, nothing recommended; empty is the answer none, and a zero is refused at the page
+    Question("C20", "money", None, None, False),
     Question("D0", "statement", None, None),
     Question("D4", "single_choice", _gate("A11", ["Yes"]),
              ["Pause it — hold everything for a person to review",
@@ -760,6 +820,9 @@ POLICY_ANSWERS: Dict[str, Dict[str, Any]] = {
     "C12B": {"choice": "2"},
     "C12C": {"choice": "2"},
     "C12D": {"choice": "2"},
+    # Spec T38 (catalog version 25, Spec AER360-FLOOR-1): left empty, which is no floor — none of the harness's own arrivals, which are of cents,
+    # is set aside as spam; {cents: null} is the answer of a money field that is not compulsory (validateValue at f4201382)
+    "C20": {"cents": None},
     "D0": ACK,
     "D4": {"choice": "Stop it cold — halt the agent’s account until a person restores it"},  # the catalog recommends Stop it cold
     "E0": ACK,
@@ -1179,7 +1242,7 @@ def _visible(q: Question, answers: Dict[str, Dict[str, Any]]) -> bool:
 
 def expected_walk(interview_type: str) -> List[Question]:
     """
-    The questions a version-24 estate serves for this book, in order (an estate at an earlier version serves the same less what the versions
+    The questions a version-25 estate serves for this book, in order (an estate at an earlier version serves the same less what the versions
     after it added: ADDED_BY_VERSION). The book is the one in force as this module was imported, so the walk carries PN2 behind PN1's Yes.
     """
     answers = ANSWERS[interview_type]
