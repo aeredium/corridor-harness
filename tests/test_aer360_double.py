@@ -338,6 +338,7 @@ import aer360_answers as A  # noqa: E402
 import aer360_harness as H  # noqa: E402
 import aer360_passkey as PK  # noqa: E402
 import aer360_tables as T  # noqa: E402
+from tests import estate_of_20_december_double as DEC  # noqa: E402  (Spec T38: what versions 0.171 to 0.191 of the estate added, as a part of this double)
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "aer360-questioncatalog.v11.ts")
 BASE = "https://estate.test"
@@ -1502,7 +1503,18 @@ class EstateDouble:
                  per_transaction_limit_usd_cents: Optional[int] = None, today: Optional[bool] = None, principal_required: Optional[bool] = None,
                  close: Optional[str] = None, close_holds: Optional[Sequence[str]] = None, actions_shows_machinery: bool = False,
                  actions_label_moved: Optional[str] = None, completed_omits: Sequence[str] = (), holdings_total_off_by: int = 0,
-                 person_limits_enforced: Optional[bool] = None, estate_limit_enforced: bool = True):
+                 person_limits_enforced: Optional[bool] = None, estate_limit_enforced: bool = True,
+                 december: Optional[bool] = None, december_dials: Optional[Dict[str, Any]] = None):
+        # Spec T38's dial (the estate at aeredium/AERAccounts f4201382, version 0.191, as copied to reference/estate-at-f4201382/). `december`: the
+        # estate after the wave of 18 December — the incoming transfers' two lists, an address's removal, the groups, the three acts on what an
+        # estate holds, the inventory, the external wallets and the connections answer (tests/estate_of_20_december_double.py); None reads it off
+        # the catalog version (25 and later), so an estate before it answers each of those roads unknown. `december_dials` are that part's own
+        # faults, one each, for the tests that hold a station to saying a fault as a finding.
+        self.december: Optional[DEC.DecemberEstate] = None
+        if (catalog_version >= 25) if december is None else december:
+            for code, status in DEC.STATUSES.items():
+                STATUS.setdefault(code, status)
+            self.december = DEC.DecemberEstate(self, Refusal, Malformed, **(december_dials or {}))
         # Spec T35's dials (the estate at aeredium/AERAccounts 096ae1c9, version 0.170, as copied to reference/estate-at-096ae1c9/). `today`: the
         # estate after its Specs AER360-HOLD-1, AER360-TRAIL-1 and AER360-PLAIN-2 — the Holdings read, the Actions page's road and the inbox's
         # Completed list answer, a named person's limits are enforced at the review, and the allowance road is gone; None reads it off the
@@ -2102,6 +2114,11 @@ class EstateDouble:
             return self.refresh(headers)
         if route == "GET %s" % T.OVERVIEW_ROUTE:
             return self.overview(headers)
+        # Spec T38 — the roads of the estate of 20 December (reference/estate-at-f4201382/apps/server/src/routes/); an estate before them answers each unknown
+        if self.december is not None:
+            answered = self.december.dispatch(method, path, headers, body)
+            if answered is not None:
+                return answered
         raise Refusal("REQUEST_MALFORMED", detail={"validation": "Route %s not found" % route})
 
     # -- auth ----------------------------------------------------------------------------------------
@@ -2189,6 +2206,8 @@ class EstateDouble:
         if not stored:
             raise Refusal("PASSKEY_NOT_ENROLLED", detail={"presentedIdPrefix": response["id"][:12], "enrolledCredentials": str(len(self.passkeys))},
                           staleCredential={"rpId": self.rp_id, "credentialId": response["id"]})
+        if self.december is not None:
+            self.december.refuse_a_removed_passkey(stored)  # Spec AER360-ACTS-1, group 3: refused where every assertion is verified, before the assertion is looked at
         handle = (response.get("response") or {}).get("userHandle")
         if handle is not None:
             decoded = PK.b64url_decode(handle).decode("utf-8", "replace")
@@ -2448,6 +2467,10 @@ class EstateDouble:
             elif ceiling and int(cents) == 0:
                 # A ZERO IS NOT A CEILING: refused at the page, before it is committed, in CEILING_ZERO_REFUSED's words
                 raise Refusal("ANSWER_INVALID", CEILING_ZERO_REFUSED, {"questionId": q.id, "cause": CHARTER_CEILINGS_REQUIRED})
+            elif q.id == A.INCOMING_FLOOR_QUESTION_ID and int(cents) == 0:
+                # Spec T38 (Spec AER360-FLOOR-1; services/onboarding.ts validateValue at f4201382): A ZERO IS NOT A FLOOR — refused at the page, in the
+                # sentence that says how to answer none, and read as none nowhere
+                raise Refusal("ANSWER_INVALID", A.INCOMING_FLOOR_ZERO_REFUSED, {"questionId": q.id, "cause": A.INCOMING_FLOOR_ZERO_REFUSED})
         elif kind == "percent":
             percent = value.get("percent")
             if percent is None:
@@ -2681,8 +2704,10 @@ class EstateDouble:
                 spoken = "No scale set." if v.get("scale") is None else "%d band(s)." % len(v.get("scale") or [])  # the double's own words: the harness has no rendering for the kind and compares nothing
             elif kind == "money":
                 cents = v.get("cents")
+                # Spec T38 (Spec AER360-FLOOR-1; spokenAnswer at f4201382): the floor for arriving transfers is no limit on a payment, and is read back as what it is
                 # a written zero is a wall (Spec 90), spoken as such; every other figure exactly as before
-                spoken = ("Left empty — no limit; the loosest possible answer." if cents is None
+                spoken = ((A.INCOMING_FLOOR_NONE_READ_BACK if cents is None else A.incoming_floor_read_back(usd_figure(cents))) if q.id == A.INCOMING_FLOOR_QUESTION_ID and iv["interviewType"] == "policy"
+                          else "Left empty — no limit; the loosest possible answer." if cents is None
                           else "%s — nothing is paid under this rule until you write a figure." % usd_figure(cents) if int(cents) == 0
                           else "%s." % usd_figure(cents))
             elif kind == "person_or_none":
@@ -3497,6 +3522,10 @@ class EstateDouble:
             charter["holder"] = wallet_people["holder"]
             charter["signingTiers"] = {"holderAloneUpToCents": wallet_people["holderAloneUpToCents"], "twoSignaturesUpToCents": wallet_people["twoSignaturesUpToCents"],
                                        "thirdParty": wallet_people["thirdParty"], "holdNotWritten": None if hold is None else TIER_HOLD_NOT_WRITTEN}
+        if not is_account and A.INCOMING_FLOOR_QUESTION_ID in latest:
+            # Spec T38 (Spec AER360-FLOOR-1; questioncatalog.ts, C20's compilesTo at f4201382): the charter records the answer — the amount in US cents, or
+            # null where the field was left empty, which is no floor; never asked, the charter carries no such key
+            charter[A.INCOMING_FLOOR_CHARTER_FIELD] = {"usdCents": cents(A.INCOMING_FLOOR_QUESTION_ID)}
         return charter
 
     def charter_standing(self, headers: Dict[str, str]) -> Tuple[int, Any]:
@@ -3961,7 +3990,9 @@ class EstateDouble:
         addresses = sorted([a for a in self.addresses.values() if a["payeeId"] == payee["id"]], key=lambda a: a["chain"])
         view = dict(payee)
         view["addresses"] = [{"id": a["id"], "chain": a["chain"], "address": a["address"], "whitelistStatus": a["whitelistStatus"], "promotedAt": a["promotedAt"], "platformMembershipId": a["platformMembershipId"],
-                              "solanaUsdcAccount": self.usdc_signal_of(a["chain"], a["address"])} for a in addresses]
+                              "solanaUsdcAccount": self.usdc_signal_of(a["chain"], a["address"]),
+                              # Spec AER360-PAYEE-1 (routes/payees.ts at f4201382): the removal, on a row that stands removed and on no other
+                              **({"removed": a.get("removed")} if a.get("whitelistStatus") == "removed" else {})} for a in addresses]
         return view
 
     def list_payees(self) -> List[Dict[str, Any]]:
@@ -4503,6 +4534,8 @@ class EstateDouble:
             rows.append({"index": index, "pay": p, "amountMinor": int(amount)})
         # THE WALLET THE RUN LEAVES FROM (spec 110, item 4; routes/sets.ts sourceFor) and THE CURVE BELT (Spec AER360-SOL-114 §2; payoutsets.ts assertCurveForChain):
         # judged at the review and again at the creation, before the gates — a wallet pays only on the network its key's curve belongs to
+        if self.december is not None:
+            self.december.assert_source_pays(body.get("walletId"))  # Spec AER360-ACTS-1: the review's first judgment — a run that leaves an archived wallet is refused whole
         source = self.resolve_set_source(body.get("walletId"))
         for r in rows:
             self.assert_curve_for_chain(source, str((r["pay"] or {}).get("chain") or ""))
@@ -4513,6 +4546,8 @@ class EstateDouble:
         if self.acknowledged_review_refused and not create and body.get("duplicatesAcknowledged") is True:
             raise Refusal("NOT_AUTHENTICATED")
         review = self.review(caller, charter, rows, body.get("duplicatesAcknowledged") is True and not self.acknowledgement_ignored, source["address"])
+        if self.december is not None:
+            self.december.judge_rows(review, source)  # Specs AER360-GROUP-1 and AER360-INV-1: the groups' rule and the inventory's four, each a narrowing judged beside the charter's own
         if not create:
             if self.review_refuses_but_pays and not review["payload"]["acceptable"]:
                 self.pay_behind_the_review(caller, review)  # a double that lies: "Nothing was sent", and money moved
@@ -5189,7 +5224,7 @@ class EstateDouble:
         "wallet.registered": ("wallets", "ended", "Wallet registered", "A wallet created earlier was entered in the estate’s register."),
         "roster.change_proposed": ("people", "asked", "Change of approvers proposed", "A change of who the approvers are was proposed, and waits for signatures."),
         "roster.seat_rebound": ("people", "ended", "Approver’s seat moved", "An approver’s seat was moved to the person’s current sign-in."),
-        "set.settled": ("payments", "ended", "Run settled", "A payment run settled."),
+        "set.settled": ("payments", "ended", "Run ended", "A payment run ended."),  # Spec T38: the row's words at f4201382 (at 096ae1c9: "Run settled", "A payment run settled.")
         "onboarding.interview_written": ("charter", "ended", "Charter written", "An interview’s answers were written as the estate’s rules."),
         "onboarding.interview_write_failed": ("charter", "refused", "Write stopped", "The writing of an interview’s answers stopped before it finished."),
         "onboarding.write_awaiting_approvals": ("charter", "asked", "Write waits for signatures", "The writing of an interview’s answers waits for signatures."),
@@ -5261,7 +5296,7 @@ class EstateDouble:
         self.require_caller(headers, "viewer")
         requests: Dict[str, Dict[str, Any]] = {}
         for row in reversed(self.trail):
-            words = self.ACTION_WORDS_SHOWN.get(row["action"])
+            words = self.ACTION_WORDS_SHOWN.get(row["action"]) or DEC.MARK_WORDS.get(row["action"])  # Spec T38: the two kinds a person's mark of an incoming transfer leaves
             if words is None and not (self.actions_shows_machinery and row["action"] == "export.generated"):
                 continue
             group, part, label, sentence = words if words is not None else ("payments", "step", "Export generated", "A register was exported.")
@@ -5312,6 +5347,8 @@ class EstateDouble:
             for row in rows:
                 held = self.wallet_principals.get(row["walletId"]) or {}
                 row["principal"] = {"email": held.get("email"), "name": held.get("name"), "successorEmail": held.get("successorEmail"), "successorName": held.get("successorName")}
+        if self.december is not None:
+            self.december.dress_register(rows)  # Spec AER360-ACTS-1: an archived wallet's row reads keyed false, and says since when
         return {"walletCount": len(rows), "wallets": rows,
                 "levels": [{"level": 1, "name": "Level 1 — head office", "count": len(rows), "heldBaseMinor": None, "balancesSaid": None, "route": None}]}
 
@@ -5958,7 +5995,7 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         self.assertFalse(any(q.id in A.ADDED_IN_V14["policy"] for q in older.catalog("policy")))
         self.assertFalse(any(q.id in A.ADDED_IN_V15["policy"] for q in older.catalog("policy")))
         self.assertEqual(len(older.catalog("wallet_account")), len(A.ACCOUNT_CATALOG) - 4)
-        self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - 3 - 2 - 4 - 1 - 1 - 1,
+        self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - 3 - 2 - 4 - 1 - 1 - 1 - 1,  # Spec T38: and the one of version 25, C20
                          "less the three of version 14, the two of version 15, the one of version 20 (Spec T32), and the four of version 17, the one of version 18 and the one of version 21 (Spec T35)")
         self.assertEqual(len(older.catalog("policy")), len(A.POLICY_CATALOG) - sum(len(added["policy"]) for _, added in A.ADDED_BY_VERSION), "the book's own table of versions says the same")
         self.assertFalse(any(q.id in A.ADDED_IN_V20["policy"] for q in EstateDouble().catalog("policy")), "the default estate, version 15, is never asked C9B")
@@ -5967,9 +6004,11 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
             self.assertFalse(any(qid in default_ids for qid in later["policy"]), "nor what versions 17, 18 and 21 added (Spec T35)")
         # Spec T35: the book carries version 24's catalogue, so an estate at version 20 is asked every question of it but the one version 21 added (C9C), and an
         # estate at version 21 or later — today's, version 24 — every question the book carries
-        self.assertEqual([q.id for q in EstateDouble(catalog_version=20).catalog("policy")], [q.id for q in A.POLICY_CATALOG if q.id not in A.ADDED_IN_V21["policy"]],
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=20).catalog("policy")], [q.id for q in A.POLICY_CATALOG if q.id not in A.ADDED_IN_V21["policy"] + A.ADDED_IN_V25["policy"]],
                          "an estate at version 20 is asked every question the book carries but C9C")
-        self.assertEqual([q.id for q in EstateDouble(catalog_version=21).catalog("policy")], [q.id for q in A.POLICY_CATALOG])
+        # Spec T38: an estate from version 21 to version 24 is asked every question the book carries but the one version 25 added (C20)
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=21).catalog("policy")], [q.id for q in A.POLICY_CATALOG if q.id not in A.ADDED_IN_V25["policy"]])
+        self.assertEqual([q.id for q in EstateDouble(catalog_version=24).catalog("policy")], [q.id for q in A.POLICY_CATALOG if q.id not in A.ADDED_IN_V25["policy"]])
         self.assertEqual([q.id for q in EstateDouble(catalog_version=A.CATALOG_VERSION_ANSWERED).catalog("policy")], [q.id for q in A.POLICY_CATALOG],
                          "an estate at the version the book answers is asked every question the book carries")
         charter = older.compile_charter("wallet_account", {qid: row["value"] for qid, row in self.double.latest(iv).items() if qid not in ("WO1", "WO2", "WO3", "WO4")}, 12)

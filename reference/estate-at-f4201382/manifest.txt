@@ -1,0 +1,67 @@
+# The estate, aeredium/AERAccounts, at main f4201382 (the merge of pull request 191; its files are those of commit 5d8064c2, tree f05fb7a6),
+# 20 December 2026, version 0.191 on production: what the estate harness is taught from (Spec T38).
+# These copies are the estate's own files with the names of real people and of clients replaced, as Spec T37 ruled for this repository: in a
+# comment or in prose, every name of a person that is not one of the estate's or the harness's own invented people reads "a named person" (or
+# "the first", "the second", "the third named person" where one passage tells people apart), every name of a client company reads "a client
+# company", and one other company a comment named reads by its role ("the assistant's maker"). No code and no string the code uses is changed,
+# and a line of code that carries such a name is left as the estate wrote it (packages/shared/src/wire.ts, lines 3682 and 3810).
+# A file not named below is the estate's own, byte for byte. Each file that differs from the estate's, and the number of its lines that differ
+# (58 lines in all, in ten files):
+#   apps/server/src/routes/aer360.ts (1)
+#   apps/server/src/services/onboarding.ts (8)
+#   apps/server/src/services/questioncatalog.ts (4)
+#   docs/specs/aer360-ext-1-external-wallets.md (2)
+#   docs/specs/aer360-floor-1-the-floor-is-the-clients-answer.md (1)
+#   docs/specs/aer360-spam-1-the-spam-list.md (1)
+#   docs/specs/aer360-watch-1-incoming-token-transfers.md (7)
+#   packages/shared/src/journey.ts (1)
+#   packages/shared/src/refusals.ts (29)
+#   packages/shared/src/wire.ts (4)
+# The replacing was done by the session before this folder was committed, by the replacements Spec T37 made in the same lines where the lines
+# still stand, and by the same rule elsewhere. The session searched for the names it knows; a name it does not know may still stand: where
+# you find one, replace it by the same rule and say so in the record.
+# git blob id, two spaces, path:
+b05e9a9d9affef2b475a9599a3e059b025fbe030  apps/server/src/routes/actions.ts
+a2d4a8586efb36e73a81c6933bfa4e1ff79cde7d  apps/server/src/routes/aer360.ts
+9eaa33cb936bbb239fbf0fac52a84b6d78b63799  apps/server/src/routes/approvals.ts
+7ce0c411f5b5191ddf0f0e142341a69b4d1e42e7  apps/server/src/routes/connections.ts
+837d6d1f9b5fdaaece57bf09416785cbd6970200  apps/server/src/routes/estateacts.ts
+0bdd0ece3f17ea319e1f6d2de3240c685635b511  apps/server/src/routes/estateconnections.ts
+8fe64452ed661a6fdfe385352b3beeb218d43d8f  apps/server/src/routes/externalwallets.ts
+2cfd58bd0d075ed2cac13c3c79a6568f40ed9d1f  apps/server/src/routes/groups.ts
+848ad4e8abc5fb81d21397fb2813674306531d05  apps/server/src/routes/incomingtransfers.ts
+28bd7e617609fb573043fddb7efc4dde25978f0e  apps/server/src/routes/inventory.ts
+12d4d42d79643a0a802313efb8a29b7beb8fdd01  apps/server/src/routes/payees.ts
+898b697e0a883b446ff7c8334825a398a21a5f41  apps/server/src/services/onboarding.ts
+c0fa51b0ddc132c0174001bd51a3c47953e7d146  apps/server/src/services/questioncatalog.ts
+57e695fb264653b5c31eab4a3d4e916b3346e4d3  apps/server/src/services/questioncatalog.words.ts
+512f5a15b697384e2f23a3f3f6e786a37ca80dcf  docs/specs/aer360-acts-1-three-acts-on-what-an-estate-holds.md
+6a0ec531ab9797feacab7e66346cbbc79d6caabf  docs/specs/aer360-connect-2-connections.md
+6bdf747d0eb110071ad8d6b315687bd076b0470a  docs/specs/aer360-connect-3-connections-finished.md
+afc4922b758db6695c47916e06729744871db5b5  docs/specs/aer360-count-1-the-count-for-closing-an-address.md
+536846fd97f00d8cbbba4a936aa49f845980a051  docs/specs/aer360-ext-1-external-wallets.md
+c8d9cd29008ee792088a9985dc9fa8f96e824443  docs/specs/aer360-ext-3-external-wallets-finished.md
+43336cec1442aba9cf3d27cca90a00ddbf2bf6dd  docs/specs/aer360-ext-4-the-lows-of-pull-request-185-closed.md
+ceb8fa74ab81054127c9ad6a0c8d6a9e18a6e0e4  docs/specs/aer360-floor-1-the-floor-is-the-clients-answer.md
+3a55771e683533053f7c28dd6fc34fbcac27456a  docs/specs/aer360-group-1-groups-of-wallets-and-of-addresses.md
+eaac8d6fc121d4ceb201c066442115595ae57f2f  docs/specs/aer360-group-2-the-lows-of-pull-request-189-closed.md
+c39b293e4b2e3c60bfcd0415f5fc05233590700d  docs/specs/aer360-inv-1-the-inventory-wallet.md
+c25c80d7ae63b7826c88892d0f6cd53081eaffbc  docs/specs/aer360-join-2-the-wave-of-18-december-joined.md
+c0086a547e087a5329d6e0e316d152c1c57dfc76  docs/specs/aer360-lookup-1-the-list-is-looked-up-at-each-payment.md
+6bc55093ac6d8e5d0df2adb7c9a41d5f5f8ef9e9  docs/specs/aer360-payee-1-an-address-is-removed.md
+93965d756fb63cb3346b6c32e68c49eded244338  docs/specs/aer360-spam-1-the-spam-list.md
+b5ec46640eb920b49ef10b7ca693d166fb8f7f48  docs/specs/aer360-watch-1-incoming-token-transfers.md
+192f0effb428a567cb13e68dd6e3d635293bc480  packages/shared/src/actions.ts
+beca85aa938a4d7a6b3ace396a1b21d547018dc9  packages/shared/src/completedrequests.ts
+edd768193591ce080c36c5774d006e5778a242bb  packages/shared/src/connections.ts
+e2561a8545ec4457f5fa3c639c405976031c3fff  packages/shared/src/estateacts.ts
+130edb9282ce7e06617ef5bedddc5d32d0018c19  packages/shared/src/estateconnections.ts
+748fc0e46cf059ac3355b07f0cff06778b0ef943  packages/shared/src/groups.ts
+f8e2fa4b861f1406099df7acfdf50c7a6933bb5e  packages/shared/src/incomingfloor.ts
+4b3d4c8ca034d5713482d1fc0266dd952fbb94c9  packages/shared/src/incomingtransfers.ts
+1a6815d31347d0feab84e8b92b66fcd406baca47  packages/shared/src/inventory.ts
+9eaf9ff3e1367298b7304a49d11043dced7f5e86  packages/shared/src/journey.ts
+4ffe9747c4cb1bdcf23f746e430bce5f14029a7a  packages/shared/src/payeeremoval.ts
+26e5f3ead68c16e86fbb1dfb50a06f1a7ff2ad1c  packages/shared/src/realm.ts
+f7a185896945d38bf32b4edc86caed1adc569563  packages/shared/src/refusals.ts
+e687abb2407df203160bff36b9d9710e4c13f1b1  packages/shared/src/wire.ts

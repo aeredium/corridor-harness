@@ -118,8 +118,11 @@ class DryRunTest(unittest.TestCase):
         self.assertTrue(any('"questionId": "DP3", "value": {"choices": ["Operations"]}' in l for l in s3))
         self.assertTrue(any('"questionId": "PS1", "value": {"entries": "<the wallet rows the page served: wallet, principal, successor>"}' in l for l in s3), "the rows are the estate's own, known only from the page it serves")
         self.assertTrue(any('"questionId": "C9", "value": {"choices": ["Arbitrum One", "Solana"]}' in l for l in s3))
-        self.assertEqual(len(s3), 31, "the 26 of Spec T32 and the five of versions 17 and 18")
-        self.assertIn("the answer book answers catalog version 24", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
+        self.assertEqual(len(s3), 32, "the 26 of Spec T32, the five of versions 17 and 18, and the one of version 25 (Spec T38)")
+        self.assertTrue(any('"questionId": "C20", "value": {"cents": null}' in l for l in s3), "Spec T38: C20 left empty, which is no floor")
+        self.assertEqual(ids[ids.index("C20") - 1], "C12A")
+        self.assertEqual(ids[ids.index("C20") + 1], "D0")
+        self.assertIn("the answer book answers catalog version 25", [l for l in lines if l.startswith("S3 — POST /v1/onboarding/interviews {")][0])
         readback = [l for l in lines if l.startswith("S3 — GET /v1/onboarding/interviews/<policy interview>/readback")][0]
         # Spec T35: the two lines stand where Spec T27 put them, directly after C2 and C3, at the book's figures; what they SAY in limited mode is the estate's own
         # (services/charterceilings.ts is not among the reference files), printed and not matched, so the dry line no longer promises the sentence of a write —
@@ -237,7 +240,8 @@ class DryRunTest(unittest.TestCase):
         """Spec T8: --dry unchanged in its calls. The fixture is the dry run at main after PR #5, its expectations cut off at the arrow."""
         with open(FROZEN_CALLS, "r", encoding="utf-8") as handle:
             frozen = handle.read().splitlines()
-        self.assertEqual(len(frozen), 321, "Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D (5), PN2 behind PN1's Yes in S5 and in S14 (1 and 1), the five stations after S7b-4 — S7p-1 (3), "
+        self.assertEqual(len(frozen), 375, "Spec T38 adds S3's answer to C20 after C12A (1) and the thirteen stations after S7t-2 — S7i-1 (2), S7i-2 (3), S7r-1 (4), S7r-2 (1), S7g (5), S7w-1 (6), S7w-2 (3), "
+                                            "S7w-3 (5), S7v (9), S7x-1 (7), S7x-2 (1), S7c-1 (2) and S7c-2 (5) — and nothing else moved (321 → 375); Spec T35 adds S3's answers to DP1, DP2, DP3, PS1 and A8D (5), PN2 behind PN1's Yes in S5 and in S14 (1 and 1), the five stations after S7b-4 — S7p-1 (3), "
                                             "S7p-2 (3), S7h (2), S7t-1 (2) and S7t-2 (1) — and S11's register read, its press with no principal, its review above the estate's limit and the "
                                             "runs register after it (4); S7s-1's read of the allowance road is replaced by a read that makes no call (299 → 321); "
                                             "Spec T32 adds S3's answer to C9B after C9 (1) and the Bitcoin stations — S3b after S3 (1), S5b-1 and S5b-2 after S5s (2 and 2), S6b after S6s (2), "
@@ -255,20 +259,28 @@ class DryRunTest(unittest.TestCase):
         # Spec T32: the Bitcoin stations' lines stand after the Solana stations' in each place — S5b-1 and S5b-2 (4) before S6, S6b (2) before S7, S7b-1 to S7b-4 (6) before S8
         self.assertEqual(stations.index("S5s"), stations.index("S6") - 8 - 4)
         self.assertEqual(stations.index("S6s"), stations.index("S7") - 12 - 2)
-        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6 - 11)
+        self.assertEqual(stations.index("S7s-1"), stations.index("S8") - 21 - 6 - 11 - 53)  # Spec T38: and the fifty-three lines of the thirteen stations of the estate of 20 December
         # Spec T35: the five stations for what the estate has gained stand together after the Bitcoin doors and before S8
         today_stations = ("S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2")
         self.assertEqual([s for s in stations if s in today_stations], ["S7p-1"] * 3 + ["S7p-2"] * 3 + ["S7h"] * 2 + ["S7t-1"] * 2 + ["S7t-2"])
         self.assertEqual(stations.index("S7p-1"), stations.index("S7b-4") + 1)
-        self.assertEqual(stations.index("S8"), stations.index("S7t-2") + 1)
+        # Spec T38: the thirteen stations of the estate of 20 December stand together after Spec T35's five and before S8
+        december_stations = T.DECEMBER_STATION_IDS
+        self.assertEqual([s for s in stations if s in december_stations], ["S7i-1"] * 2 + ["S7i-2"] * 3 + ["S7r-1"] * 4 + ["S7r-2"] + ["S7g"] * 5 + ["S7w-1"] * 6 + ["S7w-2"] * 3 + ["S7w-3"] * 5
+                         + ["S7v"] * 9 + ["S7x-1"] * 7 + ["S7x-2"] + ["S7c-1"] * 2 + ["S7c-2"] * 5)
+        self.assertEqual(stations.index("S7i-1"), stations.index("S7t-2") + 1)
+        self.assertEqual(stations.index("S8"), stations.index("S7c-2") + 5)
+        self.assertEqual([l for l in frozen if '"questionId": "C20"' in l], ['S3 — POST /v1/onboarding/interviews/<policy interview>/answers {"questionId": "C20", "value": {"cents": null}}'],
+                         "Spec T38: the floor for arriving transfers, left empty, the last answer of Part C")
+        self.assertFalse([l for l in frozen if l.split(" — ", 1)[0] in december_stations and "/withdraw" in l], "Spec T38, law 4: no station withdraws a change")
         bitcoin_stations = ("S3b", "S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3", "S7b-4")
         self.assertEqual([s for s in stations if s in bitcoin_stations], ["S3b"] + ["S5b-1"] * 2 + ["S5b-2"] * 2 + ["S6b"] * 2 + ["S7b-1"] * 2 + ["S7b-2"] + ["S7b-3"] * 2 + ["S7b-4"])
         self.assertEqual(stations.index("S3b"), stations.index("S4") - 1)
         self.assertEqual(stations.index("S5b-1"), stations.index("S5s") + 8)
         self.assertEqual(stations.index("S6b"), stations.index("S6s") + 12)
         self.assertEqual(stations.index("S7b-1"), stations.index("S7s-3") + 2)
-        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations + today_stations]), 256,
-                         "the EVM stations' 240 lines of Spec T28, Spec T31's four of S3's head, Spec T32's one answer to C9B under S3, and Spec T35's eleven: five answers under S3, "
+        self.assertEqual(len([s for s in stations if s not in ("S5s", "S6s", "S7s-1", "S7s-2", "S7s-3") + bitcoin_stations + today_stations + tuple(december_stations)]), 257,
+                         "Spec T38's one answer to C20 under S3, and the EVM stations' 240 lines of Spec T28, Spec T31's four of S3's head, Spec T32's one answer to C9B under S3, and Spec T35's eleven: five answers under S3, "
                          "PN2 under S5 and under S14, and four lines under S11")
         self.assertEqual([l for l in frozen if l.startswith(("S7b-2 — ", "S7b-4 — "))], ["S7b-2 — [not walked] POST /v1/imports/:importId/review", "S7b-4 — [not walked] POST /v1/deposits"],
                          "Spec T32: the two doors the harness does not walk print no call and say so")
@@ -451,14 +463,19 @@ class DryRunTest(unittest.TestCase):
         # Spec T32: the Bitcoin stations stand in their places — S5b-1 and S5b-2 after S5s, S6b after S6s, S7b-1 to S7b-4 after S7s-3
         # Spec T35: the five stations for what the estate has gained stand after the Bitcoin doors and before S8, and resume by name as the others do
         bitcoin_doors = ["S7b-1", "S7b-2", "S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"]
-        self.assertEqual(self.stations_in(lines[1:]), ["S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
+        # Spec T38: the thirteen stations of the estate of 20 December stand after them and before S8, and resume by name as the others do
+        self.assertEqual(self.stations_in(lines[1:]), ["S5", "S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + list(T.DECEMBER_STATION_IDS)
+                         + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T29: the Solana stations resume by name, S5s, S6s and S7s-1 among them, and nothing before them is printed
+        bitcoin_doors = bitcoin_doors + list(T.DECEMBER_STATION_IDS)  # Spec T38: and the thirteen of the estate of 20 December after them, wherever a run resumes before them
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5s")[1:]), ["S5s", "S5b-1", "S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S7s-1")[1:]), ["S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
         # Spec T32: the Bitcoin stations resume by name as well
         self.assertEqual(self.stations_in(H.dry_lines(start_at="S5b-2")[1:]), ["S5b-2", "S6", "S6s", "S6b", "S7", "S7s-1", "S7s-2", "S7s-3"] + bitcoin_doors + ["S8", "S9", "S10", "S11", "S12", "S14"])
-        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
-        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7h")[1:]), ["S7h", "S7t-1", "S7t-2", "S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7b-3")[1:]), ["S7b-3", "S7b-4", "S7p-1", "S7p-2", "S7h", "S7t-1", "S7t-2"] + list(T.DECEMBER_STATION_IDS) + ["S8", "S9", "S10", "S11", "S12", "S14"])
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7h")[1:]), ["S7h", "S7t-1", "S7t-2"] + list(T.DECEMBER_STATION_IDS) + ["S8", "S9", "S10", "S11", "S12", "S14"])
+        # Spec T38: the stations of the estate of 20 December resume by name as well
+        self.assertEqual(self.stations_in(H.dry_lines(start_at="S7g")[1:]), ["S7g", "S7w-1", "S7w-2", "S7w-3", "S7v", "S7x-1", "S7x-2", "S7c-1", "S7c-2", "S8", "S9", "S10", "S11", "S12", "S14"])
         with self.assertRaises(H.HarnessError):
             H.dry_lines(start_at="S13")
 

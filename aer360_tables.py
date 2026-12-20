@@ -1223,3 +1223,381 @@ def row_words(row: Any, at_most: int = 320) -> str:
     said = " | ".join(kept)
     return said if len(said) <= at_most else said[:at_most].rstrip() + "…"
 
+
+# ---------------------------------------------------------------------------
+# THE ESTATE OF 20 DECEMBER 2026 (Spec T38): the roads, the codes and the sentences of the stations that walk what versions 0.171 to 0.191 of
+# the estate added — incoming transfers and the Spam list (S7i-1, S7i-2), an approved address removed (S7r-1, S7r-2), groups of addresses and
+# of wallets (S7g), three acts on what an estate holds (S7w-1, S7w-2, S7w-3), the inventory wallet (S7v), external wallets (S7x-1, S7x-2) and
+# connections (S7c-1, S7c-2). Read at aeredium/AERAccounts main f4201382 (20 December 2026, version 0.191; its files are those of commit
+# 5d8064c2) in the files the session copied to reference/estate-at-f4201382/, each road from the head of its own route file:
+#
+#   apps/server/src/routes/incomingtransfers.ts   GET /v1/incoming-transfers?list=arrived|spam, POST /v1/incoming-transfers/:id/mark
+#   apps/server/src/routes/payees.ts              POST /v1/payees/addresses/:id/remove, …/remove/agree/options, …/remove/agree
+#   apps/server/src/routes/groups.ts              GET /v1/groups, POST /v1/groups/changes, …/changes/:id/agree/options, …/changes/:id/agree
+#   apps/server/src/routes/estateacts.ts          GET /v1/wallets/acts, POST /v1/wallets/:id/name|labels|archive|return, GET /v1/people/passkeys,
+#                                                 POST /v1/people/passkeys/:id/remove, POST /v1/estate-changes/:id/agree/options, …/agree
+#   apps/server/src/routes/inventory.ts           GET /v1/inventory, GET /v1/inventory/books, POST /v1/inventory/changes, …/agree/options, …/agree
+#   apps/server/src/routes/externalwallets.ts     GET and POST /v1/external-wallets, …/:id/proof/message, …/:id/proof, …/:id/movements, …/:id/remove
+#   apps/server/src/routes/connections.ts         GET and POST /v1/connections
+#   apps/server/src/routes/estateconnections.ts   POST /v1/estate-connections, …/enter, …/:id/sign/options, …/:id/sign, …/:id/end
+#   packages/shared/src/                          the words: incomingtransfers.ts, incomingfloor.ts, payeeremoval.ts, groups.ts, estateacts.ts,
+#                                                 inventory.ts, connections.ts, estateconnections.ts, wire.ts, refusals.ts, actions.ts
+#   docs/specs/                                   the estate's own records of each
+#
+# NO ROAD THAT WITHDRAWS A CHANGE IS NAMED HERE, AND NONE IS WALKED (Spec T38, law 4). A default sentence of a refusal is READ from the
+# record of refusals.ts where it stands in this repository (`refusal_sentence`), never typed; a sentence the estate composes is composed
+# here as its file composes it, or held by the parts of it the reference files fix where a part is a fact only the estate knows.
+# ---------------------------------------------------------------------------
+import io as _io  # noqa: E402
+import secrets as _secrets  # noqa: E402
+
+DECEMBER_ESTATE_COMMIT = "f4201382"
+DECEMBER_ESTATE_REFERENCE = os.path.join("reference", "estate-at-f4201382")
+DECEMBER_ESTATE_READ_AT = "aeredium/AERAccounts main f4201382 (20 December 2026, version 0.191), as copied to reference/estate-at-f4201382/"
+DECEMBER_STATION_IDS = ("S7i-1", "S7i-2", "S7r-1", "S7r-2", "S7g", "S7w-1", "S7w-2", "S7w-3", "S7v", "S7x-1", "S7x-2", "S7c-1", "S7c-2")
+
+# -- the roads ----------------------------------------------------------------------------------------------------------------------------
+INCOMING_TRANSFERS_ROUTE = "/v1/incoming-transfers"                    # ?list=arrived|spam: one page of one list, newest first; and always the count of Spam and the floor
+INCOMING_TRANSFER_MARK_ROUTE = "/v1/incoming-transfers/%s/mark"        # {mark: spam | not_spam}: one act on one row; one person's act is enough
+INCOMING_LISTS = ("arrived", "spam")                                   # incomingtransfers.ts INCOMING_TRANSFER_LISTS
+INCOMING_LIST_NAMES = {"arrived": "Arrived", "spam": "Spam"}           # INCOMING_TRANSFER_LIST_NAMES
+INCOMING_MARKS = ("spam", "not_spam")                                  # INCOMING_TRANSFER_MARKS
+INCOMING_FLOOR_CALLS = ("none_set", "below", "at_or_above", "not_applied")  # incomingfloor.ts INCOMING_FLOOR_CALLS
+INCOMING_PAGE_MAX = 100                                                # INCOMING_TRANSFERS_PAGE_MAX
+SPAM_COUNT_CEILING = 1000                                              # SPAM_COUNT_CEILING
+INCOMING_MARK_KINDS = {"spam": "incoming_transfer.marked_spam", "not_spam": "incoming_transfer.marked_not_spam"}  # actions.ts: the kind each mark leaves on the trail
+TOKEN_NOT_LISTED = "a token this estate does not list"                 # incomingtransfers.ts: what stands where a token's name would
+TOKEN_NO_LONGER_LISTED = "a token this estate listed when it arrived and does not list now"
+RAW_FIGURE_SAID = "raw figure: the decimals of this token are not known and are not asked"  # incomingtransfers.ts: beside a raw figure
+SPARE_WALLET_PRESS_CHAIN = "evm"                                       # the press's own word for a wallet on the EVM networks (fundingwallet.ts judgePressAnswers; `payment_curve_family`)
+NO_FLOOR_SET_SAID = "This estate set no floor: every arriving transfer of a digital asset it lists is recorded as a transfer in, however small."  # incomingfloor.ts
+PAYEE_ADDRESS_REMOVE_ROUTE = "/v1/payees/addresses/%s/remove"          # one person asks; where the charter's count is one the press removes
+PAYEE_ADDRESS_REMOVE_AGREE_OPTIONS_ROUTE = "/v1/payees/addresses/%s/remove/agree/options"
+PAYEE_ADDRESS_REMOVE_AGREE_ROUTE = "/v1/payees/addresses/%s/remove/agree"
+GROUPS_ROUTE = "/v1/groups"
+GROUP_CHANGES_ROUTE = "/v1/groups/changes"
+GROUP_CHANGE_AGREE_OPTIONS_ROUTE = "/v1/groups/changes/%s/agree/options"
+GROUP_CHANGE_AGREE_ROUTE = "/v1/groups/changes/%s/agree"
+WALLET_ACTS_ROUTE = "/v1/wallets/acts"
+WALLET_NAME_ROUTE = "/v1/wallets/%s/name"
+WALLET_LABELS_ROUTE = "/v1/wallets/%s/labels"
+WALLET_ARCHIVE_ROUTE = "/v1/wallets/%s/archive"
+WALLET_RETURN_ROUTE = "/v1/wallets/%s/return"
+PEOPLE_PASSKEYS_ROUTE = "/v1/people/passkeys"
+PEOPLE_PASSKEY_REMOVE_ROUTE = "/v1/people/passkeys/%s/remove"
+ESTATE_CHANGE_AGREE_OPTIONS_ROUTE = "/v1/estate-changes/%s/agree/options"
+ESTATE_CHANGE_AGREE_ROUTE = "/v1/estate-changes/%s/agree"
+INVENTORY_ROUTE = "/v1/inventory"
+INVENTORY_BOOKS_ROUTE = "/v1/inventory/books"
+INVENTORY_CHANGES_ROUTE = "/v1/inventory/changes"
+INVENTORY_CHANGE_AGREE_OPTIONS_ROUTE = "/v1/inventory/changes/%s/agree/options"
+INVENTORY_CHANGE_AGREE_ROUTE = "/v1/inventory/changes/%s/agree"
+EXTERNAL_WALLETS_ROUTE = "/v1/external-wallets"
+EXTERNAL_WALLET_REMOVE_ROUTE = "/v1/external-wallets/%s/remove"
+EXTERNAL_WALLET_PROOF_MESSAGE_ROUTE = "/v1/external-wallets/%s/proof/message"
+EXTERNAL_WALLET_PROOF_ROUTE = "/v1/external-wallets/%s/proof"
+EXTERNAL_WALLET_MOVEMENTS_ROUTE = "/v1/external-wallets/%s/movements"
+CONNECTIONS_ROUTE = "/v1/connections"
+ESTATE_CONNECTIONS_ROUTE = "/v1/estate-connections"
+ESTATE_CONNECTION_ENTER_ROUTE = "/v1/estate-connections/enter"
+ESTATE_CONNECTION_SIGN_OPTIONS_ROUTE = "/v1/estate-connections/%s/sign/options"
+ESTATE_CONNECTION_SIGN_ROUTE = "/v1/estate-connections/%s/sign"
+ESTATE_CONNECTION_END_ROUTE = "/v1/estate-connections/%s/end"
+
+# -- the codes ----------------------------------------------------------------------------------------------------------------------------
+ADDRESS_NOT_WHITELISTED = "ADDRESS_NOT_WHITELISTED"
+ONE_OFF_NOT_DECLARED = "ONE_OFF_NOT_DECLARED"
+ADDRESS_PROMOTION_PENDING = "ADDRESS_PROMOTION_PENDING"
+DESTINATION_LAW_CODES = (ADDRESS_NOT_WHITELISTED, ONE_OFF_NOT_DECLARED, ADDRESS_PROMOTION_PENDING)  # the destination rule's refusals at a review (refusals.ts)
+OFF_CHARTER_LIST_SENTENCE = ("Your charter says this estate pays only the addresses on its approved list, so this payment cannot be made and marking it a one-off will not help. "
+                             "Put this address on the list and have it approved, then pay it.")  # refusals.ts offCharterListRefusal, composed there
+WALLET_GROUP_DOES_NOT_HOLD_ADDRESS = "WALLET_GROUP_DOES_NOT_HOLD_ADDRESS"
+WALLET_ARCHIVED = "WALLET_ARCHIVED"
+PASSKEY_REMOVED = "PASSKEY_REMOVED"
+INVENTORY_RULE_REFUSED = "INVENTORY_RULE_REFUSED"
+EXTERNAL_WALLET_PROOF_OTHER_ADDRESS = "EXTERNAL_WALLET_PROOF_OTHER_ADDRESS"
+CONNECTION_PROVIDER_NOT_OFFERED = "CONNECTION_PROVIDER_NOT_OFFERED"
+ALREADY_AGREED_CODES = ("ADDRESS_REMOVAL_ALREADY_AGREED", "GROUP_CHANGE_ALREADY_AGREED", "ESTATE_CHANGE_ALREADY_AGREED", "INVENTORY_CHANGE_ALREADY_AGREED", "CONNECTION_ALREADY_APPROVED")
+ALREADY_WAITING_CODES = ("ESTATE_CHANGE_ALREADY_WAITING", "GROUP_CHANGE_NOT_POSSIBLE")
+
+# -- the harness's own names (law 6: plain Latin letters, digits and spaces, with the run's own mark) --------------------------------------
+SPARE_WALLET_FILE = "spare-wallet.json"            # under ~/.aer360-harness/<estate>/: the one spare wallet the stations change and put back (no key in it)
+ASKED_CHANGES_FILE = "changes-asked.json"          # beside it: the id the estate gave each change the harness asked and that still waits (no key in it); a tail agrees to a waiting change by that id alone
+ASKED_GROUPS, ASKED_WALLET_ACTS, ASKED_PASSKEYS, ASKED_INVENTORY = "groups", "wallet_acts", "passkeys", "inventory"  # the families the ids are kept under, one for each road that agrees
+REMOVAL_PROBE_PAYEE = {"key": "REMOVAL_PROBE", "name": "Harness removal probe"}   # the payee whose one address S7r-1 has approved and then removed; never paid
+BOOK_PROBE_PAYEE = {"key": "BOOK_PROBE", "name": "Harness book probe"}            # the payee whose one approved address S7g puts in a group and S7v marks; never paid
+ADDRESS_GROUP_NAME = "Harness addresses"           # the group of addresses' name, the run's mark after it
+WALLET_GROUP_NAME = "Harness wallets"              # the group of wallets' name, the run's mark after it
+SPARE_WALLET_NEW_NAME = "Harness spare"            # the spare wallet's name while S7w-1 holds it, the run's mark after it
+SPARE_WALLET_LABEL = "harness"                     # the label S7w-1 puts on and takes off, the run's mark after it
+EXTERNAL_WALLET_NAME = "Harness external"          # the external wallet's name, the run's mark after it
+SECOND_PASSKEY_NAME = "Olive Overseer second"      # the display name of the invitation the second passkey is enrolled under, the run's mark after it
+ESTATE_CONNECTION_NAME = "Harness estates"         # each side's own name for the connection, the run's mark after it
+PROVIDER_NOT_OFFERED = "harnessnoprovider"         # S7c-1: a provider's identifier of the harness's own that names no place, the run's mark after it
+REMOVAL_PROBE_INVOICE = "HH-D001"                  # S7r-2: the payment offered to the review, to the removed address; never created
+GROUP_PROBE_INVOICE = "HH-D002"                    # S7g: the payment offered from the grouped wallet to an address outside its bound group; never created
+ARCHIVE_PROBE_INVOICE = "HH-D003"                  # S7w-2: the payment offered from the archived wallet; never created
+PROVIDER_PROBE_INVOICE = "HH-D004"                 # S7v: the payment offered to the provider's address from a wallet that is not inventory; never created
+INVENTORY_PROBE_INVOICE = "HH-D005"                # S7v: the payment offered from the inventory wallet to an address that is no provider's; never created
+REMOVAL_CONTROL_INVOICE = "HH-D006"                # S7r-2: the control — the same payment offered to the approved address of "Harness book probe", where the removed address was not refused; never created
+DESTINATION_GATE = "whitelist_or_one_off"          # wire.ts SetReviewPayload.gates: the review's first gate, which judges where each payment goes
+PLAIN_NAME = re.compile(r"^[A-Za-z0-9 ]+$")        # law 6: what every name the harness gives is made of
+
+
+def plain_mark(run_stamp: Any) -> str:
+    """The run's own mark as a name carries it: its digits and letters, each other character a space (law 6)."""
+    return " ".join("".join(ch if (ch.isascii() and ch.isalnum()) else " " for ch in str(run_stamp)).split())
+
+
+def plain_name(stem: str, run_stamp: Any) -> str:
+    """A name the harness gives: its stem and the run's own mark, of plain Latin letters, digits and spaces and nothing else."""
+    name = ("%s %s" % (stem, plain_mark(run_stamp))).strip()
+    if not PLAIN_NAME.match(name):
+        raise ValueError("a name the harness gives is made of plain Latin letters, digits and spaces: %r is not" % name)
+    return name
+
+
+# -- the sentences ------------------------------------------------------------------------------------------------------------------------
+_refusals_text: Dict[str, Optional[str]] = {}
+_LITERAL = re.compile(r"'((?:[^'\\]|\\.)*)'")
+
+
+def refusal_sentence(code: str, root: Optional[str] = None) -> Optional[str]:
+    """
+    The default sentence of a refusal, READ from the record of the estate's refusals.ts (REFUSAL_MESSAGES) where it stands in this repository,
+    as aer360_actions.py reads the table of actions: the string, or the strings joined where the file joins them with `+`. None where the
+    record cannot be read or the code's entry is no plain string — the station then prints the estate's sentence and matches nothing.
+    """
+    path = os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), DECEMBER_ESTATE_REFERENCE, "packages", "shared", "src", "refusals.ts")
+    if path not in _refusals_text:
+        try:
+            with _io.open(path, "r", encoding="utf-8") as handle:
+                _refusals_text[path] = handle.read()
+        except (OSError, UnicodeError):
+            _refusals_text[path] = None
+    text = _refusals_text[path]
+    if text is None:
+        return None
+    start = text.find("export const REFUSAL_MESSAGES")
+    if start < 0:
+        return None
+    found = re.search(r"\n  %s:((?:\s*'(?:[^'\\]|\\.)*'\s*\+?)+)," % re.escape(code), text[start:])
+    if not found:
+        return None
+    said = "".join(_LITERAL.findall(found.group(1)))
+    said = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), said)
+    return said.replace("\\'", "'").replace("\\\\", "\\")
+
+
+def marked_sentence(mark: str) -> str:
+    """`markedSentence` (incomingtransfers.ts): what a mark answers where it moved the row."""
+    return ("The transfer is marked spam and stands in the Spam list. No balance and no figure was changed." if mark == "spam"
+            else "The transfer is marked not spam and stands in the Arrived list. No balance and no figure was changed.")
+
+
+def mark_stands_sentence(which: str) -> str:
+    """`markStandsSentence` (incomingtransfers.ts): what a mark answers where the row already stood in that list."""
+    return "The transfer already stands in the %s list. Nothing was changed, and nothing was added to the record." % INCOMING_LIST_NAMES[which]
+
+
+def spam_count_said(count: int, more: bool) -> str:
+    """`spamCountSaid` (incomingtransfers.ts): the count as it is said beside the list's name — "12", or "more than 1,000"."""
+    return ("more than %s" % "{:,}".format(SPAM_COUNT_CEILING)) if more else "{:,}".format(int(count))
+
+
+def wallet_group_refusal_tail(wallet_group: str, bound_to: List[str], address: str, chain: str) -> str:
+    """
+    `walletGroupRefusalSentence` (groups.ts) for an address outside the wallet's bound group, at a review — everything of it after the wallet's own
+    name, which stands first "as the register names it" and is the estate's to say: that the wallet stands in the group, that it is this
+    wallet's group that does not hold the address, what was not done at this door, whose rule it is, and who can change it and how.
+    """
+    quoted = ["“%s”" % name for name in bound_to]
+    listed = quoted[0] if len(quoted) == 1 else (" and ".join(quoted) if len(quoted) == 2 else ", ".join(quoted[:-1]) + " and " + quoted[-1]) if quoted else ""
+    return (" stands in the group of wallets “%s”, and it is this wallet’s group that does not hold %s on %s: it stands in no group of addresses that group is bound to (%s)."
+            " A wallet in a group pays only what its group holds, whatever your charter allows elsewhere. So this payment is refused, and a run that carries it is not created."
+            " This rule is your own estate’s, held by AER 360; the access platform does not hold it."
+            " To change that, on the Groups page, in the number of people your charter set: those it names for the approved lists put the address in a group that group is bound to,"
+            " or those it names for the money rules bind it to one that holds the address or take the wallet out." % (wallet_group, address, chain, listed))
+
+
+def wallet_group_refusal_said(message: Any, wallet_group: str, bound_to: List[str], address: str, chain: str) -> bool:
+    """Whether a sentence is the groups' for an address outside the wallet's bound group at a review: the wallet's own name first, then the sentence of groups.ts word for word (an address compared in one casing)."""
+    text = str(message or "")
+    tail = wallet_group_refusal_tail(wallet_group, bound_to, address, chain)
+    return len(text) > len(tail) and text.lower().endswith(tail.lower())
+
+
+WALLET_ARCHIVED_AT_REVIEW = (", so no payment run can leave it, and this one was not reviewed further. AER 360 itself holds this rule. "
+                             "It can be brought back on the Wallets page, under Archived: a person who may prepare or sign that change asks, and it takes the agreement your charter set for ")
+
+
+def wallet_archived_said(message: Any, wallet_number: Any, name: Any) -> bool:
+    """
+    Whether a sentence is `walletArchivedSentence`'s (estateacts.ts) at a review, for this wallet: "Wallet N, “NAME”, is archived since <the moment, in UTC>",
+    then what was not done at this door and whose rule it is, word for word; the moment and the charter's question are the estate's to say.
+    """
+    text = str(message or "")
+    head = "Wallet %s, “%s”, is archived since " % (wallet_number, name)
+    return text.startswith(head) and WALLET_ARCHIVED_AT_REVIEW in text[len(head):] and text.endswith(".")
+
+
+PASSKEY_REMOVED_TAIL = (", so it signs nothing here: no sign-in, no approval and no signature. Nothing was signed. "
+                        "A removed passkey is not brought back. To be given a new one, ask a person of your estate who invites people to invite you again.")
+
+
+def passkey_removed_said(message: Any, label: Any = None) -> bool:
+    """Whether a sentence is `passkeyRemovedSentence`'s (estateacts.ts): this passkey, by its label where the harness knows it, removed on a moment the estate says, and what follows word for word."""
+    text = str(message or "")
+    head = ("This passkey (“%s”) was removed from this estate on " % label) if label is not None else "This passkey (“"
+    return text.startswith(head) and " was removed from this estate on " in text and text.endswith(PASSKEY_REMOVED_TAIL)
+
+
+INVENTORY_SENTENCES = {  # inventory.ts INVENTORY_SENTENCES, the four
+    1: "A liquidity provider’s address is paid only by an inventory wallet.",
+    2: "An inventory wallet pays only two things: a liquidity provider’s address, and a return to the very wallet whose money the payment carries.",
+    3: "Money goes into an inventory wallet from the estate’s wallets only under a sweep rule.",
+    4: "Every payment out of an inventory wallet names the one wallet whose money it carries, and carries no more than the books attribute to that wallet.",
+}
+INVENTORY_REFUSED_AT_REVIEW = "So this payment is refused, and nothing was created."  # inventory.ts inventoryDoorSaid, the review and the creation
+
+
+def inventory_rule_of(message: Any) -> Optional[int]:
+    """Which of the inventory's four sentences a refusal's sentence is (`inventoryRuleSentence`, inventory.ts): its head word for word and the review's own words after it; None where it is none of the four."""
+    text = str(message or "")
+    for which, sentence in INVENTORY_SENTENCES.items():
+        if text.startswith("AER 360 refused this payment by the inventory’s rule %d: %s " % (which, sentence)) and INVENTORY_REFUSED_AT_REVIEW in text:
+            return which
+    return None
+
+
+EXTERNAL_WALLET_CONTROL_NOT_PROVEN = "Nobody has proven to AER 360 who controls it."  # wire.ts
+EXTERNAL_WALLET_PROVEN_HEAD = "Control of it was proven on "                            # wire.ts externalWalletControlProvenSaid: then the day (UTC), by a signed message, and by whom
+EXTERNAL_WALLET_PROVEN_TAIL = " That says the holder of its key signed on that date, and nothing about any later day."
+HOLDINGS_EXTERNAL_GROUP = "external"                                                  # wire.ts HoldingsGroupView.key
+HOLDINGS_EXTERNAL_WALLETS = "External wallets"                                        # wire.ts HOLDINGS_EXTERNAL_WALLETS
+ESTATE_CONNECTION_STATES_HELD = ("waiting", "agreed", "connected")                    # estateconnections.ts ESTATE_CONNECTION_STATES_HELD
+
+# -- the sentences the stations say, word for word, so a test holds each ------------------------------------------------------------------------
+DECEMBER_ROAD_NOT_KNOWN_SENTENCE = "skipped by name: the estate answers no such road (%s %s: %s), so it stands before %s; nothing was changed and nothing is claimed"
+NO_INCOMING_TRANSFER_SENTENCE = ("skipped by name: %s, so there is no item for a person to mark; nothing was marked and nothing is claimed of the mark "
+                                 "(Spec T38; the estate's Spec AER360-SPAM-1); counted as skipped and never as passed")
+NO_SESSION_TO_MARK_SENTENCE = "skipped by name: no person of the harness who may enter or approve a payment holds a session in this run, so nobody could mark an item; counted as skipped and never as passed"
+COUNT_NOT_MET_SENTENCE = ("skipped by name: %s takes the agreement of %s by the estate's own word, and the harness holds sessions for %d person(s) beside the one who asks (%s), "
+                          "so the harness's people cannot meet the count; nothing was asked and nothing was changed (Spec T38, law 3); counted as skipped and never as passed")
+PREREQUISITE_LACKING_SENTENCE = "skipped by name: %s; nothing was asked and nothing was changed (Spec T38, law 8); counted as skipped and never as passed"
+NO_CONTROL_SENTENCE = ("skipped by name: the review of a payment to the removed address was not refused, and no approved address of the harness's own could be offered the same "
+                       "review as a control (%s), so whether the removed address was judged as an approved one could not be told; no run was created and nothing was "
+                       "paid (Spec T38, law 8); counted as skipped and never as passed")
+SECOND_CREDENTIAL_STANDS_SENTENCE = ("skipped by name: %s; removing a passkey sends nothing to the access platform and no road of the estate removes a credential there, so no further "
+                                     "invitation was minted and no second passkey was enrolled: each would leave one more credential that nobody watches (Spec T38, law 8); "
+                                     "counted as skipped and never as passed")
+STILL_STANDS_PROBE = "what still stands on the estate: %s"
+REMOVED_IS_ITS_END_WORDS = "the address stays removed, which is its end: the next run sends it for approval again, has it approved by the count, and removes it again"
+NEVER_WITHDRAWN_WORDS = "no change was withdrawn: a change that waits is agreed to its end and then undone by its opposite (Spec T38, law 4)"
+NOT_THE_HARNESSS_CHANGE_WORDS = ("left alone, neither agreed to nor withdrawn: the harness's people agree only to a change the harness itself asked, known by the id it "
+                                 "wrote down when it asked it, and it did not ask this one; it is for a person of the estate to look at")
+
+
+# -- a key of the run's own (S7x-1, S7x-2): secp256k1 in the standard library, made for the run and kept in memory only --------------------------
+# The curve's own numbers (SEC 2, secp256k1), written as their published hexadecimal digits without the prefix an address carries: this file
+# holds no literal address, and a test holds it to that (tests/test_aer360_tables.py).
+_SECP_P = 2 ** 256 - 2 ** 32 - 977
+_SECP_N = int("FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE BAAEDCE6 AF48A03B BFD25E8C D0364141".replace(" ", ""), 16)
+_SECP_G = (int("79BE667E F9DCBBAC 55A06295 CE870B07 029BFCDB 2DCE28D9 59F2815B 16F81798".replace(" ", ""), 16),
+           int("483ADA77 26A3C465 5DA4FBFC 0E1108A8 FD17B448 A6855419 9C47D08F FB10D4B8".replace(" ", ""), 16))
+_Point = Optional[Tuple[int, int]]
+
+
+def _secp_add(p: _Point, q: _Point) -> _Point:
+    if p is None:
+        return q
+    if q is None:
+        return p
+    if p[0] == q[0] and (p[1] + q[1]) % _SECP_P == 0:
+        return None
+    if p == q:
+        lam = 3 * p[0] * p[0] * pow(2 * p[1], _SECP_P - 2, _SECP_P) % _SECP_P
+    else:
+        lam = (q[1] - p[1]) * pow((q[0] - p[0]) % _SECP_P, _SECP_P - 2, _SECP_P) % _SECP_P
+    x = (lam * lam - p[0] - q[0]) % _SECP_P
+    return x, (lam * (p[0] - x) - p[1]) % _SECP_P
+
+
+def _secp_mul(k: int, point: _Point) -> _Point:
+    result: _Point = None
+    addend = point
+    while k:
+        if k & 1:
+            result = _secp_add(result, addend)
+        addend = _secp_add(addend, addend)
+        k >>= 1
+    return result
+
+
+def _address_of_point(point: Tuple[int, int]) -> str:
+    return checksum_address("0x" + keccak256(point[0].to_bytes(32, "big") + point[1].to_bytes(32, "big"))[-20:].hex())
+
+
+def signed_message_digest(message: str) -> bytes:
+    """The digest an EVM wallet signs a message by (EIP-191, as the estate's check hashes it: ethers `hashMessage`)."""
+    data = message.encode("utf-8")
+    return keccak256(b"\x19Ethereum Signed Message:\n" + str(len(data)).encode("ascii") + data)
+
+
+class RunKey:
+    """
+    A key the harness makes for one run and keeps in memory only (Spec T38, group 7): a secp256k1 key from the system's randomness, its EVM
+    address, and the signing of a message as a wallet's own software signs one. Nothing of it is written, logged or printed: it has no
+    file, its text form says its address alone, and the one thing it gives away is a signature.
+    """
+
+    def __init__(self) -> None:
+        self._secret = _secrets.randbelow(_SECP_N - 1) + 1
+        point = _secp_mul(self._secret, _SECP_G)
+        assert point is not None
+        self.address = _address_of_point(point)
+
+    def __repr__(self) -> str:
+        return "<a key of the run's own, in memory only, at %s>" % self.address
+
+    def sign_message(self, message: str) -> str:
+        """The signature of a message, 65 bytes in hexadecimal: r, s (the lower of the two) and v (27 or 28)."""
+        z = int.from_bytes(signed_message_digest(message), "big")
+        while True:
+            k = _secrets.randbelow(_SECP_N - 1) + 1
+            point = _secp_mul(k, _SECP_G)
+            assert point is not None
+            if point[0] >= _SECP_N:
+                continue
+            r = point[0]
+            s = pow(k, _SECP_N - 2, _SECP_N) * (z + r * self._secret) % _SECP_N
+            if r == 0 or s == 0:
+                continue
+            parity = point[1] & 1
+            if s > _SECP_N // 2:
+                s, parity = _SECP_N - s, parity ^ 1
+            return "0x" + r.to_bytes(32, "big").hex() + s.to_bytes(32, "big").hex() + bytes([27 + parity]).hex()
+
+
+def signer_of_message(message: str, signature: Any) -> Optional[str]:
+    """The EVM address whose key signed a message (ethers `recoverAddress` over `hashMessage`), or None where what was brought is no such signature."""
+    text = str(signature or "")
+    if not re.match(r"^0x[0-9a-fA-F]{130}$", text):
+        return None
+    raw = bytes.fromhex(text[2:])
+    r, s, v = int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:64], "big"), raw[64]
+    if v in (0, 1):
+        v += 27
+    if v not in (27, 28) or not (0 < r < _SECP_N) or not (0 < s < _SECP_N):
+        return None
+    y_squared = (pow(r, 3, _SECP_P) + 7) % _SECP_P
+    y = pow(y_squared, (_SECP_P + 1) // 4, _SECP_P)
+    if y * y % _SECP_P != y_squared:
+        return None
+    if (y & 1) != (v - 27):
+        y = _SECP_P - y
+    z = int.from_bytes(signed_message_digest(message), "big")
+    r_inverse = pow(r, _SECP_N - 2, _SECP_N)
+    point = _secp_add(_secp_mul(s * r_inverse % _SECP_N, (r, y)), _secp_mul((-z * r_inverse) % _SECP_N, _SECP_G))
+    return _address_of_point(point) if point is not None else None
+

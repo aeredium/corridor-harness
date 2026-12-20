@@ -1351,7 +1351,9 @@ class TheDocuments(unittest.TestCase):
         t34 = "## Spec T34 — The Pathfinder reads a trade made of two operations (28 November 2026)"
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
-        self.assertEqual(text.index("## "), text.index(t37), "the newest entry first: Spec T37's since 13 December 2026, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+        self.assertEqual(text.index("## "), text.index(t38), "the newest entry first: Spec T38's since 20 December 2026, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertLess(text.index(t38), text.index(t37))
         self.assertLess(text.index(t37), text.index(t35))
         self.assertLess(text.index(t35), text.index(t34))
         self.assertLess(text.index(t34), text.index(t33))
