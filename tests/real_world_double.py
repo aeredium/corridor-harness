@@ -1,7 +1,7 @@
 """
 THE SCREENS' DOUBLE (Spec HRW-1's tests): a stand-in for Playwright's sync API that renders the AER 360 pages the browser leg walks,
-each as its TSX renders it at aeredium/AERAccounts b523cbf — the same headings, the same controls by the same accessible names, the same
-sentences — and makes the calls the TSX makes, in the order the TSX makes them, into the estate's own double (tests/test_aer360_double.py,
+each as its TSX renders it at aeredium/AERAccounts 9d347790 (25 December 2026, version 0.203; Spec HRW-3, b523cbf before it) — the same headings,
+the same controls by the same accessible names, the same sentences — and makes the calls the TSX makes, in the order the TSX makes them, into the estate's own double (tests/test_aer360_double.py,
 EstateDouble), extended below for the roads the screens use and the API leg never did. A passkey ceremony is answered by a virtual
 authenticator double, keyed by the Mac's own openssl as the API leg's software passkey is, which the estate double verifies as
 @simplewebauthn/server verifies a `none` attestation.
@@ -9,8 +9,15 @@ authenticator double, keyed by the Mac's own openssl as the API leg's software p
 AS STRICT AS THE REAL PARTY: a control the page does not render cannot be found, and waiting for it times out; a disabled control cannot be
 pressed; a CSS selector the double does not know is refused rather than guessed; a ceremony on a page with no authenticator attached, or with
 one that holds no resident key or does not verify the user, fails as Chrome fails it; a run is executed by the estate the moment its approvals
-land (Spec AER360-RUN-ROAD), never by the page; roster seats are written folded (Spec AER360-SEAT-CASE); and the compile writes the charter's
-ceilings onto the estate's own signing entries, which the platform's read road reports at zero until then (Spec AER360-115).
+land (Spec AER360-RUN-ROAD), never by the page; roster seats are written folded (Spec AER360-SEAT-CASE); and the compile writes the estate's figures
+onto its own signing entries, which the platform's read road reports at zero until then (Specs AER360-115 and AER360-ONE-1b).
+
+THREE THINGS THE REAL PAGE TAUGHT IT (Spec HRW-3, the walks of 25 and 26 December 2026 over the estate's own pages). A pull-down that stands inside
+its label is named, to a person's screen reader, by the label's words and not by its own options, and is found by its label's exact text by nobody,
+because that text holds every option's words as well; so `label_of` keeps the two apart, and a query by label is answered from the text, as the real
+one is. A page is never quiet: it asks for its own addresses again behind the person's back and leaves the answers unread, and the guide asks its
+question without end; so both are told to the page's listeners as asked and never as answered. And the pages of the Policy Interview are served
+from a record of what the estate really served (tests/fixtures/aer360-served-2026-12-26.json), never from memory.
 
 The strings below are the screens' own, restated here and NOT read from aer360_screens.py, so a wrong pin in the harness's table is a control
 the harness cannot find in this double — the way a wrong pin would meet the real page.
@@ -76,7 +83,8 @@ class El:
         self.value = value
         self.checked = checked
         self.disabled = disabled
-        self.label = label  # the label's text content, as Playwright computes a form control's name from it
+        self.label = label  # the control's name, as a screen reader is told it: the label's words, a pull-down's own options left out
+        self.label_text: Optional[str] = label  # the label's whole text, a pull-down's options with it: what Playwright's get_by_label compares
         self.kind = kind    # an input's type
         explicit = role or self.attrs.get("role")
         if explicit:
@@ -121,9 +129,17 @@ def h(tag: str, *children: Any, **kw: Any) -> El:
 
 
 def label_of(text: str, control: El, *after: Any) -> El:
-    """`<label>{text}<control/>…</label>`: the control named by the label's whole text, hidden words and all."""
-    control.label = " ".join(" ".join([text] + [a.text() if isinstance(a, El) else str(a) for a in after]).split())
+    """`<label>{text}<control/>…</label>`: the control named by the label's words, hidden ones and all; its options, where it is a pull-down, stand in the label's text and not in its name."""
+    tail = [a.text() if isinstance(a, El) else str(a) for a in after]
+    control.label = " ".join(" ".join([text] + tail).split())
+    control.label_text = " ".join(" ".join([text] + ([control.text()] if control.tag == "select" else []) + tail).split())
     return El("label", text, control, *after)
+
+
+def label_for(text: str, control: El, *after: Any) -> El:
+    """`<div className="field"><label htmlFor=…>{text}</label><control/>…</div>`: the label beside its control, so its text and the control's name are one."""
+    control.label = control.label_text = text
+    return El("div", El("label", text), control, *after, cls="field")
 
 
 def matches_name(actual: str, wanted: Any, exact: bool) -> bool:
@@ -204,7 +220,7 @@ class Locator:
                                 continue
                         elif kind == "label":
                             _, text, exact = step
-                            if element.tag not in ("input", "select", "textarea") or element.label is None or not matches_name(element.label, text, exact):
+                            if element.tag not in ("input", "select", "textarea") or element.label_text is None or not matches_name(element.label_text, text, exact):
                                 continue
                         else:
                             if not step[2](element, ancestors):
@@ -581,18 +597,26 @@ class Page:
         self.context = context
         self.world = context.world
         self.url = "about:blank"
-        self.listeners: List[Callable[[FakeResponse], None]] = []
+        self.listeners: Dict[str, List[Callable[[Any], None]]] = {"request": [], "requestfailed": [], "response": []}
         self.responses: List[FakeResponse] = []
+        self.unanswered: List[FakeRequest] = []
         self.authenticators: List[FakeAuthenticator] = []
         self.app: Any = None
         self.default_timeout: Optional[int] = None
         self.screenshots: List[str] = []
 
     # -- Playwright's page surface ---------------------------------------------------------------------------------------
-    def on(self, event: str, handler: Callable[[FakeResponse], None]) -> None:
-        if event != "response":
-            raise FakeError("the screens' double tells a page's listeners of answers only")
-        self.listeners.append(handler)
+    def on(self, event: str, handler: Callable[[Any], None]) -> None:
+        if event not in self.listeners:
+            raise FakeError("the screens' double tells a page's listeners of what is asked, what failed and what was answered, and not of %r" % event)
+        self.listeners[event].append(handler)
+
+    def ask_without_answer(self, path: str) -> None:
+        """A question the page asks and nobody reads the answer of: its own addresses again (web/lib/keptpages.ts), and the guide's, asked without end (web/components/Guide.tsx)."""
+        request = FakeRequest("GET", self.world.estate.origin + path, None)
+        self.unanswered.append(request)
+        for listener in list(self.listeners["request"]):
+            listener(request)
 
     def set_default_timeout(self, ms: int) -> None:
         self.default_timeout = ms
@@ -605,6 +629,9 @@ class Page:
         from tests.real_world_screens import App  # the screens, beside this file
         self.app = App(self, parsed.path or "/", parsed.query, parsed.fragment)
         self.app.mount()
+        for own in ("/", "/wallets", "/payees"):
+            self.ask_without_answer(own)
+        self.ask_without_answer("/v1/guide")
 
     def wait_for_load_state(self, state: str = "load", timeout: Optional[int] = None) -> None:
         return None
@@ -647,11 +674,13 @@ class Page:
         """web/lib/api.ts: JSON in and out under the session's cookie; the CSRF token on a mutating call; a refusal raised as ApiError."""
         url = self.world.estate.origin + path
         csrf = self.app.csrf if self.app is not None else None
-        status, _, text = self.context.send(method, url, body, csrf)
         request = FakeRequest(method, url, json.dumps(body) if body is not None else None)
+        for listener in list(self.listeners["request"]):
+            listener(request)
+        status, _, text = self.context.send(method, url, body, csrf)
         response = FakeResponse(request, status, text)
         self.responses.append(response)
-        for listener in list(self.listeners):
+        for listener in list(self.listeners["response"]):
             listener(response)
         try:
             parsed = json.loads(text) if text.strip() else None
@@ -696,18 +725,14 @@ class World:
 
 
 # ======================================================================================================================
-# The estate as the live screens meet it (aeredium/AERAccounts b523cbf): the API leg's double, with what the screens use.
+# The estate as the live screens meet it (aeredium/AERAccounts 9d347790): the API leg's double, with what the screens use.
 # ======================================================================================================================
 ESTATE_ENTRY = "aer-accounts"           # services/provisioning.ts: the entry the estate births on every account
 PLAN_SENTENCE = "This estate's account stands on group-100, the one signing group."
-# The list questions' own fields, as the catalog serves them (server/services/questioncatalog.ts at b523cbf: A8 at 920-924, C11C at 1118, C18 at 1187)
-# and the wizard renders them, "{label} (entry n)": the API leg posts the entries as JSON and never needed them, so its double serves none.
-LIST_FIELDS = {
-    "A8": [{"key": "name", "label": "Full name"}, {"key": "email", "label": "Work email"},
-           {"key": "role", "label": "What they primarily do", "kind": "choice", "options": list(A.FINANCE_ROLES)}],
-    "C11C": [{"key": "name", "label": "Full name"}, {"key": "email", "label": "Work email"}],
-    "C18": [{"key": "name", "label": "Full name"}, {"key": "email", "label": "Work email"}],
-}
+# THE PAGES OF THE POLICY INTERVIEW AS THE ESTATE SERVED THEM (Spec HRW-3): each question's words, options, fields and its one instruction, recorded from the
+# estate's own code; what it dresses from the company's own answers is dressed below, the same way.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "aer360-served-2026-12-26.json"), "r", encoding="utf-8") as _served:
+    SERVED = json.load(_served)
 
 
 class ScreensPlatform(D.PlatformDouble):
@@ -723,9 +748,15 @@ class ScreensEstate(D.EstateDouble):
     The estate the browser leg walks: born by the CLI road (its founder's invitation minted with or without --email; its signing entries at zero),
     with the roads the screens call and the API leg never did — the new-wallet press (Spec 107b), the wallet register, the plan's signing group,
     the Approver inbox, a run's Cancel — and the live rules since Specs AER360-SEAT-CASE (roster seats folded), AER360-RUN-ROAD (a run executes
-    the moment its approvals land, from the wallet it names) and AER360-115 (the Policy Interview's write puts C2 and C3 onto the estate's own
+    the moment its approvals land, from the wallet it names) and AER360-115 (the Policy Interview's write puts the estate's figures onto its own
     entries where they stand at zero, and says so on its receipt).
+
+    TODAY'S ESTATE SINCE SPEC HRW-3 (version 0.203): the API leg's double at the version the book answers, with what the screens of today ask beside it —
+    the pages of the interview as the estate served them (SERVED), the networks this estate may use, the people a principal is chosen from, a payee added
+    at an address already approved standing approved at once, and in limited mode the estate's own limit, never the charter's, on its signing entries.
     """
+
+    receipt_charter_per_payment_usd: Optional[int] = None  # an estate whose receipt records another figure than its charter's beside the limit
 
     def __init__(self, founder_name: str = "Harriet Founder", new_wallet_usdc_cents: int = 200, assigned_groups: Sequence[str] = ("group-100",),
                  **kw: Any):
@@ -733,6 +764,7 @@ class ScreensEstate(D.EstateDouble):
         kw.setdefault("funding_wallet", "press")
         kw.setdefault("account_email", T.REAL_WORLD_BIRTH_EMAIL)
         kw.setdefault("platform", ScreensPlatform())
+        kw.setdefault("catalog_version", A.CATALOG_VERSION_ANSWERED)
         # Spec T29: the press for a new wallet (with its network), the register, the plan's signing group and the pressed wallets' runs are the API double's now;
         # what the owner funds a pressed EVM wallet with before R7 (Spec HRW-1: funding is the owner's act) travels to it as `new_wallet_usdc_cents`
         super().__init__(new_wallet_usdc_cents=new_wallet_usdc_cents, assigned_groups=assigned_groups, **kw)
@@ -798,7 +830,10 @@ class ScreensEstate(D.EstateDouble):
             latest = {qid: row["value"] for qid, row in self.latest(iv["id"]).items()}
             cents = lambda qid: str((latest.get(qid) or {}).get("cents") or "")  # noqa: E731
             if cents("C2").isdigit() and cents("C3").isdigit() and int(cents("C2")) > 0 and int(cents("C3")) > 0:
-                tx, day = -(-int(cents("C2")) // 100), -(-int(cents("C3")) // 100)
+                charter_tx, day = -(-int(cents("C2")) // 100), -(-int(cents("C3")) // 100)
+                # IN LIMITED MODE THE ESTATE'S OWN LIMIT, not the charter's figure (services/charterceilings.ts at 9d347790; Specs AER360-ONE-1b and PLAIN-2)
+                limited = self.workspace.get("realm") != A.LIVE_REALM and self.per_transaction_limit_usd_cents is not None
+                tx = -(-self.per_transaction_limit_usd_cents // 100) if limited else charter_tx
                 written = []
                 for entry in self.platform.entries.get(self.aap_account_id, []):
                     if not entry.get("active", True) or entry.get("superseded_by"):
@@ -811,16 +846,85 @@ class ScreensEstate(D.EstateDouble):
                             entry["max_amount_per_day_usd"], touched = day, True
                         if touched:
                             written.append({"id": entry["id"], "name": entry["name"]})
-                answer["receipt"]["ceilings"] = {"perPaymentUsd": tx, "perDayUsd": day, "entries": written, "unwritten": [], "at": self._now_iso()}
+                ceilings = {"perPaymentUsd": tx, "perDayUsd": day, "entries": written, "unwritten": [], "at": self._now_iso()}
+                if limited:
+                    ceilings.update(charterPerPaymentUsd=self.receipt_charter_per_payment_usd or charter_tx, charterPerDayUsd=day,
+                                    sandbox="limited mode: entries at US$%d per payment, the estate’s limit, and US$%s per day, the charter’s figure for a day; the charter’s "
+                                            "per-payment figure takes effect in production mode" % (tx, "{:,}".format(day)))
+                answer["receipt"]["ceilings"] = ceilings
         return status, answer
 
-    # -- a list question's fields, as the catalog serves them (LIST_FIELDS) ------------------------------------------------------------------
+    # -- a question's page, as the estate served it (SERVED), dressed from this company's own answers -------------------------------------------
+    def census_of(self, iv: Dict[str, Any]) -> List[Dict[str, str]]:
+        """The census as the estate sends it beside a roster: each person's name as typed and their work email folded."""
+        entries = (((self.latest(iv["id"]).get("A8") or {}).get("value") or {}).get("entries")) or []
+        return [{"name": str(e.get("name") or "").strip(), "email": str(e.get("email") or "").strip().lower()} for e in entries]
+
     def page(self, iv: Dict[str, Any], serve_truth: bool) -> Dict[str, Any]:
         page = super().page(iv, serve_truth)
         question = page.get("question")
-        if isinstance(question, dict) and not question.get("listFields") and question.get("questionId") in LIST_FIELDS:
-            question["listFields"] = [dict(f) for f in LIST_FIELDS[question["questionId"]]]
+        served = SERVED["questions"].get((question or {}).get("questionId")) if iv["interviewType"] == "policy" else None
+        if served is None:
+            return page
+        for key in ("part", "prompt", "recommended", "note", "instruction"):
+            question[key] = served.get(key)
+        if served.get("options") is not None:
+            question["options"] = list(served["options"])
+        fields = served.get("listFields")
+        if fields:
+            dressed = {f["key"]: f.get("options") for f in question.get("listFields") or []}
+            question["listFields"] = [dict(f, options=dressed.get(f["key"])) if f.get("kind") == "choice" and f.get("options") is None else dict(f) for f in fields]
+        if served.get("peopleSent"):
+            question["people"] = self.census_of(iv)
+        if question["questionId"] == "A8D" and "A8D" not in self.latest(iv["id"]):
+            question["priorValue"] = {"entries": [dict(p, department="") for p in self.census_of(iv)]}
+        if question["questionId"] == A.PRINCIPAL_QUESTION_ID and "entries" in (question.get("priorValue") or {}):
+            # one row a wallet, its birth's principal said as recorded (services/walletprincipals.ts): "Wallet 1 — Funding wallet"
+            register = {w["walletId"]: w for w in self.register()["wallets"]}
+            for row in question["priorValue"]["entries"]:
+                wallet = register.get(row.get("walletId")) or {}
+                row.update(wallet="Wallet %s — %s" % (wallet.get("walletNumber"), wallet.get("name")), principalRecorded="yes" if row.get("principal") else "no",
+                           successor=row.get("successor") or D.SUCCESSOR_NOT_YET_DECIDED)
+        limit = self.per_transaction_limit_usd_cents
+        if served.get("limitedModeNote") and self.workspace.get("realm") != A.LIVE_REALM and limit is not None:
+            page["sandbox"] = {"limitUsdCents": str(limit), "recordedSentence": "Recorded for production mode. Until then, one transaction may not exceed your estate’s limit of %s." % (
+                D.today_usd_cents_said(limit))}
         return page
+
+    def readback(self, iv: Dict[str, Any], *args: Any, **kw: Any) -> List[Dict[str, Any]]:
+        """The read-back, each line under the question's words as the estate served them."""
+        lines = super().readback(iv, *args, **kw)
+        if iv["interviewType"] != "policy":
+            return lines
+        return [dict(line, prompt=SERVED["questions"][line["questionId"]]["prompt"]) if line.get("questionId") in SERVED["questions"] and not line.get("synthetic") else line
+                for line in lines]
+
+    # -- a payee added at an address this estate's signatories already approved, on the same network (services/payees.ts, the mirror's one write) ----------
+    def create_payee(self, headers: Dict[str, str], body: Any) -> Tuple[int, Any]:
+        approved = {(a["chain"], a["address"]) for a in self.addresses.values() if a["whitelistStatus"] == "whitelisted"}
+        status, answer = super().create_payee(headers, body)
+        if status == 201:
+            for a in answer["payee"]["addresses"]:
+                if (a["chain"], a["address"]) in approved:
+                    self.addresses[a["id"]].update(whitelistStatus="whitelisted", promotedAt=self._now_iso())
+        return status, answer
+
+    # -- the networks this estate may use today, and what each carries (GET /v1/workspace/networks; services/networks.ts) ----------------------------------
+    NETWORKS = {T.PAYEE_CHAIN: {"id": T.PAYEE_CHAIN, "displayName": T.C9_NETWORK_CHOICE, "nativeAsset": "ETH", "family": "evm", "assets": ["ETH", "USDC", "USDT"],
+                                "decimals": {"ETH": 18, "USDC": 6, "USDT": 6}},
+                T.SOLANA_CHAIN: {"id": T.SOLANA_CHAIN, "displayName": T.C9_SOLANA_CHOICE, "nativeAsset": "SOL", "family": "solana", "assets": ["SOL", "USDC"],
+                                 "decimals": {"SOL": 9, "USDC": 6}}}
+
+    def networks_offered(self) -> Dict[str, Any]:
+        charter = self.newest_written_policy_charter()
+        recorded = [str(c) for c in (charter or {}).get("recordedChains") or []]
+        chains = [dict(self.NETWORKS[c]) for c in (T.PAYEE_CHAIN, T.SOLANA_CHAIN) if c in recorded and (c != T.SOLANA_CHAIN or self.solana_road == "open")]
+        return {"chains": chains, "absence": None if chains else "This estate has written no charter yet, so it has chosen no network."}
+
+    def seated_people(self) -> List[Dict[str, str]]:
+        """GET /v1/workspace/wallets/people: the seated Level 1 people a principal is chosen from, as judge_principal reads them."""
+        return [{"email": str(r["email"]).strip().lower(), "name": str(r.get("displayName") or "")} for r in self.invites.values()
+                if r.get("redeemedAt") and str(r.get("email") or "").strip()]
 
     # -- the roads the screens use ----------------------------------------------------------------------------------------------------
     def dispatch(self, method: str, path: str, headers: Dict[str, str], body: Any, set_cookie: List[Tuple[str, str]]) -> Tuple[int, Any]:
@@ -828,6 +932,12 @@ class ScreensEstate(D.EstateDouble):
         if route == "GET /v1/visibility":
             self.require_session(headers)
             return 200, {"standing": {"level": 1, "kind": "root"}}
+        if route == "GET /v1/workspace/networks":
+            self.require_caller(headers, "viewer")
+            return 200, self.networks_offered()
+        if route == "GET /v1/workspace/wallets/people":
+            self.require_caller(headers, "author")
+            return 200, {"people": self.seated_people()}
         if route in ("GET /v1/counterparties", "GET /v1/deposits"):
             self.require_caller(headers, "viewer")
             return 200, {route.rsplit("/", 1)[1]: []}

@@ -496,12 +496,13 @@ class TheBookAnswersCatalogVersion15(unittest.TestCase):
         self.assertFalse(any(p["questionId"] in ("C2", "C3") for pages in list(served["served"].values()) + list(served["added"].values()) for p in pages))
 
     def test_the_book_states_version_15(self):
-        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 25, "Spec T38: the book answers version 25, read from the estate's code at f4201382 (24 at 096ae1c9, Spec T35)")
-        self.assertEqual(A.CATALOG_VERSION_READ, 25, "Spec T35: the version read from the estate's code and the version answered are one")
+        self.assertEqual(A.CATALOG_VERSION_ANSWERED, 26, "Spec HRW-3: the book answers version 26, read from the estate's code at 9d347790 (25 at f4201382, Spec T38; 24 at 096ae1c9, Spec T35)")
+        self.assertEqual(A.CATALOG_VERSION_READ, 26, "Spec T35: the version read from the estate's code and the version answered are one")
         self.assertIn("b523cbf", A.CATALOG_SOURCE_AT_VERSION_15, "the merge commit of AERAccounts PR #137, kept as the record of what Spec T27 read")
         self.assertIn("CATALOG_VERSION = 15", A.CATALOG_SOURCE_AT_VERSION_15)
         self.assertIn(A.CATALOG_COMMIT, A.CATALOG_SOURCE, "the catalog read since Spec T35 names its own commit")
-        self.assertIn("CATALOG_VERSION = 25", A.CATALOG_SOURCE)
+        self.assertIn("CATALOG_VERSION = 26", A.CATALOG_SOURCE)
+        self.assertIn("CATALOG_VERSION = 25", A.CATALOG_SOURCE_AT_VERSION_25, "what Spec T38 read keeps its record")
         self.assertIn("CATALOG_VERSION = 24", A.CATALOG_SOURCE_AT_VERSION_24, "what Spec T35 read keeps its record")
         self.assertEqual(A.ADDED_IN_V15, {"policy": ("C2", "C3"), "wallet_account": ()})
         self.assertEqual(A.ADDED_IN_V14, {"policy": ("C11A", "C11C", "C19"), "wallet_account": ("WO1", "WO2", "WO3", "WO4")}, "the record of Spec T11 stands beside it")

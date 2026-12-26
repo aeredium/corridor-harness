@@ -37,7 +37,7 @@ THE LAWS IT KEEPS, the API leg's own:
 THE OWNER'S THREE CHANGES (9 October 2026). The guard: a page inside an estate's shell that names no estate stops the run, and only the
 sign-in and invitation pages, which have no shell, pass without a name. The inbox: a run waiting for an approval is approved only on a card
 that names a run this process created — carrying its id, or the card the run's own page links to — and a card that names no run is never
-pressed (at AERAccounts b523cbf none does: a finding, and R9 cancels the run). The literal bound: before every Submit this run, the rows the
+pressed (at AERAccounts 9d347790 none does: a finding, and R9 cancels the run). The literal bound: before every Submit this run, the rows the
 page will submit are held to the owner's wallet and to RUN_CEILING_CENTS — 100 cents, written here, for the whole run — beside the book's own
 ONE_DOLLAR_MINOR; and no route is recorded with its query string (redact_query).
 
@@ -46,9 +46,19 @@ THE CUSTOMER SUPPORT HAT (Bear, 9 October 2026: "put yourself in the shoes of th
 run walked, at every station that passed (aer360_screens.MANUAL_WORDS). A page that leaves a founder without a next step is a finding even
 when the server did its job.
 
-THE PAGE IS READ WHEN IT SPEAKS. A page renders an answer after the browser has received it, and Playwright's networkidle is a page load's
-state that no press re-arms: so every press that makes a request waits for that request's answer, and what the page says after it is read
-once the page says it (Visitor.poll), never before.
+THE PAGE IS READ WHEN IT SPEAKS. A page renders an answer after the browser has received it, so every press that makes a request waits for
+that request's answer, and what the page says after it is read once the page says it (Visitor.poll), never before. A page is taken as answered
+once no question of its own to the estate stands unanswered for half a second (Visitor.settle, Spec HRW-3): today's page is never quiet in
+Playwright's sense, since it asks for its own addresses again in the background and the guide asks its question for as long as it stands.
+
+TODAY'S PAGES (Spec HRW-3, 26 December 2026, on the owner's words of that day: "All that is out of date needs to be verified to be sure that it is
+not out of date, and if it is out of date, you need to bring it up to date. Do it now."). The leg was written over the pages of 8 October (AERAccounts
+b523cbf, version 15 of the questions) and could not pass R3 on the pages of 25 December (9d347790, version 0.203, version 26). It is taught now what a
+founder meets there: a person, a department, a country, a network and an asset are chosen from a list and never typed; the Policy Interview asks for the
+departments and for who would replace each wallet's principal; both presses that bear a wallet ask who its principal is; a payee at an address already
+approved stands approved at once; and in limited mode the estate's signing entries carry its own limit for one transaction, the charter's figure beside it
+for production mode. It was walked whole over the estate's own pages and server, twice over the same company, before it was written down as passing; its
+double (tests/real_world_double.py, tests/real_world_screens.py) follows those pages, and aer360_out_of_date.py says when AER 360 has moved again.
 
 THE STATIONS carry the API leg's numbers so the two legs line up: R1 Enrol (S1), R2 Sign in (S2), R3 Policy Interview (S3), R4 People
 (S4), R5 Wallet (S5), R6 Payees (S6), R7 Payment and R7b The second press (S7), R8 The two legs agree, R9 Teardown. `--from S5` (or
@@ -60,15 +70,15 @@ nothing moves — R5s Solana wallet (S5s; the spec's name for the station that b
 adds the second wallet as a payee on solana — pasted with a trailing space — and meets the page's own judgment of a base58 address: the three
 faults, and a Solana address in an EVM payee's field, each refused at the page in the estate's sentence before anything is sent (the two
 untidy fixtures of HRW-2 §4); pays one SOL payment from the first wallet to the second, under the one-dollar total at the estate's own
-valuation and the sandbox allowance read from the estate, the wallet's SOL read on the Consolidation page until it holds the payment plus
+valuation and the estate's own limit for one transaction, the wallet's SOL read on the Consolidation page until it holds the payment plus
 the 0.01 SOL fee reserve (the owner sends it once, at his amount, from his own wallet; --funds-wait bounds the wait, and a wait that runs out
 records the station waiting and moves nothing); enters a SOL row from the funding wallet and reads the curve belt's refusal; and reads each
 Solana wallet's holdings in the Consolidation ledger. The payee is the harness's own second Solana wallet, never an address outside the
 estate (the owner's ruling of 29 October 2026, Spec T29 §0a.2): SOLANA_PAYEE in payee.env is ignored where present, and the report says so.
 The SOL amount is the owner's figure, written in the book by him (aer360_answers.SOLANA_PAYMENT_SOL); none written, R7s-1 prints the first
-wallet's address and stops before any review. A closed road is recorded by name — the estate's own SOLANA_ROAD_CLOSED sentence, read on the
-page where the estate says it — and the station passes with nothing moved. Every route, shape and sentence is pinned from aeredium/AERAccounts
-main at d369926 (Spec AER360-SOL-114) in aer360_screens.py and aer360_tables.py, never from memory.
+wallet's address and stops before any review. A closed road is recorded by name and nothing moves: the network leaves the page's list, so R6s says
+the form offers no Solana and there is no payee to pay, and where a review was already under way the estate's own SOLANA_ROAD_CLOSED sentence is read on
+the page. Every route, shape and sentence is pinned from aeredium/AERAccounts in aer360_screens.py and aer360_tables.py, never from memory.
 
 THE UNTIDY FIXTURES (Spec HRW-1 §4) are listed in aer360_tables.py beside the ruling or spec that made each a rule (UNTIDY_FIXTURES):
 the estate born by the operator's CLI road (group100_invite.sh), with --email and, in one run, deliberately without it; the charter's
@@ -82,10 +92,10 @@ WHERE THE SPEC AND THE CODE PART COMPANY, said rather than resolved silently (th
      "… Confirm it is intentional to continue."). The screen's control is a box — "I have checked the possible repeat(s) above and want
      to continue" — then Check again, then Submit this run (PaymentEntry.tsx), which is what T28 found and what this leg presses, within
      T28's bound and nowhere else.
-  2. R5's "Create a new wallet, answer its questions, every limit above zero": the press asks one question, Whose wallet is this?, and
-     no limit (Wallets.tsx); a wallet the estate presses for signs under the estate's own entries, whose limits R3's write sets. And a
-     fresh estate offers the press only once its funding wallet stands, so R5 presses Give this estate its funding wallet first where the
-     page offers it, as the page asks a founder to.
+  2. R5's "Create a new wallet, answer its questions, every limit above zero": the press asks which network the wallet stands on, whose it is
+     and who its principal is, and no limit (Wallets.tsx, WalletPrincipal.tsx); a wallet the estate presses for signs under the estate's own
+     entries, whose limits R3's write sets. And a fresh estate offers the press only once its funding wallet stands, so R5 presses Give this
+     estate its funding wallet first where the page offers it, naming its principal, as the page asks a founder to.
   3. R7 and R7b pay the one-dollar book between them: R7 enters HH-0001 and HH-0002, R7b — the founder's second Submit this run, a
      different run under the same default reference, the same day — HH-0003. Spec T24's law ("No more than $1.") forbids a second run
      that moves money beyond the book, and a second run that repeated R7's rows would meet the duplicate screen naming a payment of THIS
@@ -177,13 +187,15 @@ HARNESS = "HARNESS"                            # the harness's own failure: a co
 # The bounds of the waits (no-op under the test clock).
 ACTION_TIMEOUT_SECONDS = 30.0                  # a control to appear, a press's answer to arrive
 NAVIGATION_TIMEOUT_SECONDS = 60.0              # a page to load
-SETTLE_TIMEOUT_SECONDS = 10.0                  # the network to fall quiet after a load (Playwright's networkidle is a page load's state, never re-armed by a press)
+SETTLE_TIMEOUT_SECONDS = 10.0                  # the estate's answers to come in after a load or a press, at most
+QUIET_SECONDS = 0.5                            # no question of the page's own unanswered for this long together: the page has been answered (Visitor.settle)
 ENABLED_WAIT_SECONDS = 10.0                    # a control the page is about to enable (Submit this run once the review is acceptable) waited for before it is called disabled
 POLL_SECONDS = 0.25                            # between two readings of the page while it catches up with an answer it has received
 GUARD_WAIT_SECONDS = 10.0                      # a page still rendering, waited for before the guard calls it a page it cannot place
 RUN_READS_AT_MOST = 40                         # the run's page read again up to this many times while a payment is not terminal
 RUN_READ_WAIT_SECONDS = 5.0                    # between those reads — the page itself re-reads every 2 s while moving, every 10 s while waiting
 INTERVIEW_PAGES_AT_MOST = 80                   # the Policy Interview walked at most this many pages before the harness calls it a loop
+INTERVIEW_PEOPLE_AT_MOST = 5                   # the most people one roster holds, the platform's own bound (server/services/onboarding.ts:1186; Onboarding.tsx ROSTER_MOST)
 APPROVALS_AT_MOST = 2                          # the seated approvers asked to approve a waiting run, in the book's order, each once
 
 # The virtual authenticator every person's context carries (Spec HRW-1 §3): CTAP2, resident keys, user verification, the user verified —
@@ -240,7 +252,7 @@ NO_SOLANA_PAYEE = E.NO_SOLANA_PAYEE
 SOLANA_AMOUNT_NOT_WRITTEN = E.SOLANA_AMOUNT_NOT_WRITTEN
 WAITING_FOR_SOL = E.WAITING_FOR_SOL
 NO_ROOM_UNDER_THE_DOLLAR = E.NO_ROOM_UNDER_THE_DOLLAR
-ALLOWANCE_SHORT = E.ALLOWANCE_SHORT
+ABOVE_THE_ESTATE_LIMIT = E.ABOVE_THE_ESTATE_LIMIT
 FUNDS_WAIT_SECONDS = E.FUNDS_WAIT_SECONDS      # --funds-wait's default: how long R7s-1 waits for the owner's SOL to reach the first Solana wallet (Spec T29 §0a.3)
 FUNDS_POLL_SECONDS = E.FUNDS_POLL_SECONDS      # between two readings of the wallet's SOL on the Consolidation page while it waits (no-op under the test clock)
 SOLANA_BOUND_ADDRESS = ("the review the page received names %s, not the harness's own second Solana wallet %s; this leg pays the harness's own wallets alone "
@@ -509,12 +521,28 @@ class Visitor:
         self.authenticator_id = authenticator_id
         self.session: Optional[Dict[str, Any]] = None
         self.closed = False
+        self.in_flight: Dict[int, str] = {}  # the page's own questions to the estate not yet answered, by the browser's request
+        page.on("request", self.on_request)
+        page.on("requestfailed", self.on_request_over)
         page.on("response", self.on_response)
 
     # -- the network log -----------------------------------------------------------------------------------------------
+    def on_request(self, request: Any) -> None:
+        """A question the page asks the estate (/v1/…), held as unanswered until its answer comes; the guide's, which never stops, is not waited on."""
+        try:
+            parsed = urllib.parse.urlparse(str(request.url))
+            if "%s://%s" % (parsed.scheme, parsed.netloc) == self.leg.origin and parsed.path.startswith("/v1/") and parsed.path != S.GUIDE_ROUTE_API:
+                self.in_flight[id(request)] = parsed.path
+        except Exception:  # noqa: BLE001 — a question that could not be read is one not waited on, never a stop
+            pass
+
+    def on_request_over(self, request: Any) -> None:
+        self.in_flight.pop(id(request), None)
+
     def on_response(self, response: Any) -> None:
         """Every answer to a request this page made on the estate's own roads (/v1/…), recorded the moment it arrives."""
         try:
+            self.on_request_over(response.request)
             url = str(response.url)
             parsed = urllib.parse.urlparse(url)
             if "%s://%s" % (parsed.scheme, parsed.netloc) != self.leg.origin or not parsed.path.startswith("/v1/"):
@@ -543,11 +571,23 @@ class Visitor:
 
     # -- waiting --------------------------------------------------------------------------------------------------------
     def settle(self) -> None:
-        """The network fallen quiet after a load or a press, bounded; a page that keeps reading (the run's page) is not waited on past the bound."""
-        try:
-            self.page.wait_for_load_state("networkidle", timeout=int(SETTLE_TIMEOUT_SECONDS * 1000 * self.leg.time_scale))
-        except self.leg.driver.timeout_error:
-            pass
+        """
+        The estate's answers in, after a load or a press: no question of the page's own unanswered for QUIET_SECONDS together, bounded by SETTLE_TIMEOUT_SECONDS.
+        Never Playwright's networkidle: since 24 December 2026 the page asks for each of its own addresses again behind the person's back and never reads the
+        answers (web/lib/keptpages.ts askForPagesAgain), so that state never comes and every press waited out its whole bound; and the guide asks its one
+        question every second and a half for as long as the page stands (web/components/Guide.tsx GUIDE_POLL_MS).
+        """
+        deadline = time.monotonic() + SETTLE_TIMEOUT_SECONDS * self.leg.time_scale
+        quiet_since: Optional[float] = None
+        while True:
+            self.page.wait_for_timeout(int(POLL_SECONDS * 1000))  # the browser's events are handed over while the page is waited on
+            now = time.monotonic()
+            if self.in_flight:
+                quiet_since = None
+            elif quiet_since is None:
+                quiet_since = now
+            if now >= deadline or (quiet_since is not None and now - quiet_since >= QUIET_SECONDS * self.leg.time_scale):
+                return
 
     def poll(self, check: Callable[[], bool], seconds: float = ACTION_TIMEOUT_SECONDS) -> bool:
         """
@@ -678,7 +718,8 @@ class Visitor:
         Press a control as a person does: the guard first; the control by its accessible name, exactly; enabled — waited for while the page
         catches up — or the page's own fact that it is not (a StationStop in the page's words); and where `answer` names the request the press
         makes (method, path pattern), that request's answer, waited for and returned. `answer_optional`: a press the page may refuse itself,
-        sending nothing (Add payee's own check of an address) — no answer within the bound is then None, not the harness's fault.
+        sending nothing (Add payee's own check of an address) — None as soon as the page has refused in words with no question of its own unanswered, or
+        once the bound is out; never the harness's fault.
         """
         self.guard(named)
         target = self.must_appear(self.control(name, role, within), "%s %r" % (role, shown(name)), seconds)
@@ -686,7 +727,17 @@ class Visitor:
             raise StationStop("the page offers %r but will not let it be pressed (it is disabled) on %s, as %s" % (shown(name), self.where(), self.name))
         before = len(self.leg.exchanges)
         waited: Any = None
-        if answer is not None:
+        if answer is not None and answer_optional:
+            # the page sends its request in the very press, or refuses in words and sends nothing: whichever comes is read, and only where neither does is the bound waited out
+            method, pattern = answer
+            regex = re.compile(pattern)
+            arrived = lambda: any(x.method == method and regex.search(x.path.split("?", 1)[0]) and x.who == self.name for x in self.leg.exchanges[before:])  # noqa: E731
+            target.click()
+            self.settle()
+            if not self.poll(lambda: arrived() or (not self.in_flight and bool(self.refusals(within))), seconds) or not arrived():
+                self.leg.step("press", self.name, "pressed %r on %s%s — and the page sent nothing" % (shown(name), self.where(), (" — %s" % why) if why else ""))
+                return None
+        elif answer is not None:
             method, pattern = answer
             regex = re.compile(pattern)
             try:
@@ -695,10 +746,6 @@ class Visitor:
                     target.click()
                 waited = waiting.value
             except self.leg.driver.timeout_error:
-                if answer_optional:
-                    self.settle()
-                    self.leg.step("press", self.name, "pressed %r on %s%s — and the page sent nothing" % (shown(name), self.where(), (" — %s" % why) if why else ""))
-                    return None
                 shot = self.screenshot("no-answer")
                 raise HarnessFault("the harness pressed %r on %s and no %s %s answered within %d s (as %s; screenshot %s)" % (
                     shown(name), self.where(), method, pattern, int(seconds), self.name, shot or "not taken"))
@@ -738,16 +785,32 @@ class Visitor:
             box.check() if on else box.uncheck()
         self.leg.step("tick", self.name, "%s the box %r on %s" % ("ticked" if on else "cleared", label, self.where()))
 
+    def pull_down(self, label: str, within: Any = None) -> Any:
+        """
+        A pull-down by the name a screen reader announces for it (its role, combobox, and its name, exactly). Never by its label's whole text: where the
+        pull-down stands inside its label, as the interview's do, that text holds every option's words as well, so the label alone finds nothing (seen
+        on the real page, 25 December 2026).
+        """
+        return self.control(label, "combobox", within)
+
+    def offers(self, label: str, within: Any = None) -> bool:
+        """Whether the page offers a pull-down of this name now — a fact of the page, not a fault."""
+        return self.has(label, role="combobox", within=within)
+
     def select(self, label: str, option: str, within: Any = None) -> None:
-        """A drop-down, set to the option a person reads in it."""
+        """A pull-down, set to the option a person reads in it."""
         self.guard()
-        field = self.must_appear((within if within is not None else self.page).get_by_label(label, exact=True), "list %r" % label)
+        field = self.must_appear(self.pull_down(label, within), "list %r" % label)
         field.select_option(label=option)
         self.leg.step("select", self.name, "chose %r from %r on %s" % (option, label, self.where()))
 
     def options_of(self, label: str, within: Any = None) -> List[str]:
-        field = self.must_appear((within if within is not None else self.page).get_by_label(label, exact=True), "list %r" % label)
+        field = self.must_appear(self.pull_down(label, within), "list %r" % label)
         return [" ".join(t.split()) for t in field.locator("option").all_inner_texts()]
+
+    def chosen_in(self, label: str, within: Any = None) -> str:
+        """The value of the option chosen in a pull-down (a person's work email, on a roster), empty at its first line."""
+        return str(self.must_appear(self.pull_down(label, within), "list %r" % label).input_value())
 
     def value_of(self, label: str, within: Any = None) -> str:
         field = self.must_appear((within if within is not None else self.page).get_by_label(label, exact=True), "field %r" % label)
@@ -879,7 +942,7 @@ class RealWorld:
                                       "entries_after": None, "receipt_ceilings": None, "wallet": None, "payees": [], "chain": {},
                                       # the Solana road (Spec T29, HRW-2): the two wallets, the payee, the run, the holdings, and why the road's stations were skipped or closed
                                       "solana_wallets": [], "solana_payee": None, "solana_run": None, "solana_holdings": None, "solana_skipped": None, "solana_closed": False,
-                                      "solana_usdc_signal": None, "solana_allowance": None}
+                                      "solana_usdc_signal": None, "estate_limit": None}
 
     # -- the records ------------------------------------------------------------------------------------------------------
     def step(self, kind: str, who: str, what: str, expected: str = "", result: str = "", page: str = "", shot: Optional[str] = None) -> None:
@@ -1650,16 +1713,96 @@ class RealWorld:
             value["people"] = [self.typed_address(self.person_by_address(p) or "") if self.person_by_address(p) else p for p in value.get("people") or []]
         return value
 
+    @staticmethod
+    def person_option(options: Sequence[str], email: Any) -> str:
+        """
+        The option of a pull-down that names a person, found by their work email held WHOLE and compared folded: "Ada Approver — <email>"
+        (shared/choices.ts personChoiceLabel), "Ben Signatory (<email>)" (WalletPrincipal.tsx personLabel), or the address alone. An option for
+        somebody else whose address merely contains this one names nobody here. None, or more than one: nobody is chosen by a guess, and the station stops.
+        """
+        wanted = fold(email)
+        whole = re.compile(r"(?:^|[\s(<])%s(?:$|[\s)>])" % re.escape(wanted))
+        found = [o for o in options if wanted and whole.search(str(o).strip().lower())]
+        if len(found) != 1:
+            raise StationStop("the page offers %s for %s (it offers %s), so nobody was chosen" % (
+                "nobody" if not found else "%d people" % len(found), wanted or "a person with no address", json.dumps(list(options), ensure_ascii=False)))
+        return found[0]
+
+    def choose_the_people(self, v: Visitor, q: Dict[str, Any], wanted: Sequence[str]) -> None:
+        """
+        A roster (Onboarding.tsx, roster_single and roster_multi). Where the server sent the people already named, each is one pull-down and nothing is
+        typed (Spec AER360-PLAIN-2, item 5): the people chosen by an earlier attempt at this page are taken out first where they are not the book's, then
+        each is chosen in the book's order. Where the server sent nobody to choose from, the addresses are typed as they were.
+        """
+        single = str(q.get("kind")) == "roster_single"
+        if not q.get("people"):
+            v.fill(S.ROSTER_SINGLE_TYPED_LABEL if single else S.ROSTER_MULTI_TYPED_LABEL, ", ".join(wanted))
+            return
+        if single:
+            v.must_appear(v.pull_down(S.ROSTER_SINGLE_LABEL), "list %r" % S.ROSTER_SINGLE_LABEL)
+            v.select(S.ROSTER_SINGLE_LABEL, self.person_option(v.options_of(S.ROSTER_SINGLE_LABEL), wanted[0]) if wanted else S.CHOOSE_OPTION)
+            return
+        v.must_appear(v.pull_down(S.roster_person_label(0)), "list %r" % S.roster_person_label(0))
+        standing: List[str] = []
+        while len(standing) < INTERVIEW_PEOPLE_AT_MOST and v.offers(S.roster_person_label(len(standing))) and v.chosen_in(S.roster_person_label(len(standing))):
+            standing.append(v.chosen_in(S.roster_person_label(len(standing))))
+        if [fold(p) for p in standing] == [fold(p) for p in wanted]:
+            return
+        for index in reversed(range(len(standing))):
+            v.select(S.roster_person_label(index), S.CHOOSE_OPTION)
+        for index, email in enumerate(wanted):
+            label = S.roster_person_label(0) if index == 0 else S.ADD_A_PERSON_LABEL
+            v.select(label, self.person_option(v.options_of(label), email))
+
+    def place_the_people(self, v: Visitor, q: Dict[str, Any]) -> None:
+        """
+        A8D, "Which department is this person in?" (catalog version 17): the rows arrive filled with the census, so a person types nothing and chooses each
+        one's department. Each row is read first, and the department chosen is that person's own in the book; a row naming nobody of the census stops the station.
+        """
+        labels = {str(f.get("key")): str(f.get("label")) for f in q.get("listFields") or []}
+        rows = 0
+        while v.offers(S.list_field_label(labels["department"], rows)):
+            shown = v.value_of(S.list_field_label(labels["email"], rows))
+            who = self.person_by_address(shown)
+            if who is None or who not in A.DEPARTMENT_OF:
+                raise StationStop("row %d of A8D arrives naming %r, whom the census does not name; no department was chosen for them" % (rows + 1, shown))
+            v.select(S.list_field_label(labels["department"], rows), A.DEPARTMENT_OF[who])
+            rows += 1
+        if rows != len(A.DEPARTMENT_OF):
+            raise StationStop("A8D arrives with %d row(s) and the census names %d people" % (rows, len(A.DEPARTMENT_OF)))
+
+    def name_the_principals(self, v: Visitor, q: Dict[str, Any]) -> None:
+        """
+        PS1, the chapter "If something happens to a principal" (catalog version 18): one row a wallet of the estate, none added by hand. A row whose birth recorded
+        its principal is read and left; one that recorded none names the book's principal (A.WALLET_PRINCIPAL); every successor is left as it arrives, "not yet
+        decided". An estate with no wallet yet shows a sentence and no row, and there is nothing to answer.
+        """
+        prior = q.get("priorValue") if isinstance(q.get("priorValue"), dict) else {}
+        for row in prior.get("entries") or []:
+            label = S.principal_of_label(str((row or {}).get("wallet") or ""))
+            if isinstance(row, dict) and row.get("wallet") and row.get("principalRecorded") != "yes":
+                v.select(label, self.person_option(v.options_of(label), self.address_of(A.WALLET_PRINCIPAL)))
+
     def answer_on_the_page(self, v: Visitor, q: Dict[str, Any], value: Dict[str, Any]) -> None:
         """One answer, through the page's own controls (Onboarding.tsx, per kind), as a person gives it."""
         kind = str(q.get("kind"))
+        qid = str(q.get("questionId"))
         if kind == "statement":
             return
-        if kind == "single_choice":
+        if qid == A.PRINCIPAL_QUESTION_ID:
+            self.name_the_principals(v, q)
+        elif qid == "A8D":
+            self.place_the_people(v, q)
+        elif kind == "single_choice":
             v.choose(str(value["choice"]))
         elif kind == "multi_choice":
             for option in q.get("options") or []:
-                v.tick(str(option), on=option in (value.get("choices") or []))
+                # a box already as the book has it is left alone: the networks alone are forty-five, and a person ticks the ones they want
+                wanted = option in (value.get("choices") or [])
+                if wanted or v.must_appear(v.control(str(option), "checkbox"), "box %r" % str(option)).is_checked():
+                    v.tick(str(option), on=wanted)
+        elif kind == "text" and q.get("options"):
+            v.select(S.TEXT_ANSWER_LABEL, str(value.get("text") or ""))  # the answers are known (A4, the country): chosen, never typed
         elif kind == "text":
             v.fill(S.TEXT_ANSWER_LABEL, str(value.get("text") or ""))
         elif kind == "currency":
@@ -1671,7 +1814,7 @@ class RealWorld:
             percent = value.get("percent")
             v.fill(S.PERCENT_LABEL, "" if percent is None else str(percent), exact=False)
         elif kind in ("roster_single", "roster_multi"):
-            v.fill(S.ROSTER_SINGLE_LABEL if kind == "roster_single" else S.ROSTER_MULTI_LABEL, ", ".join(value.get("people") or []))
+            self.choose_the_people(v, q, [str(p) for p in value.get("people") or []])
         elif kind == "list":
             fields = q.get("listFields") or S.DEFAULT_LIST_FIELDS
             entries = list(value.get("entries") or [])
@@ -1683,7 +1826,9 @@ class RealWorld:
                 for field in fields:
                     label = S.list_field_label(str(field["label"]), index)
                     text = str(entry.get(field["key"], "") or "")
-                    if field.get("kind") == "choice" and field.get("options"):
+                    if q.get("people") and q.get("peopleField") == field["key"]:
+                        v.select(label, self.person_option(v.options_of(label), text))  # the person of an entry is chosen from the people named
+                    elif field.get("kind") == "choice" and field.get("options"):
                         v.select(label, text)
                     else:
                         v.fill(label, text)
@@ -1703,6 +1848,45 @@ class RealWorld:
     def press_next(self, v: Visitor) -> Optional[Exchange]:
         return v.press(S.NEXT_BUTTON, answer=("POST", r"^/v1/onboarding/interviews/[^/]+/answers$"), why="commit the answer")
 
+    # -- the estate's state and its limit for one transaction, as its workspace states them to every session (wire.ts WorkspaceView) ------------------------
+    def workspace_view(self) -> Dict[str, Any]:
+        """The workspace as the founder's session carries it (GET /v1/auth/session, and every sign-in's answer); empty where no session is in hand."""
+        founder = self.visitors.get(A.FOUNDER)
+        workspace = (founder.session or {}).get("workspace") if founder is not None else None
+        return workspace if isinstance(workspace, dict) else {}
+
+    def in_limited_mode(self) -> bool:
+        """Whether the estate stands in limited mode: the stored realm the workspace states is not `live` (realm.ts modeSaid: an absent value is limited mode)."""
+        return self.workspace_view().get("realm") != A.LIVE_REALM
+
+    def estate_limit(self) -> Tuple[Optional[int], str]:
+        """
+        The estate's own limit for ONE transaction, in US cents, and the words for it — read from its row as the workspace states it and never from a figure of
+        the harness's (Spec AER360-ONE-1b; Spec AER360-PLAIN-2, item 2: nothing adds payments up). None, and why, where none is stated.
+        """
+        raw = self.workspace_view().get(A.ESTATE_LIMIT_FIELD)
+        text = str(raw if raw is not None else "")
+        if text.isdigit() and int(text) > 0:
+            return int(text), "the estate's limit for one transaction is %s (%s, from its own row)" % (A.usd_cents_said(int(text)), A.ESTATE_LIMIT_FIELD)
+        return None, "the workspace states no limit for one transaction (%s %s)" % (A.ESTATE_LIMIT_FIELD, json.dumps(raw))
+
+    def hold_the_figure_beside_the_limit(self, v: Visitor, qid: str, value: Dict[str, Any], page: Optional[Dict[str, Any]], said: List[str]) -> int:
+        """
+        A figure above the estate's limit for one transaction, typed: the page says at once that it is recorded for production mode, and what holds until then
+        (Onboarding.tsx sandboxReplacedBeside; the served page's `sandbox`: limitUsdCents, recordedSentence). Answers the failures found.
+        """
+        note = (page or {}).get("sandbox") if isinstance((page or {}).get("sandbox"), dict) else None
+        cents = A.whole_cents(value)
+        if note is None or cents is None or not str(note.get("limitUsdCents") or "").isdigit() or cents <= int(str(note["limitUsdCents"])):
+            return 0
+        sentence = " ".join(str(note.get("recordedSentence") or "").split())
+        if v.poll(lambda: bool(sentence) and sentence in v.main_text(), 5.0):
+            said.append("beside %s, once %s was typed, the page says %r" % (qid, cents_text(cents), sentence))
+            return 0
+        self.finding("%s: the page does not say what a figure above the limit does" % qid, "%s was typed, above the limit of %s, and the page does not say %r" % (
+            cents_text(cents), A.usd_cents_said(note["limitUsdCents"]), sentence), SCREEN, page=v.main_text()[:400], expected=sentence)
+        return 1
+
     def station_r3(self) -> Outcome:
         v = self.founder()
         said: List[str] = []
@@ -1710,15 +1894,30 @@ class RealWorld:
         # the entries BEFORE the write: the fixture of 9 October — born by the CLI road, never set by hand, so every signing entry stands at zero
         before_entries = self.read_entries("before the interview")
         self.facts["entries_before"] = before_entries
+        standing = v.read(S.CHARTER_ROUTE, "whether a charter of this estate stands written, before anything is pressed")
+        charter = standing.json if standing.ok and isinstance(standing.json, dict) else {}
+        stands = charter.get("standsWritten") is True
         v.goto(S.ONBOARDING_ROUTE)
         heading = v.heading()
         if heading != S.ONBOARDING_HEADING:
             raise StationStop("the Onboarding room did not open: its heading reads %r, not %r" % (heading, S.ONBOARDING_HEADING))
-        if v.has(S.AMEND_THE_CHARTER_CONTROL, seconds=3.0):
+        v.poll(lambda: v.has(S.AMEND_THE_CHARTER_CONTROL if stands else S.BEGIN_POLICY_INTERVIEW), 3.0)  # the card's words follow the charter's own read
+        if stands or v.has(S.AMEND_THE_CHARTER_CONTROL):
             # a rerun on a charter an earlier run wrote: the entries carry what that write put on them, which read_the_charter_as_compiled reads
             standing_words = v.text_of(v.card(S.POLICY_CARD))
             self.next_step("the Onboarding room", standing_words)
             said.append("this estate's charter stands written (%s); the harness amends nothing a founder wrote, and reads what it compiled" % standing_words)
+            waiting = charter.get("changeWaiting") if isinstance(charter.get("changeWaiting"), dict) else None
+            if waiting is not None:
+                said.append("a change of the charter waits for its quorum and is left as it stands: %s" % json.dumps(waiting.get("sentence"), ensure_ascii=False))
+            elif not (stands and v.has(S.AMEND_THE_CHARTER_CONTROL)):
+                failures += 1
+                self.finding("the Onboarding room and the store disagree on the charter", "the store says standsWritten %s and the page %s %r" % (
+                    json.dumps(charter.get("standsWritten")), "offers" if v.has(S.AMEND_THE_CHARTER_CONTROL) else "does not offer", S.AMEND_THE_CHARTER_CONTROL), SCREEN,
+                    page=standing_words, store=standing.text[:300], expected="%r where a charter stands written, %r where none does" % (S.AMEND_THE_CHARTER_CONTROL, S.BEGIN_POLICY_INTERVIEW))
+            owed = charter.get("newQuestions")
+            if isinstance(owed, int) and owed > 0:
+                self.note("the estate's charter owes %d question(s) that today's Policy Interview asks and this charter never answered; this leg changes no charter that stands (the API leg's S3 does)" % owed)
             return self.read_the_charter_as_compiled(v, said, failures, receipt=None)
         if before_entries is not None:
             ours = [e for e in before_entries if self.is_estate_own_entry(e)]
@@ -1738,6 +1937,7 @@ class RealWorld:
                 kind_of(started.status, started.json) if started else UNREACHABLE))
         zero_tried = False
         answered: List[str] = []
+        given: List[Tuple[str, Dict[str, Any], str, str]] = []  # each answer as the page sent it, with the question's words and kind: what the read-back is held to
         page: Optional[Dict[str, Any]] = None
         for _ in range(INTERVIEW_PAGES_AT_MOST):
             page = self.current_page(since)
@@ -1753,16 +1953,17 @@ class RealWorld:
                 self.finding("the page's question is not the served question", "question %s: the page reads %r and the answer the browser received serves %r" % (
                     qid, legend, q.get("prompt")), SCREEN, page=legend, store=str(q.get("prompt")), expected="the same words")
             if qid in A.ADDED_IN_V15["policy"]:
-                note = " ".join(str(q.get("note") or "").split())
-                if note and note not in v.main_text():
+                # the one instruction beside the figure (catalog version 23): what an empty field and a zero do, said on the page before anything is typed
+                beside = " ".join(str(q.get("instruction") or "").split())
+                if beside and beside not in v.main_text():
                     failures += 1
-                    self.finding("%s's note is not on the page" % qid, "the served note %r is not among the page's sentences" % note, SCREEN, expected="the note beside the question")
-                elif not note or S.ZERO_REFUSED_WORDS not in note:
+                    self.finding("%s's instruction is not on the page" % qid, "the served instruction %r is not among the page's sentences" % beside, SCREEN,
+                                 expected="the instruction beside the figure")
+                elif beside != S.CEILING_FIGURE_INSTRUCTION:
                     failures += 1
-                    self.finding("%s's note does not say a zero is refused" % qid, "the note beside %s reads %r" % (qid, note), SCREEN,
-                                 expected="the note says a zero is refused (Spec AER360-115 §3.4: %r)" % S.CHARTER_CEILINGS_REQUIRED)
+                    self.finding("%s's page does not say the figure is above zero" % qid, "beside %s the page reads %r" % (qid, beside), SCREEN, expected=S.CEILING_FIGURE_INSTRUCTION)
                 else:
-                    said.append("%s's note: %r" % (qid, note))
+                    said.append("beside %s the page says %r" % (qid, beside))
             if qid == "C2" and not zero_tried:
                 zero_tried = True
                 v.fill(S.MONEY_LABEL, "0", exact=False)
@@ -1784,6 +1985,7 @@ class RealWorld:
                 page = self.current_page(since) or page
             value = self.book_value(q)
             self.answer_on_the_page(v, q, value)
+            failures += self.hold_the_figure_beside_the_limit(v, qid, value, page, said)
             moved = self.press_next(v)
             if moved is None or not moved.ok:
                 v.poll(lambda: bool(v.refusals()))
@@ -1792,6 +1994,8 @@ class RealWorld:
                     qid, q.get("kind"), json.dumps(words, ensure_ascii=False), moved.sentence() if moved else "nothing",
                     kind_of(moved.status, moved.json) if moved else UNREACHABLE))
             answered.append(qid)
+            sent = moved.sent.get("value") if isinstance(moved.sent, dict) and isinstance(moved.sent.get("value"), dict) else value
+            given.append((qid, sent, prompt, str(q.get("kind"))))
         else:
             raise StationStop("the interview served more than %d pages; the harness stops rather than walk a loop (the last question: %s)" % (
                 INTERVIEW_PAGES_AT_MOST, ((page or {}).get("question") or {}).get("questionId")))
@@ -1814,19 +2018,22 @@ class RealWorld:
                 self.finding("a read-back line on the page is not the served line", "%s: the page reads %r; the browser received %r" % (
                     line.get("questionId"), shown[1] if shown else None, line.get("spoken")), SCREEN, page=json.dumps(shown, ensure_ascii=False) if shown else "",
                     store=json.dumps(line, ensure_ascii=False), expected="the same sentence")
-        amending = False
-        # Spec T31 §1.3: the read-back book learnt Spec AER360-CAT-16 — in the sandbox, which the read-back's own realm says, the ceiling's line is the sandbox's
-        sandbox = E.is_sandbox_read_back((received.json or {}).get("realm") if received is not None and isinstance(received.json, dict) else None, served)
-        for which, (line_id, prompt) in E.CEILING_READBACK_LINES.items():
-            cents = A.MONEY["company_ceiling_cents"] if which == "perPayment" else A.MONEY["daily_total_cents"]
-            partner = A.MONEY["daily_total_cents"] if which == "perPayment" else A.MONEY["company_ceiling_cents"]
-            expected = E.ceiling_read_back_sentence(which, cents, partner, amending, sandbox=sandbox)
+        # THE READ-BACK JUDGED BY THE BOOK, as the API leg's S10 judges it (aer360_harness.audit_readback): every line from the answer the page sent, the first line's
+        # state and limit, and the lines said beside a figure. The page's lines were held to the served ones above, so what is judged here is what the founder read
+        readback = received.json if received is not None and isinstance(received.json, dict) else {}
+        limit, limit_words = self.estate_limit()
+        judged = E.audit_readback("policy", given, served, False, realm=readback.get("realm"), by_quorum=bool(readback.get("approvers")), limit_cents=limit,
+                                  letter=str(self.workspace_view().get("sandboxMarkLetter") or A.DEFAULT_MARK_LETTER))
+        for f in judged:
+            if f.get("not_compared"):
+                self.note("%s: %s" % (f["probe"], f["said"]))
+                continue
+            failures += 1
+            self.finding(f["probe"], str(f["said"]), SCREEN, store=json.dumps(f.get("sent"), ensure_ascii=False), expected=str(f.get("expected")))
+        said.append("the read-back's %d line(s) read on the page and held to the answers sent (%s; %s)" % (len(lines), A.realm_words(readback.get("realm")), limit_words))
+        for which, (_, prompt) in E.CEILING_READBACK_LINES.items():
             shown = next((l for l in lines if l[0] == prompt), None)
-            if shown is None or shown[1] != expected:
-                failures += 1
-                self.finding("the read-back's %s line" % line_id, "the page reads %r beside %r" % (shown[1] if shown else None, prompt), SCREEN,
-                             page=json.dumps(shown, ensure_ascii=False) if shown else "", expected=expected)
-            else:
+            if shown is not None:
                 said.append("the read-back says %r: %r" % (prompt, shown[1]))
         self.next_step("the read-back", S.CONFIRM_CHARTER)
         compiled = v.press(S.CONFIRM_CHARTER, answer=("POST", r"^/v1/onboarding/interviews/[^/]+/compile$"), why="author the charter under the passkey", seconds=180.0)
@@ -1875,8 +2082,15 @@ class RealWorld:
         """
         ceilings = (receipt or {}).get("ceilings") if isinstance((receipt or {}).get("ceilings"), dict) else None
         self.facts["receipt_ceilings"] = ceilings
-        want_tx = int(A.MONEY["company_ceiling_cents"]) // 100
+        charter_tx = int(A.MONEY["company_ceiling_cents"]) // 100
         want_day = int(A.MONEY["daily_total_cents"]) // 100
+        # WHAT THE ENTRIES CARRY WHILE THE ESTATE IS IN LIMITED MODE (Spec AER360-ONE-1b, item 4; Spec AER360-PLAIN-2, item 3; server/services/charterceilings.ts:745-825):
+        # per payment the estate's own limit, whatever the charter holds; per day the charter's own daily total. In production mode, the charter's two figures
+        limit, limit_words = self.estate_limit()
+        limited = self.in_limited_mode()
+        want_tx = A.dollars_ceiling_of(limit) if limited and limit is not None else charter_tx
+        if limited and limit is None:
+            self.note("the estate stands in limited mode and %s, so what its entries carry per payment is held to the charter's own figure" % limit_words)
         if receipt is not None:
             if ceilings is None:
                 failures += 1
@@ -1886,15 +2100,21 @@ class RealWorld:
                 names = [str(e.get("name")) for e in (ceilings.get("entries") or []) if isinstance(e, dict)]
                 ok = ceilings.get("perPaymentUsd") == want_tx and ceilings.get("perDayUsd") == want_day and S.ESTATE_ENTRY in names and any(
                     n.endswith(S.AUTHOR_ENTRY_SUFFIX) for n in names)
-                words = "the write's receipt: US$%s per payment and US$%s per day written onto %s%s" % (
+                if limited and limit is not None:
+                    # the charter's own figures stand on the receipt beside the limit, for the day the estate is moved to production mode
+                    ok = ok and ceilings.get("charterPerPaymentUsd") == charter_tx and ceilings.get("charterPerDayUsd") == want_day
+                words = "the write's receipt: US$%s per payment and US$%s per day written onto %s%s%s" % (
                     ceilings.get("perPaymentUsd"), ceilings.get("perDayUsd"), ", ".join(names) or "no entry",
+                    ("; the charter's own US$%s and US$%s recorded beside them for production mode" % (ceilings.get("charterPerPaymentUsd"), ceilings.get("charterPerDayUsd")))
+                    if "charterPerPaymentUsd" in ceilings else "",
                     ("; unwritten: %s" % "; ".join(ceilings.get("unwritten") or [])) if ceilings.get("unwritten") else "")
                 said.append(words)
                 if not ok:
                     failures += 1
-                    self.finding("the write did not put the charter's ceilings on the estate's own entries", words, SCREEN, store=json.dumps(ceilings, ensure_ascii=False),
-                                 expected="US$%d and US$%d onto %s and the founder's (author) entry, each found at zero (written by the compile and by no hand)" % (
-                                     want_tx, want_day, S.ESTATE_ENTRY))
+                    self.finding("the write did not put the estate's figures on its own entries", words, SCREEN, store=json.dumps(ceilings, ensure_ascii=False),
+                                 expected="US$%d per payment (%s) and US$%d per day onto %s and the founder's (author) entry, each found at zero (written by the compile and by no hand)%s" % (
+                                     want_tx, "the estate's limit" if limited and limit is not None else "the charter's C2", want_day, S.ESTATE_ENTRY,
+                                     (", the charter's US$%d and US$%d recorded beside them" % (charter_tx, want_day)) if limited and limit is not None else ""))
         after = self.read_entries("after the write")
         self.facts["entries_after"] = after
         if after is not None:
@@ -1903,8 +2123,9 @@ class RealWorld:
             wrong = [e for e in ours if e.get("perPaymentUsd") != want_tx or e.get("perDayUsd") != want_day]
             if wrong:
                 failures += 1
-                self.finding("an estate entry does not carry the charter's two figures", self.entries_words(wrong), SCREEN, store=self.entries_words(after),
-                             expected="%s and the (author) entries at %d per payment and %d per day, in dollars" % (S.ESTATE_ENTRY, want_tx, want_day))
+                self.finding("an estate entry does not carry the estate's two figures", self.entries_words(wrong), SCREEN, store=self.entries_words(after),
+                             expected="%s and the (author) entries at %d per payment (%s) and %d per day, in dollars" % (
+                                 S.ESTATE_ENTRY, want_tx, "the estate's limit for one transaction" if limited and limit is not None else "the charter's C2", want_day))
         # the compiled roster, as the People page shows it, and the seat view the platform's roster is read through
         v.goto(S.PEOPLE_ROUTE)
         seats_card = v.card(S.APPROVER_SEATS_CARD)
@@ -2103,6 +2324,31 @@ class RealWorld:
     # ======================================================================================================================
     # R5 — The wallet: Create a new wallet, as the Wallets room offers it.
     # ======================================================================================================================
+    def name_the_wallets_principal(self, v: Visitor, card: Any) -> str:
+        """
+        The press's own question (Spec AER360-PRINCIPAL-1; WalletPrincipal.tsx PrincipalChoice): one seated Level 1 person, chosen from the pull-down and never
+        typed — the book's, Ben Signatory (A.WALLET_PRINCIPAL), whom R4 seats before this — and the successor left at "not yet decided". Answers what was
+        chosen, as the page shows it.
+        """
+        v.must_appear(v.pull_down(S.PRINCIPAL_LABEL, card), "list %r" % S.PRINCIPAL_LABEL)
+        v.poll(lambda: len(v.options_of(S.PRINCIPAL_LABEL, within=card)) > 1)  # the people are the page's own read, after the card is drawn
+        chosen = self.person_option(v.options_of(S.PRINCIPAL_LABEL, within=card), self.address_of(A.WALLET_PRINCIPAL))
+        v.select(S.PRINCIPAL_LABEL, chosen, within=card)
+        return chosen
+
+    def hold_the_principal(self, v: Visitor, row: Dict[str, Any], said: List[str]) -> int:
+        """The wallet's principal as the register and the card then say it (Level 1's eyes): the person the press named, folded. Answers the failures found."""
+        number = str(row.get("walletNumber"))
+        shown = " | ".join(v.texts("note", name=S.principal_note(number)))
+        held = row.get("principal") if isinstance(row.get("principal"), dict) else {}
+        wanted = self.address_of(A.WALLET_PRINCIPAL)
+        if fold(held.get("email")) != wanted:
+            self.finding("wallet %s's principal is not the person the press named" % number, "the register reads %s and the press named %s" % (
+                json.dumps(held or None, ensure_ascii=False), wanted), SCREEN, page=shown, store=json.dumps(held, ensure_ascii=False), expected=wanted)
+            return 1
+        said.append("its principal: %s" % json.dumps(shown or "%s in the register" % held.get("email"), ensure_ascii=False))
+        return 0
+
     def station_r5(self) -> Outcome:
         v = self.founder()
         said: List[str] = []
@@ -2112,14 +2358,15 @@ class RealWorld:
             raise StationStop("the Wallets room did not open: its heading reads %r" % v.heading())
         if v.has(S.GIVE_FUNDING_WALLET, seconds=3.0):
             # a fresh estate: the page offers its funding wallet first, and the new-wallet press only once one stands (Wallets.tsx)
-            absence = v.text_of(v.card(S.FUNDING_WALLET_CARD))
+            absence = v.text_of(v.card(S.FUNDING_WALLET_CARD).locator("p"))
+            principal = self.name_the_wallets_principal(v, v.card(S.FUNDING_WALLET_CARD))
             given = v.press(S.GIVE_FUNDING_WALLET, answer=("POST", r"^/v1/workspace/funding-wallet$"), why="the page offers it before any new wallet", seconds=180.0)
             self.save_credential(v)
             if given is None or not given.ok:
                 raise StationStop("Give this estate its funding wallet was refused: the page says %s; the estate answered %s (%s)" % (
                     json.dumps(" | ".join(v.refusals()) or "nothing", ensure_ascii=False), given.sentence() if given else "nothing",
                     kind_of(given.status, given.json) if given else UNREACHABLE))
-            said.append("the page first offered %r (%s) and it was pressed" % (S.GIVE_FUNDING_WALLET, json.dumps(absence, ensure_ascii=False)))
+            said.append("the page first offered %r (%s), its principal %s was chosen, and it was pressed" % (S.GIVE_FUNDING_WALLET, json.dumps(absence, ensure_ascii=False), principal))
             v.goto(S.WALLETS_ROUTE)
         funding = " | ".join(v.texts("note", name=S.FUNDING_WALLET_NOTE) + v.texts("note", name=S.FUND_THIS_ACCOUNT_NOTE))
         if funding:
@@ -2139,6 +2386,7 @@ class RealWorld:
             questions = [" ".join(t.split()) for t in card.locator(S.CSS_LEGEND).all_inner_texts()]
             self.next_step("the A new wallet card", " | ".join(questions))
             v.choose(S.THIS_ESTATE, within=card)
+            principal = self.name_the_wallets_principal(v, card)
             before_born = " | ".join(v.texts("note", within=card, name=S.BEFORE_WALLET_BORN_NOTE))
             since = len(self.exchanges)
             v.press(S.CREATE_IT, within=card, answer=("POST", r"^/v1/workspace/wallets(/options)?$"), why="the wallet, under the passkey", seconds=180.0)
@@ -2157,8 +2405,8 @@ class RealWorld:
             self.state["wallet"] = {"walletId": (wallet or {}).get("walletId"), "walletNumber": found.group(1) if found else (wallet or {}).get("walletNumber"),
                                     "address": (found.group(2) if found and found.group(2) else (wallet or {}).get("address")), "bornAt": now_iso()}
             known = self.state["wallet"]
-            said.append("the press asked %s and no limit; %s; the page says %s" % (
-                " and ".join(json.dumps(q, ensure_ascii=False) for q in questions) or "nothing", json.dumps(before_born, ensure_ascii=False), json.dumps(status, ensure_ascii=False)))
+            said.append("the press asked %s and no limit; its principal %s; %s; the page says %s" % (
+                " and ".join(json.dumps(q, ensure_ascii=False) for q in questions) or "nothing", principal, json.dumps(before_born, ensure_ascii=False), json.dumps(status, ensure_ascii=False)))
             self.next_step("the Wallets room", status)
             register = v.read(S.WALLETS_REGISTER_ROUTE, "the wallet register: the wallet just born, keyed, with its address")
             rows = self.register_wallets(register)
@@ -2183,6 +2431,7 @@ class RealWorld:
             if v.has(S.PAY_FROM_THIS_WALLET, role="link", within=card.filter(has=v.page.get_by_role("link", name=S.PAY_FROM_THIS_WALLET))):
                 self.next_step("the new wallet's card", S.PAY_FROM_THIS_WALLET)
             said.append("the register: wallet %s, %s, keyed %s, on %s" % (mine.get("walletNumber"), mine.get("address"), mine.get("keyed"), ", ".join(mine.get("chains") or []) or "no chain yet"))
+            failures += self.hold_the_principal(v, mine, said)
         plan = v.read(S.PLAN_ROUTE, "the signing group the platform holds for this estate's account: group-100 and nothing else")
         group = (plan.json or {}).get("signingGroup") if plan.ok and isinstance(plan.json, dict) else None
         assigned = list((group or {}).get("assigned") or [])
@@ -2224,6 +2473,18 @@ class RealWorld:
         rows = v.card(S.PAYEES_CARD).get_by_role("row").filter(has_text=name).filter(has_text=chain)
         return rows.filter(has_text=status_word) if status_word else rows
 
+    def choose_the_network(self, v: Visitor, card: Any, chain: str) -> None:
+        """
+        The network, chosen by the name a person reads (ChainSelect.tsx, Spec AER360-CHAIN-SELECT-1): the estate's own list, which the page reads after it is
+        drawn. A network the estate does not offer cannot be typed any more, so the station stops, naming what is offered.
+        """
+        name = T.network_name(chain)
+        v.must_appear(v.pull_down(S.PAYEE_CHAIN_LABEL, card), "list %r" % S.PAYEE_CHAIN_LABEL)
+        if not v.poll(lambda: name in v.options_of(S.PAYEE_CHAIN_LABEL, within=card)):
+            raise StationStop("the page's list of networks offers no %r (it offers %s); the estate's charter names it at C9, so nothing was sent" % (
+                name, json.dumps(v.options_of(S.PAYEE_CHAIN_LABEL, within=card), ensure_ascii=False)))
+        v.select(S.PAYEE_CHAIN_LABEL, name, within=card)
+
     def add_the_payee(self, v: Visitor, index: int, name: str, owner: str, said: List[str]) -> int:
         """
         Add a payee as the founder does (PayeeRegistry.tsx): the name, the chain, the owner's wallet — the second typed with a trailing space.
@@ -2232,7 +2493,7 @@ class RealWorld:
         typed = owner + (" " if index == T.REAL_WORLD_TRAILING_SPACE_PAYEE else "")
         card = v.card(S.ADD_PAYEE_CARD)
         v.fill(S.PAYEE_NAME_LABEL, name, within=card)
-        v.fill(S.PAYEE_CHAIN_LABEL, T.PAYEE_CHAIN, within=card)
+        self.choose_the_network(v, card, T.PAYEE_CHAIN)
         v.fill(S.PAYEE_ADDRESS_LABEL, typed, within=card)
         # Add payee sends POST /v1/payees once the page's own check of the address passes, and nothing where it refuses: the answer is waited
         # for, and only a refusal the page shows — nothing sent, for certain — is answered by typing the address again; never a second press blind
@@ -2312,6 +2573,33 @@ class RealWorld:
                 break
         return words, failures
 
+    def hold_the_address_already_approved(self, v: Visitor, name: str, owner: str, register: StoreRead, said: List[str]) -> int:
+        """
+        A payee added at an address the signatories already approved for another payee on the same network (every payee of the book is at the owner's wallet, Spec
+        T24): the access platform holds one entry for the address, so the register's own read shows the new payee approved and nobody is asked twice
+        (server/services/payees.ts, the mirror's one write: "the access platform's whitelist carries this address as active"). Held here: that such another payee
+        does stand approved — an address approved that nobody approved is a finding — and that the page says Whitelisted. Answers the failures found.
+        """
+        failures = 0
+        others = [str(p.get("displayName")) for p in (((register.json or {}).get("payees") or []) if isinstance(register.json, dict) else [])
+                  if isinstance(p, dict) and p.get("displayName") != name and (self.payee_record(register, str(p.get("displayName")), owner) or {}).get("whitelistStatus") == "whitelisted"]
+        record = self.payee_record(register, name, owner) or {}
+        self.facts["payees"].append({"name": name, "addressId": record.get("id"), "status": "whitelisted"})
+        if not others:
+            failures += 1
+            self.finding("%s stands approved and nobody approved it" % name, "the register reads whitelisted for an address just added, and no other payee stands approved at it on %s" % T.PAYEE_CHAIN,
+                         SCREEN, store=json.dumps(record, ensure_ascii=False), expected="proposed, until two of the roster approve")
+        v.poll(lambda: bool(v.text_of(self.payee_row(v, name, S.STATUS_WORDS["whitelisted"]))))
+        shown = v.text_of(self.payee_row(v, name, S.STATUS_WORDS["whitelisted"]))
+        self.next_step("the Payees room", shown)
+        if not shown:
+            failures += 1
+            self.finding("%s is whitelisted in the store and not on the page" % name, "the Payees room shows no %s row for %s on %s" % (S.STATUS_WORDS["whitelisted"], name, T.PAYEE_CHAIN),
+                         SCREEN, store=json.dumps(record, ensure_ascii=False), expected="the row, Whitelisted")
+        said.append("%s, added at an address already approved for %s, stands approved at once and nobody is asked twice; its row reads %s" % (
+            name, " and ".join(others) or "nobody", json.dumps(shown, ensure_ascii=False)))
+        return failures
+
     def station_r6(self) -> Outcome:
         v = self.founder()
         owner = self.require_owner_payee()
@@ -2341,6 +2629,11 @@ class RealWorld:
                 self.next_step("the Payees room", v.text_of(self.payee_row(v, name)))
             else:
                 failures += self.add_the_payee(v, index, name, owner, said)
+                added = v.read(S.PAYEES_ROUTE_API, "the payee register once %s is added: proposed — or approved at once, where another payee stands approved at the same address on the same network" % name)
+                status = (self.payee_record(added, name, owner) or {}).get("whitelistStatus")
+                if status == "whitelisted":
+                    failures += self.hold_the_address_already_approved(v, name, owner, added, said)
+                    continue
             if status != "pending_promotion":
                 self.send_for_approval(v, name)
             words = [" | ".join(v.texts("status", within=self.payee_row(v, name)))]
@@ -2389,8 +2682,31 @@ class RealWorld:
         row = next((r for r in rows if isinstance(r, dict) and str(r.get("asset") or "").upper() == T.PAYMENT_ASSET and str(r.get("chain") or "").lower() == T.PAYEE_CHAIN), None)
         return str(row.get("token")) if row and row.get("token") else None
 
-    def enter_the_run(self, v: Visitor, rows: Sequence[A.Payment], owner: str, wallet: Dict[str, Any]) -> None:
-        """The run typed as a founder types it (PaymentEntry.tsx): the reference left at its default, the wallet it leaves from, each payment's card."""
+    def choose_the_network_and_asset(self, v: Visitor, card: Any, chain: str, asset: str, listed: bool) -> int:
+        """
+        The payment's network and its asset, as the page asks for them today (PaymentEntry.tsx; Spec AER360-CHAIN-SELECT-1): a listed payee's address has
+        already chosen its own network, which a founder reads and does not touch — another one standing there is a finding, and is put right; a one-off's is
+        chosen from the estate's list. Then the asset, chosen from what that network carries. Answers the failures found.
+        """
+        failures = 0
+        if not listed or v.chosen_in(S.CHAIN_LABEL, within=card) != chain:
+            if listed:
+                failures = 1
+                self.finding("%s: the network did not follow the payee" % self.current, "the payee stands on %s and the payment's network reads %r" % (
+                    chain, v.chosen_in(S.CHAIN_LABEL, within=card)), SCREEN, expected="%s, chosen by the payee's own address (PaymentEntry.tsx choosePayeeAddress)" % T.network_name(chain))
+            self.choose_the_network(v, card, chain)
+        if not v.poll(lambda: asset in v.options_of(S.ASSET_LABEL, within=card)):
+            raise StationStop("the page's list of assets on %s offers no %s (it offers %s), so nothing was entered" % (
+                T.network_name(chain), asset, json.dumps(v.options_of(S.ASSET_LABEL, within=card), ensure_ascii=False)))
+        v.select(S.ASSET_LABEL, asset, within=card)
+        return failures
+
+    def enter_the_run(self, v: Visitor, rows: Sequence[A.Payment], owner: str, wallet: Dict[str, Any]) -> int:
+        """
+        The run entered as a founder enters it (PaymentEntry.tsx): the reference left at its default, the wallet it leaves from, each payment's card. Answers the
+        failures found.
+        """
+        failures = 0
         v.goto(S.ENTRY_ROUTE)
         if v.heading() != S.ENTRY_HEADING:
             raise StationStop("Enter payments did not open: its heading reads %r" % v.heading())
@@ -2424,10 +2740,10 @@ class RealWorld:
                         expected="one entry for the owner's wallet")
                     raise StationStop("the Payee list offers %d entries reading %r, so nothing was chosen and nothing submitted" % (options.count(wanted), wanted))
                 v.select(S.PAYEE_LABEL, wanted, within=card)
-            v.fill(S.CHAIN_LABEL, T.PAYEE_CHAIN, within=card)
-            v.fill(S.ASSET_LABEL, T.PAYMENT_ASSET, within=card)
+            failures += self.choose_the_network_and_asset(v, card, T.PAYEE_CHAIN, T.PAYMENT_ASSET, listed=payment.payee_key is not None)
             v.fill(S.AMOUNT_LABEL, money_text(int(payment.amount_minor), T.ASSET_DECIMALS[T.PAYMENT_ASSET]), within=card)
             v.fill(S.INVOICE_LABEL, payment.invoice, within=card)
+        return failures
 
     def review_on_the_page(self, v: Visitor, press: str) -> Tuple[Optional[Exchange], Dict[str, Any]]:
         """Check this run (or Check again) pressed, and the review read both ways: the page's table of checks, and the answer the page received."""
@@ -2560,7 +2876,7 @@ class RealWorld:
         The run waits: each approver of payments the charter names at C11, in the book's order, opens their Approver inbox and presses Approve
         with passkey once, until the run is approved — and only on a card that belongs to a run this process created: a card that carries the
         run's id (its own id or data attribute, or a link of its to /runs/<id>), or the card the run's own page links to. A card that names no
-        run is never pressed: a finding, and the run left waiting, which R9 cancels. (At AERAccounts b523cbf neither the card nor the run's page
+        run is never pressed: a finding, and the run left waiting, which R9 cancels. (At AERAccounts 9d347790 neither the card nor the run's page
         names a run, so a run that waits is not approved by this leg there.)
         """
         said: List[str] = []
@@ -2677,7 +2993,7 @@ class RealWorld:
                                                  T.usdc_dollars(needed), T.usdc_dollars(held), station.replace("R", "S")), prerequisite=WALLET_NOT_FUNDED)
         before, before_words = self.chain_balance(owner, token, "the owner's wallet")
         said.append("before: the wallet holds %s; the owner's wallet %s" % (held_words, before_words))
-        self.enter_the_run(v, rows, owner, wallet)
+        failures += self.enter_the_run(v, rows, owner, wallet)
         entered = [{"chain": T.PAYEE_CHAIN, "asset": T.PAYMENT_ASSET, "amountMinor": p.amount_minor, "invoiceRef": p.invoice} for p in rows]
         review, words = self.review_on_the_page(v, S.CHECK_RUN)
         shortfall = self.gas_shortfall(review)
@@ -2765,7 +3081,8 @@ class RealWorld:
             failures += 1
             reason = str(i.get("failureReason") or "")
             shown = next((w for w in page_words if (i.get("invoiceRef") or "") in w or (reason and reason[:40] in w)), "")
-            plain = next((s for s in S.ESTATE_PLAIN_SENTENCES if s in " | ".join(page_words)), None)
+            # the estate's own sentence beside the platform's words: the one this payment carries (`founderSaid`), or the oldest of them, where the page says it
+            plain = next((s for s in [str(i.get("founderSaid") or "")] + list(S.ESTATE_PLAIN_SENTENCES) if s and s in " | ".join(page_words)), None)
             self.finding("%s: %s %s was not landed" % (station, i.get("invoiceRef"), i.get("status")), "the run's page says %s%s; the store holds %s" % (
                 json.dumps(shown or " | ".join(page_words), ensure_ascii=False), (" and, beside it, the estate's plain sentence %r" % plain) if plain else "",
                 json.dumps({k: i.get(k) for k in ("status", "failureReason", "txHash")}, ensure_ascii=False)),
@@ -2836,7 +3153,7 @@ class RealWorld:
 
     def standing_solana_wallets(self, v: Visitor, why: str) -> Tuple[StoreRead, List[Dict[str, Any]]]:
         """
-        The harness's own Solana wallets as the register lists them — keyed, on solana alone (aer360_harness.Runner.is_solana_row) — in the order this leg knows
+        The harness's own Solana wallets as the register lists them — keyed, on solana (aer360_harness.Runner.is_solana_row) — in the order this leg knows
         them: state.json's rows where the register still lists each at the same address, else the register's Solana rows in wallet-number order (every Solana
         wallet of this estate is the harness's own, since the estate is). A wallet that stands is taken on and never pressed for again (Spec T13 §1).
         """
@@ -2865,7 +3182,7 @@ class RealWorld:
         if self.facts.get("solana_wallets"):
             return self.facts["solana_wallets"]
         _, wallets = self.standing_solana_wallets(v, "the wallet register, read because R5s left no record of a Solana wallet in this run (a run resumed here): "
-                                                    "the harness's own Solana wallets, keyed, on solana alone")
+                                                    "the harness's own Solana wallets, keyed, on solana")
         wallets = [dict(w, key=spec["key"], name=spec["name"]) for w, spec in zip(wallets, A.SOLANA_WALLETS)]
         self.facts["solana_wallets"] = wallets
         return wallets
@@ -2900,7 +3217,7 @@ class RealWorld:
 
     def press_a_solana_wallet(self, v: Visitor, spec: Dict[str, Any], said: List[str]) -> Tuple[Optional[Dict[str, Any]], Optional[Exchange]]:
         """
-        Create a new wallet with the network Solana, as the screen asks it since Spec AER360-SOL-114 (Wallets.tsx at d369926: the network first, then whose
+        Create a new wallet with the network Solana, as the screen asks it since Spec AER360-SOL-114 (Wallets.tsx: the network first, then whose
         wallet it is; `chain: 'solana'` on both steps of the press), then Create it under the passkey; the born status read once the page says it, its
         address held to the base58 judgment; nothing on the card or in the answer speaking of recovery. Answers (the record, None), or (None, the refusing
         answer) where the estate refused the press — a founder reads the refusal on the card, and the station says it by name.
@@ -2918,6 +3235,7 @@ class RealWorld:
                 json.dumps(questions, ensure_ascii=False), S.NETWORK_LEGEND))
         v.choose(S.SOLANA_NETWORK, within=card)
         v.choose(S.THIS_ESTATE, within=card)
+        principal = self.name_the_wallets_principal(v, card)
         card_words = v.text_of(card)
         if S.RECOVERY_WORDS.search(card_words):
             self.finding("R5s: the card speaks of recovery for a Solana wallet", "the A new wallet card reads %s" % json.dumps(card_words[:400], ensure_ascii=False), SCREEN,
@@ -2946,8 +3264,8 @@ class RealWorld:
         if answer is not None and S.RECOVERY_WORDS.search(json.dumps(answer.json, ensure_ascii=False)):
             self.finding("R5s: a recovery sentence in a Solana wallet's birth", "the press's answer for %s speaks of recovery" % spec["name"], SCREEN, store=answer.text[:400],
                          expected="nothing about recovery on Solana (the owner's ruling of 23 October 2026)")
-        said.append("%s: the press asked %s and no limit; %r chosen; the page says %s" % (
-            spec["name"], " and ".join(json.dumps(q, ensure_ascii=False) for q in questions) or "nothing", S.SOLANA_NETWORK, json.dumps(status, ensure_ascii=False)))
+        said.append("%s: the press asked %s and no limit; %r and the principal %s chosen; the page says %s" % (
+            spec["name"], " and ".join(json.dumps(q, ensure_ascii=False) for q in questions) or "nothing", S.SOLANA_NETWORK, principal, json.dumps(status, ensure_ascii=False)))
         self.next_step("the Wallets room", status)
         return record, None
 
@@ -2958,7 +3276,7 @@ class RealWorld:
         v.goto(S.WALLETS_ROUTE)
         if v.heading() != S.WALLETS_HEADING:
             raise StationStop("the Wallets room did not open: its heading reads %r" % v.heading())
-        _, standing = self.standing_solana_wallets(v, "the wallet register: a Solana wallet of the harness's own that already stands — keyed, on solana alone — is taken on and not pressed for again")
+        register, standing = self.standing_solana_wallets(v, "the wallet register: a Solana wallet of the harness's own that already stands — keyed, on solana — is taken on and not pressed for again")
         wallets: List[Dict[str, Any]] = []
         for index, spec in enumerate(A.SOLANA_WALLETS):
             if index < len(standing):
@@ -2966,6 +3284,7 @@ class RealWorld:
                 wallets.append(record)
                 said.append("%s: wallet %s at %s stands (%s) — taken on, not pressed for again" % (
                     spec["name"], record.get("walletNumber"), record.get("address"), ("born %s" % record["bornAt"]) if record.get("bornAt") else "an earlier run's, read from the register"))
+                said.extend(self.judge_solana_row(register, record))  # held to the row it was born with, as one just born is: the estate has read its wallets since
                 continue
             record, refused = self.press_a_solana_wallet(v, spec, said)
             if record is None:
@@ -3015,7 +3334,7 @@ class RealWorld:
         typed = address + " "
         card = v.card(S.ADD_PAYEE_CARD)
         v.fill(S.PAYEE_NAME_LABEL, name, within=card)
-        v.fill(S.PAYEE_CHAIN_LABEL, T.SOLANA_CHAIN, within=card)
+        self.choose_the_network(v, card, T.SOLANA_CHAIN)
         v.fill(S.PAYEE_ADDRESS_LABEL, typed, within=card)
         created = v.press(S.ADD_PAYEE, within=card, answer=("POST", r"^/v1/payees$"), answer_optional=True, why="the Solana payee, at the harness's second Solana wallet, pasted with a trailing space")
         if created is None:
@@ -3064,7 +3383,7 @@ class RealWorld:
                 fault = "shape"
                 expected = T.evm_address_malformed_sentence(T.C9_NETWORK_CHOICE)  # the chain's display name, as the registry names PAYEE_CHAIN
             v.fill(S.PAYEE_NAME_LABEL, "Solana slip: %s" % words, within=card)
-            v.fill(S.PAYEE_CHAIN_LABEL, chain, within=card)
+            self.choose_the_network(v, card, chain)
             v.fill(S.PAYEE_ADDRESS_LABEL, slip, within=card)
             created = v.press(S.ADD_PAYEE, within=card, answer=("POST", r"^/v1/payees$"), answer_optional=True,
                               why="a founder's slip, %s: the page's own judgment should refuse it before anything is sent" % words)
@@ -3200,16 +3519,32 @@ class RealWorld:
                         views["#%s" % w.get("walletNumber")] = w
         return views
 
+    def open_the_consolidation(self, v: Visitor) -> None:
+        """
+        The Consolidation page as a founder reaches it: its own address — and, where the estate's journey is not finished, an arrival there is moved on to the
+        journey's next step (web/components/Journey.tsx useLandingLaw), so the page is opened from the sidebar, as a person opens it.
+        """
+        v.goto(S.CONSOLIDATION_ROUTE)
+        v.poll(lambda: v.heading() == S.LANDING_HEADING or v.where() != S.CONSOLIDATION_ROUTE, GUARD_WAIT_SECONDS)
+        if v.heading() != S.LANDING_HEADING:
+            landed = v.where()
+            v.press(S.LANDING_HEADING, within=v.page.get_by_role("navigation", name=S.SIDEBAR_NAME, exact=True), role="link",
+                    why="the sidebar's road to it: an arrival is moved on to the journey's next step (%s)" % landed)
+        if not v.poll(lambda: v.heading() == S.LANDING_HEADING):
+            raise StationStop("the Consolidation page did not open: its heading reads %r" % v.heading())
+
     def read_holdings_on_the_page(self, v: Visitor, wallets: Sequence[Dict[str, Any]], why: str) -> Tuple[List[Dict[str, Any]], Optional[Exchange]]:
         """
-        The Consolidation page, as a founder reads a wallet's holdings (Spec HRW-2 R7s-1, R7s-3; Aer360.tsx and Ledger.tsx at d369926): Re-read every wallet now
+        The Consolidation page, as a founder reads a wallet's holdings (Spec HRW-2 R7s-1, R7s-3; Aer360.tsx and Ledger.tsx): Re-read every wallet now
         (POST /v1/aer360/refresh — the estate's two-source reader behind it; the wallets it could not read named in holdings.skipped with the refusal's code),
         the estate's holder opened onto its ledger, and each Solana wallet's row group read — its SOL and USDC rows, or its absence sentence — beside the overview
         as the store holds it. One reading per wallet asked for; never a node of the harness's own (Spec T29 §0a.3).
         """
-        v.goto(S.CONSOLIDATION_ROUTE)
-        if v.heading() != S.LANDING_HEADING:
-            raise StationStop("the Consolidation page did not open: its heading reads %r" % v.heading())
+        self.open_the_consolidation(v)
+        if not v.has(S.REREAD_EVERY_WALLET, seconds=ACTION_TIMEOUT_SECONDS):
+            # offered only where the estate's own tree of holders is connected (Aer360.tsx: hierarchySource not `none`)
+            raise StationStop("the Consolidation page offers no %r, so no wallet can be read again from it; the page says %s" % (
+                S.REREAD_EVERY_WALLET, json.dumps(v.main_text()[:300], ensure_ascii=False)))
         refresh = v.press(S.REREAD_EVERY_WALLET, answer=("POST", r"^/v1/aer360/refresh$"), why=why, seconds=180.0)
         if refresh is None or not refresh.ok:
             raise StationStop("%r answered %s (%s); the page says %s" % (S.REREAD_EVERY_WALLET, refresh.sentence() if refresh else "nothing",
@@ -3296,10 +3631,11 @@ class RealWorld:
                                                             T.sol_words(required), int(self.funds_wait)), prerequisite=WAITING_FOR_SOL)
         return reading
 
-    def enter_a_solana_row(self, v: Visitor, payee_name: str, amount: str, invoice: str, pay_from: Optional[Dict[str, Any]]) -> None:
+    def enter_a_solana_row(self, v: Visitor, payee_name: str, amount: str, invoice: str, pay_from: Optional[Dict[str, Any]]) -> int:
         """
-        One SOL row typed as a founder types it (PaymentEntry.tsx): the reference left at its default; Pay from the Solana wallet named — or the funding
-        wallet where none is (R7s-2's probe of the curve belt); the Solana payee chosen from the list; chain solana, asset SOL, the amount as the book writes it.
+        One SOL row entered as a founder enters it (PaymentEntry.tsx): the reference left at its default; Pay from the Solana wallet named — or the funding
+        wallet where none is (R7s-2's probe of the curve belt); the Solana payee chosen from the list, whose network follows it; the asset SOL, chosen; the amount
+        as the book writes it. Answers the failures found.
         """
         v.goto(S.ENTRY_ROUTE)
         if v.heading() != S.ENTRY_HEADING:
@@ -3326,10 +3662,10 @@ class RealWorld:
                          page=json.dumps(options, ensure_ascii=False), expected="one entry for the harness's second Solana wallet")
             raise StationStop("the Payee list offers %d entries reading %r, so nothing was chosen and nothing submitted" % (options.count(wanted), wanted))
         v.select(S.PAYEE_LABEL, wanted, within=card)
-        v.fill(S.CHAIN_LABEL, T.SOLANA_CHAIN, within=card)
-        v.fill(S.ASSET_LABEL, T.SOL, within=card)
+        failures = self.choose_the_network_and_asset(v, card, T.SOLANA_CHAIN, T.SOL, listed=True)
         v.fill(S.AMOUNT_LABEL, amount, within=card)
         v.fill(S.INVOICE_LABEL, invoice, within=card)
+        return failures
 
     @staticmethod
     def closed_road_refusal(review: Optional[Exchange]) -> Optional[Dict[str, Any]]:
@@ -3377,7 +3713,7 @@ class RealWorld:
                                  payee_before: Optional[Dict[str, Any]], lamports: int) -> Tuple[int, List[str]]:
         """
         Spec T29 §3.3's proofs, read as a founder reads them and as the store holds them: the run settled and the payment landed on its page; the hash a base58
-        signature of 64 bytes; the Trail card saying Payment 1 is being signed and Payment 1 landed with the signature (Runs.tsx at d369926), and the store's
+        signature of 64 bytes; the Trail card saying Payment 1 is being signed and Payment 1 landed with the signature (Runs.tsx), and the store's
         trail carrying instruction.signing and instruction.confirmed with the signature as its words; the payee wallet's SOL risen by exactly the amount on the
         Consolidation page. A refusal travels in the estate's words; the cluster's "denied" with no rule named is filed under the Group 100 findings (§0a.5).
         """
@@ -3465,11 +3801,11 @@ class RealWorld:
         payer, payee_wallet = wallets[0], wallets[1]
         said: List[str] = []
         failures = 0
-        # §0a.6: the sandbox allowance, read before paying and never from a constant of the harness's own
-        allowance = v.read(S.SANDBOX_ALLOWANCE_ROUTE_API, "the sandbox's allowance as it stands (Spec AER360-117): allowanceUsdCents, spentUsdCents, leftUsdCents and the line the pages say; null for a live estate, held to none")
-        standing = allowance.json.get("allowance") if allowance.ok and isinstance(allowance.json, dict) and isinstance(allowance.json.get("allowance"), dict) else None
-        self.facts["solana_allowance"] = standing
-        said.append(("the sandbox allowance: %s" % standing.get("said")) if standing else ("the sandbox allowance: %s" % ("none — a live estate is held to no allowance" if allowance.ok else allowance.sentence())))
+        # the estate's own limit for one transaction, from its row and never from a constant of the harness's own; no allowance in all is read or expected, because
+        # the estate holds none since its Spec AER360-PLAIN-2 (item 2), and the road that answered one is gone
+        limit, limit_words = self.estate_limit()
+        self.facts["estate_limit"] = limit
+        said.append(limit_words)
         # §0a.3: the first wallet's address printed on one line, then the book's figure — the owner's, or the stop that names it
         payment = A.solana_payment()
         self.note(T.SOLANA_FUNDS_LINE % (payer["address"], T.sol_words(payment.lamports) if payment else A.SOLANA_AMOUNT_PLACEHOLDER, T.sol_words(T.FEE_RESERVE_LAMPORTS)))
@@ -3489,7 +3825,7 @@ class RealWorld:
             said.append("before: %s%s" % (before["words"], (" (after %d further reading(s) while waiting)" % before["waited"]) if before.get("waited") else ""))
             payee_before = self.read_holdings_on_the_page(v, [payee_wallet], "the payee wallet's SOL before the payment")[0][0]
             said.append("the payee wallet before: %s" % payee_before["words"])
-        self.enter_a_solana_row(v, payment.payee_name, payment.amount, payment.invoice, pay_from=payer)
+        failures += self.enter_a_solana_row(v, payment.payee_name, payment.amount, payment.invoice, pay_from=payer)
         entered = [{"chain": T.SOLANA_CHAIN, "asset": T.SOL, "amountMinor": str(payment.lamports), "invoiceRef": payment.invoice}]
         review, words = self.review_on_the_page(v, S.CHECK_RUN)
         closed = self.closed_road_refusal(review)
@@ -3530,16 +3866,15 @@ class RealWorld:
                 json.dumps(page_words or v.text_of(v.card(S.REVIEW_CARD))[:300], ensure_ascii=False), review.sentence() if review and not review.ok else "is not acceptable",
                 kind_of(review.status, review.json) if review is not None and not review.ok else (ANSWERED_WITH_ERROR if review is not None else UNREACHABLE)))
         # THE BOUND, held at the screen before the one press that moves money: the row to the harness's own second Solana wallet, in the book's lamports, under
-        # the one-dollar total at the estate's valuation (Spec T24; Spec T29 §0a.3) and under the sandbox allowance the estate reported (§0a.6)
+        # the one-dollar total at the estate's valuation (Spec T24; Spec T29 §0a.3) and within the estate's own limit for one transaction, where it has one
         reviewed = [r for r in (review.json.get("rows") or []) if isinstance(r, dict)]
         cents = self.solana_value_cents(review.json, reviewed)
         self.hold_the_solana_row_to_the_bound(reviewed, str(payee_wallet["address"]), payment.lamports, cents)
-        left_text = str((standing or {}).get("leftUsdCents") or "")
-        if standing is not None and left_text.isdigit() and cents > int(left_text):
-            raise StationStop(T.ALLOWANCE_SHORT_SENTENCE % (standing.get("said"), E.usd(cents)), prerequisite=ALLOWANCE_SHORT)
+        if limit is not None and self.in_limited_mode() and cents > limit:
+            raise StationStop(T.ABOVE_THE_ESTATE_LIMIT_SENTENCE % (E.usd(cents), E.usd(limit)), prerequisite=ABOVE_THE_ESTATE_LIMIT)
         book_cents = A.payments_total_minor() // 10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2)
         said.append("the estate values the payment at %s; with the book's %s on %s that is %s of the one-dollar total (Spec T24)%s" % (
-            E.usd(cents), E.usd(book_cents), T.PAYEE_CHAIN, E.usd(book_cents + cents), ("; the allowance has %s left" % E.usd(int(left_text))) if left_text.isdigit() else ""))
+            E.usd(cents), E.usd(book_cents), T.PAYEE_CHAIN, E.usd(book_cents + cents), ("; one transaction may come to %s" % E.usd(limit)) if limit is not None else ""))
         approval = review.json.get("approval") if isinstance(review.json.get("approval"), dict) else {}
         required = int(approval.get("approvalsRequired") or 0) if str(approval.get("approvalsRequired") or "0").isdigit() else 0
         if required and not self.payment_approver_visitors():
@@ -3597,7 +3932,7 @@ class RealWorld:
         amount = payment.amount if payment else "0.000000001"  # one lamport: the belt is judged at the door before any figure matters
         amount_words = T.sol_words(payment.lamports) if payment else "one lamport (the book names no SOL amount; the belt is judged at the door before any figure matters)"
         failures = 0
-        self.enter_a_solana_row(v, A.SOLANA_PAYEE_NAME, amount, A.SOLANA_PROBE_INVOICE, pay_from=None)  # the funding wallet: an EVM key, secp256k1
+        failures += self.enter_a_solana_row(v, A.SOLANA_PAYEE_NAME, amount, A.SOLANA_PROBE_INVOICE, pay_from=None)  # the funding wallet: an EVM key, secp256k1
         review = v.press(S.CHECK_RUN, answer=("POST", r"^/v1/sets/review$"), why="the checks on a SOL row from the funding wallet — the curve belt should refuse at the door")
         v.poll(lambda: bool(v.refusals()) or v.card(S.REVIEW_CARD).count() > 0)
         shown = " | ".join(v.refusals())
@@ -4039,9 +4374,10 @@ def plan_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None) -> List
             S.PEOPLE_ROUTE, " and ".join(A.PEOPLE[k].name for k in S.APPROVERS if k in RealWorld.payment_approvers()),
             " and ".join(A.PEOPLE[k].name for k in S.APPROVERS if k not in RealWorld.payment_approvers()), S.INVITE_NAME_LABEL, S.INVITE_EMAIL_LABEL,
             S.INVITE_SUBMIT, S.SEAT_WORDS["seated"], S.REGISTER_WORDS["redeemed"]),
-        "R5": "%s: %r where the page offers it first; %r → %r → %r; the address read; GET %s and GET %s (group-100)" % (
-            S.WALLETS_ROUTE, S.GIVE_FUNDING_WALLET, S.CREATE_NEW_WALLET, S.THIS_ESTATE, S.CREATE_IT, S.WALLETS_REGISTER_ROUTE, S.PLAN_ROUTE),
-        "R6": "%s: %s added at the owner's wallet (%s; one typed with a trailing space), %r; %s press %r in their own contexts; GET %s" % (
+        "R5": "%s: %r where the page offers it first, %s chosen as its principal; %r → %r, the same principal → %r; the address and the principal read; GET %s and GET %s (group-100)" % (
+            S.WALLETS_ROUTE, S.GIVE_FUNDING_WALLET, A.PEOPLE[A.WALLET_PRINCIPAL].name, S.CREATE_NEW_WALLET, S.THIS_ESTATE, S.CREATE_IT, S.WALLETS_REGISTER_ROUTE, S.PLAN_ROUTE),
+        "R6": "%s: %s added at the owner's wallet (%s; one typed with a trailing space), the network chosen from the page's list; %r and %s press %r in their own contexts, for the first; the "
+              "second, at the address already approved, stands approved at once; GET %s" % (
             S.PAYEES_ROUTE, " and ".join(p["name"] for p in T.PAYEES), T.OWNER_PAYEE_PLACEHOLDER, S.SEND_FOR_APPROVAL, " then ".join(A.PEOPLE[k].name for k in S.APPROVERS),
             S.APPROVE, S.PAYEES_ROUTE_API),
         "R7": "%s: %s; the reference left at its default; %r; the duplicate screen answered within Spec T28's bound; a gas credit only on the review's %s; %r; the "
@@ -4058,11 +4394,11 @@ def plan_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None) -> List
                "each refused at the page in the estate's sentence before anything is sent; GET %s holds none of them" % (
                    S.PAYEES_ROUTE, A.SOLANA_PAYEE_NAME, T.SOLANA_CHAIN, T.SOLANA_PAYEE_KEY, S.SEND_FOR_APPROVAL, " then ".join(A.PEOPLE[k].name for k in S.APPROVERS), S.APPROVE,
                    S.HAS_NOT_RECEIVED_USDC, S.PAYEES_ROUTE_API),
-        "R7s-1": "GET %s (the allowance, never a constant); %s %s (%s) to the Solana payee from the first Solana wallet — the owner's figure (aer360_answers.SOLANA_PAYMENT_SOL; none written "
-                 "stops the station with the wallet's address printed); the wallet's SOL read on the Consolidation page (%r) until it holds the payment plus the %s reserve, under "
-                 "--funds-wait; %s: %r; the review held to the one-dollar total and the allowance at the estate's valuation; %r; the Approver inbox; the run's page and its %r card; "
-                 "the payee wallet's SOL after; a closed road (%s) recorded by name at the review, nothing moved" % (
-                     S.SANDBOX_ALLOWANCE_ROUTE_API, A.SOLANA_PAYMENT_INVOICE, sol_words, T.SOL, S.REREAD_EVERY_WALLET, T.sol_words(T.FEE_RESERVE_LAMPORTS), S.ENTRY_ROUTE, S.CHECK_RUN,
+        "R7s-1": "the estate's own limit for one transaction, read from its row and never a constant; %s %s (%s) to the Solana payee from the first Solana wallet — the owner's figure "
+                 "(aer360_answers.SOLANA_PAYMENT_SOL; none written stops the station with the wallet's address printed); the wallet's SOL read on the Consolidation page (%r) until it "
+                 "holds the payment plus the %s reserve, under --funds-wait; %s: %r; the review held to the one-dollar total and that limit at the estate's valuation; %r; the Approver "
+                 "inbox; the run's page and its %r card; the payee wallet's SOL after; a closed road (%s) recorded by name, nothing moved" % (
+                     A.SOLANA_PAYMENT_INVOICE, sol_words, T.SOL, S.REREAD_EVERY_WALLET, T.sol_words(T.FEE_RESERVE_LAMPORTS), S.ENTRY_ROUTE, S.CHECK_RUN,
                      S.SUBMIT_RUN, S.TRAIL_CARD, T.SOLANA_ROAD_CLOSED),
         "R7s-2": "%s: a SOL row (%s) to the Solana payee from %r; %r → %s, 422, in the estate's sentence, read on the page; %r not offered; GET %s holds no run carrying %s" % (
             S.ENTRY_ROUTE, A.SOLANA_PROBE_INVOICE, S.FUNDING_WALLET_OPTION, S.CHECK_RUN, T.WALLET_CURVE_MISMATCH, S.SUBMIT_RUN, S.SETS_ROUTE_API, A.SOLANA_PROBE_INVOICE),

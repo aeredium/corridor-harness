@@ -461,6 +461,8 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.spoken_for("text", "A4", {"text": "  "}), "Left blank.")
         self.assertEqual(H.spoken_for("count", "C14N", {"count": 1}), "1 payment in a day.")
         self.assertEqual(H.spoken_for("count", "C14N", {"count": 1234}), "1,234 payments in a day.")
+        # Spec HRW-3: the number of departments is a number of departments, one or several, and left empty it is said as every number is
+        self.assertEqual([H.spoken_for("count", "DP1", {"count": n}) for n in (1, 3, None)], ["1 department.", "3 departments.", "Left empty — no limit on how many."])
         self.assertIsNone(H.spoken_for("duration", "Z1", {"seconds": 5}), "a kind the estate's switch does not name has no rendering here")
         # Spec 92's kind and the written zero (spokenAnswer at cf3be4a), so no kind the catalog serves goes uncompared
         self.assertEqual(H.spoken_for("person_or_none", "WO1", A.ACCOUNT_ANSWERS["WO1"]), "Ben Signatory — harness+ben@aeredium.io.")

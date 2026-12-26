@@ -159,7 +159,8 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
   answers, 20 — the specification says version 19 changed options alone and that version 20 is version 19 and this one question. An estate
   whose Policy Interview does not ask C9B stands before version 20 and is answered as before. Nothing else in the book changes: no figure, no
   person, no payee, no payment; bitcoin is held, not paid, so the book writes no payment in it. The words the Bitcoin stations offer the
-  estate's payment doors, each expected refused, are at the end of the Solana section below.
+  estate's payment doors, each expected refused, are at the end of the Solana section below. (Spec HRW-3: what this paragraph says of the estate stood
+  until Spec AER360-BTC-2; what stands today is in that section and in aer360_tables.py.)
 
   SPEC T35 (13 December 2026, on the owner's words of that day: "Let's fix the harness completely."): THE BOOK LEARNS CATALOG VERSION 24, FROM
   THE ESTATE'S OWN CODE. The run of 13 December on production stopped at S3 — "the answer book has no answer for policy question DP1" — because
@@ -193,7 +194,7 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
                                           destination allowlist on the signing entry the harness's three payments are signed under — and that
                                           specification is not among the reference files. So the production estate stays as it stands (the run of 13
                                           December read it holding no bitcoin), the Bitcoin stations stay skipped by name as on 13 December, and
-                                          re-teaching them waits for a spec of its own.
+                                          re-teaching them waits for a spec of its own. (Spec HRW-3 is that spec: the stations walk both answers.)
     version 21 (Spec AER360-BTC-2)        C9C (its own kind, fee_scale), served only behind C9B's Yes and so not served to this book; it is written
                                           all the same, as no scale ({scale: null}, which validateValue takes as an answer), so a walk that reaches
                                           it is answered and reported rather than stopped. C9B's note was amended; its id, kind and options stand.
@@ -240,6 +241,26 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
   are the book's. It is also what stands for an estate that was never asked ("an estate whose charter was written before this version
   stands as it stood, with no floor"), so the answer changes nothing of how the harness's estates already judge an arrival. No option
   string exists for a money field; the question's id, its prompt and its read-back are carried below byte for byte from incomingfloor.ts.
+
+  SPEC HRW-3 (26 December 2026, on the owner's words of that day: "All that is out of date needs to be verified to be sure that it is not out of
+  date, and if it is out of date, you need to bring it up to date. Do it now."): THE BOOK LEARNS CATALOG VERSION 26, AND NO ANSWER OF IT MOVES.
+  Read from the estate's own code at aeredium/AERAccounts main 9d347790 (25 December 2026, version 0.203), questioncatalog.ts and the frozen
+  twins beside it, and then walked: a stand of the session's own ran that code and served its own pages, and both legs answered the whole
+  interview on it. What version 26 is, as the catalogue's own header tells it (the frozen record is tests/fixtures/aer360-version-26-changed.json):
+
+    version 26 (Spec AER360-BLAST-1)      the OPTIONS of C9 and X1, and nothing else: Blast's own team closed that network, and it leaves the offer,
+                                          so forty-five of the forty-six networks stay, in their order. "Every version-25 question keeps its id, its
+                                          part, its kind, its place, its own sentence and its help, to the letter; nothing appears and nothing
+                                          retires." The book chooses Arbitrum One and Solana at C9, and both stay.
+
+  THE NEXT VERSION WAS WALKED BEFORE IT SHIPPED. Version 27 (Spec AER360-NET-4: nineteen networks join the same two offers, and nothing else
+  moves) stood in an open pull request of the estate's on that day and was not on its main; the browser leg walked that code too and every
+  station passed (CATALOG_NEXT). So the day it ships, no answer of this book is out of date by it.
+
+  THE NUMBER OF DEPARTMENTS IS READ BACK AS DEPARTMENTS. DP1 is answered with a number, and the estate at 9d347790 reads it back as it reads a
+  number of payments: "1 payment in a day." The harness had carried the same words since Spec T35, so the two agreed and the fault was heard by
+  nobody. It is held now to what was asked ("How many departments does your company have?"): "1 department." An estate that still says the other
+  is a finding, until its own repair (Spec AER360-WALK-1) is merged.
 """
 from __future__ import annotations
 
@@ -250,22 +271,29 @@ from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aer360_tables as T  # noqa: E402
 
-CATALOG_COMMIT = "f4201382"  # aeredium/AERAccounts main, 20 December 2026 (its files are those of commit 5d8064c2, tree f05fb7a6), version 0.191: the commit every answer new with Spec T38 was read at
-CATALOG_REFERENCE = "reference/estate-at-f4201382/"  # where the session copied the estate's files to, in this repository (manifest.txt says which ten differ from the estate's, and by what rule)
-CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at f4201382 (main, 20 December 2026, "
-                  "version 0.191), CATALOG_VERSION = 25, as copied to reference/estate-at-f4201382/")
-CATALOG_VERSION_READ = 25
+CATALOG_COMMIT = "9d347790"  # aeredium/AERAccounts main, 25 December 2026 (tree 0e5fa0a8), version 0.203: the commit Spec HRW-3 read and walked
+CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 9d347790 (main, 25 December 2026, "
+                  "version 0.203), CATALOG_VERSION = 26, read in the estate's own repository and walked on a stand of its own code")
+CATALOG_VERSION_READ = 26
+# What stood beside it that day and was not on main: the version the nineteen networks bring (Spec AER360-NET-4), read and walked before it shipped.
+CATALOG_NEXT = {"version": 27, "where": "aeredium/AERAccounts pull request 205, commit 806ebb8a (tree d5547a00), open on 26 December 2026",
+                "changes": "the options of C9 and X1, and nothing else: nineteen networks join the forty-five"}
+# What Spec T38 read, kept on record beside what Spec HRW-3 read: version 25 at f4201382, whose answers stand unchanged in this book.
+CATALOG_COMMIT_AT_VERSION_25 = "f4201382"  # aeredium/AERAccounts main, 20 December 2026 (its files are those of commit 5d8064c2, tree f05fb7a6), version 0.191: the commit every answer new with Spec T38 was read at
+CATALOG_REFERENCE_AT_VERSION_25 = "reference/estate-at-f4201382/"  # where the session copied the estate's files to, in this repository (manifest.txt says which ten differ from the estate's, and by what rule)
+CATALOG_SOURCE_AT_VERSION_25 = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at f4201382 (main, 20 December 2026, "
+                                "version 0.191), CATALOG_VERSION = 25, as copied to reference/estate-at-f4201382/")
 # What Spec T35 read, kept on record beside what Spec T38 read: version 24 at 096ae1c9, whose answers stand unchanged in this book.
 CATALOG_COMMIT_AT_VERSION_24 = "096ae1c9"  # aeredium/AERAccounts main, 12 December 2026 (tree 5fffc276), version 0.170: the commit every answer new with Spec T35 was read at
 CATALOG_REFERENCE_AT_VERSION_24 = "reference/estate-at-096ae1c9/"
 CATALOG_SOURCE_AT_VERSION_24 = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 096ae1c9 (main, 12 December 2026, "
                                 "version 0.170), CATALOG_VERSION = 24, as copied to reference/estate-at-096ae1c9/")
-# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32; 24 since Spec T35; 25 since Spec T38). S3 reports it beside what the estate serves;
-# a question the estate serves that the book does not know is reported with this figure in the sentence, so a moved catalog names the two
-# versions it stands between. Since Spec T35 the version read from the estate's code and the version answered are one, 24. What the earlier
+# THE VERSION THIS BOOK ANSWERS (Spec T11; 15 since Spec T27; 20 since Spec T32; 24 since Spec T35; 25 since Spec T38; 26 since Spec HRW-3). S3 reports it beside
+# what the estate serves; a question the estate serves that the book does not know is reported with this figure in the sentence, so a moved catalog names the
+# two versions it stands between. Since Spec T35 the version read from the estate's code and the version answered are one. What the earlier
 # specs read stays on record: version 15 from the code at b523cbf (CATALOG_SOURCE_AT_VERSION_15), and version 20's one question from the estate's
 # specification (CATALOG_VERSION_20_SOURCE), since confirmed in the code at 096ae1c9.
-CATALOG_VERSION_ANSWERED = 25  # 24 from Spec T35 until Spec T38
+CATALOG_VERSION_ANSWERED = 26  # 24 from Spec T35 until Spec T38; 25 from Spec T38 until Spec HRW-3
 CATALOG_SOURCE_AT_VERSION_15 = "aeredium/AERAccounts apps/server/src/services/questioncatalog.ts at b523cbf (Spec AER360-115, PR #137), CATALOG_VERSION = 15"
 CATALOG_VERSION_20_SOURCE = ("Spec AER360-BTC-1 (aeredium/AERAccounts), section 1 \"The question (catalog version 20)\", and Finding 8 of its security "
                              "reading of 12 November 2026 for the note's words, as the builder brief of Spec T32 carries the specification whole "
@@ -300,6 +328,9 @@ RETIRED_SINCE_V20: Tuple[str, ...] = ()
 # ("THIS VERSION ADDS ONE QUESTION AND CHANGES NOTHING ELSE"; "No id is reused"): nothing, in either interview.
 CHANGED_SINCE_V24: Dict[int, str] = {25: "C20 added, the last question of Part C; nothing else changed, in either interview (questioncatalog.words.ts: \"Every other word here is version 24's\")"}
 RETIRED_SINCE_V24: Tuple[str, ...] = ()
+# What version 26 changed, read at 9d347790 (Spec HRW-3): the options of two questions, and no answer of this book.
+CHANGED_SINCE_V25: Dict[int, str] = {26: "the options of C9 and X1: Blast left the offer, and forty-five of version 25's forty-six networks stay, in their order; nothing else changed, in either interview"}
+RETIRED_SINCE_V25: Tuple[str, ...] = ()
 
 # ---------------------------------------------------------------------------
 # The estate and its people.
@@ -358,6 +389,7 @@ def census_entries() -> List[Dict[str, str]]:
 DEPARTMENTS = ("Operations",)
 DEPARTMENTS_THAT_MOVE_FUNDS = ("Operations",)
 DEPARTMENT_OF = {key: "Operations" for key in CENSUS_ORDER}
+DEPARTMENT_COUNT_QUESTION_ID = "DP1"  # "How many departments does your company have?": the interview's one number that is not a number of payments (Spec HRW-3)
 
 
 def department_entries() -> List[Dict[str, str]]:
@@ -590,9 +622,31 @@ HOLD_BITCOIN_PROMPT = "Will this company hold bitcoin as a store of value?"
 HOLD_BITCOIN_YES = "Yes"
 HOLD_BITCOIN_NO = "No"
 HOLD_BITCOIN_OPTIONS = [HOLD_BITCOIN_YES, HOLD_BITCOIN_NO]
+# the question's own words beside its prompt, amended by version 21 and served as its `help` since version 23 (shared/bitcoinheld.ts HOLD_BITCOIN_NOTE)
 HOLD_BITCOIN_NOTE = ("Some companies keep part of their value in bitcoin, as a store of value, and your charter records whether yours will. Bitcoin is "
-                     "not a method of payment here, because a Bitcoin payment takes about an hour to be final. This is bitcoin on the Bitcoin "
-                     "network; wrapped bitcoin is not offered.")
+                     "held here and may be sent from here to a payee on your whitelist; it is not a method of frequent payment, because a Bitcoin "
+                     "payment takes about an hour to be final. This is bitcoin on the Bitcoin network; wrapped bitcoin is not offered.")
+# what the read-back says beside a Yes (shared/bitcoinheld.ts HOLD_BITCOIN_READBACK_PROMPT, holdBitcoinReadbackSentence; server/services/onboarding.ts C9B_HELD)
+HOLD_BITCOIN_READBACK_QUESTION_ID = "C9B_HELD"
+HOLD_BITCOIN_READBACK_PROMPT = "What holding bitcoin means on this estate"
+HOLD_BITCOIN_READBACK_SENTENCE = (
+    "You answered Yes, and your answer is kept in your charter. What your company holds is bitcoin itself, on the Bitcoin network, and not a token on any "
+    "other network. Each wallet of the Ethereum-family networks shows a Bitcoin address of its own, derived from that wallet’s key; a wallet with a Solana key "
+    "cannot hold bitcoin and shows none. Bitcoin sent to such an address is read through two independent sources and shown in bitcoin and in your reporting "
+    "currency, and what is unconfirmed is shown as arriving and not counted as held. Bitcoin is sent from here in a payment run, to a Bitcoin payee on your "
+    "whitelist, within your charter’s limits and the fee scale you set at the next question; an imported file and a deposit take no bitcoin.")
+# the client's own fee scale, asked behind a Yes (version 21, C9C): the harness's company, where it holds bitcoin, gives the scale the page itself puts forward
+# (shared/bitcoinfee.ts RECOMMENDED_BITCOIN_FEE_SCALE), as the page commits it — each band as typed, the last with no limit — and the read-back speaks it band by band
+BITCOIN_FEE_SCALE_QUESTION_ID = "C9C"
+BITCOIN_FEE_SCALE_TYPED = [{"belowUsd": "10", "percent": "30"}, {"belowUsd": "250", "percent": "20"}, {"belowUsd": "5000", "percent": "5"},
+                           {"belowUsd": "100000", "percent": "1"}, {"belowUsd": "", "percent": "0.1"}]
+BITCOIN_FEE_SCALE_COMPILED = [{"below_usd": 10, "max_fee_bps": 3000}, {"below_usd": 250, "max_fee_bps": 2000}, {"below_usd": 5000, "max_fee_bps": 500},
+                              {"below_usd": 100000, "max_fee_bps": 100}, {"max_fee_bps": 10}]
+BITCOIN_FEE_SCALE_SPOKEN = (
+    "Band 1, payments below 10 US dollars: at most 30 percent of the amount sent. Band 2, payments of 10 US dollars or more and below 250 US dollars: at most "
+    "20 percent of the amount sent. Band 3, payments of 250 US dollars or more and below 5,000 US dollars: at most 5 percent of the amount sent. Band 4, payments "
+    "of 5,000 US dollars or more and below 100,000 US dollars: at most 1 percent of the amount sent. Band 5, payments of 100,000 US dollars or more: at most 0.1 "
+    "percent of the amount sent. An amount equal to a band’s limit belongs to the next band.")
 
 
 # Version 25's one question (Spec AER360-FLOOR-1; Spec T38), in the words of its one home, packages/shared/src/incomingfloor.ts at f4201382, byte
@@ -702,13 +756,13 @@ ACCOUNT_CATALOG: List[Question] = [
     Question("P1", "list", _gate("W1", [PAYROLL]), None, True),
     Question("P2", "single_choice", _gate("W1", [PAYROLL]),
              ["Monthly, on a set day", "Fortnightly", "Weekly", "Custom — days, hours, and the timezone the run is anchored to"]),
-    Question("P3", "money", _gate("W1", [PAYROLL]), None),
+    Question("P3", "money", _gate("W1", [PAYROLL]), None, True),
     Question("P4", "roster_single", _gate("W1", [PAYROLL]), None),
     Question("T1", "money", _gate("W1", [TREASURY]), None, True),
     Question("T3", "single_choice", _gate("W1", [TREASURY]), ["Yes — always", "Only above the usual approval band"]),
     Question("T4", "percent", _gate("W1", [TREASURY]), None),
     Question("O1", "money", _gate("W1", [OPERATIONS, OTHER]), None),
-    Question("O2", "money", _gate("W1", [OPERATIONS, OTHER]), None),
+    Question("O2", "money", _gate("W1", [OPERATIONS, OTHER]), None, True),
     Question("O3", "single_choice", _gate("W1", [OPERATIONS, OTHER]), ["Yes", "List only", "Anyone, freely"]),
     Question("O4", "roster_single", _gate("W1", [OPERATIONS, OTHER]), None),
     Question("X1", "multi_choice", _gate("W1", [TRADING]), list(OTHER_NETWORKS)),
@@ -793,12 +847,11 @@ POLICY_ANSWERS: Dict[str, Dict[str, Any]] = {
     # Spec T35 (Spec AER360-ONE-1a): the networks the harness pays on, named by the charter — Arbitrum One for the three payments, Solana for the
     # Solana payee and the SOL payment; an estate uses the networks its own charter names and is refused any other at its doors
     "C9": {"choices": list(T.C9_NETWORK_CHOICES)},
-    # Spec T32 answered Yes. Spec T35 answers No, by the foreman's decision of 13 December 2026 (the owner may overrule it): the estate's Spec
-    # AER360-BTC-2 reversed what the Bitcoin stations expect and is not among the reference files, so Harness Holdings holds no bitcoin for now,
-    # its signing entry is not touched, and the Bitcoin stations stay skipped by name
+    # Spec T32 answered Yes. Spec T35 answered No, by the foreman's decision of 13 December 2026, because the Bitcoin stations were then taught to an estate
+    # that no longer stood. Spec HRW-3 taught them the estate of today and leaves the answer No: whether the harness's company on production holds bitcoin is the
+    # owner's to say. A company born by a run with --holds-bitcoin answers Yes, with the scale the page itself puts forward (bitcoin_answers)
     "C9B": {"choice": HOLD_BITCOIN_NO},
-    # Spec T35 (catalog version 21, Spec AER360-BTC-2): served only behind C9B's Yes, which the book does not give; written as no scale, which
-    # validateValue takes as an answer, so a walk that reaches it is answered and reported, not stopped
+    # served only behind C9B's Yes; written here as no scale, which validateValue takes as an answer
     "C9C": {"scale": None},
     # Spec T27: the company ceiling and the daily total — the figures every signing entry of the harness estates already carries
     "C2": {"cents": MONEY["company_ceiling_cents"]},
@@ -970,19 +1023,32 @@ def solana_payment(amount: Optional[str] = None) -> Optional[SolanaPayment]:
 
 
 # ---------------------------------------------------------------------------
-# Bitcoin, held and not paid (Spec T32, 14 November 2026): what the Bitcoin stations offer the estate's payment doors.
+# Bitcoin (Spec T32, 14 November 2026; taught again by Spec HRW-3, 26 December 2026): what the Bitcoin stations offer the estate's payment doors.
 # ---------------------------------------------------------------------------
-# THE BOOK WRITES NO PAYMENT IN BITCOIN. Bitcoin is a holding on this estate, not a method of payment (the estate's Spec AER360-BTC-1), so every
-# door a payment enters by refuses a Bitcoin row, and the harness's stations offer each door one such row to hear the refusal: a payee whose
-# address is the holding's own (S6b), a set of one declared one-off for its review (S7b-1), and the same row offered as a run (S7b-3). The amount
-# is one satoshi (aer360_tables.BITCOIN_PROBE_SATOSHIS) — the smallest thing a door could take, and no door may take it. The address offered is
-# the one the estate itself shows for the holding, read at S5b-1, or the one address the specification writes out where the estate shows none;
-# the harness invents none. The names and the references below are the harness's own, so a row the estate wrongly kept is found by them.
-BITCOIN_PAYEE_PROBE_NAME = "Bitcoin payee probe"        # S6b: the payee offered on the estate's Bitcoin row, expected refused, never written
+# A COMPANY THAT HOLDS NONE, which is what the book answers: each door is offered one Bitcoin row to hear its refusal — a payee (S6b), a set of one payment for
+# its review (S7b-1), a row of an imported file (S7b-2), and a run at its creation (S7b-3). The address is BIP-173's own published example and the amount above
+# the network's smallest output, so that the door's own reason is what is met; nothing is written and nothing moves. The names and the references are the
+# harness's own, so a row the estate wrongly kept is found by them.
+# A COMPANY THAT HOLDS BITCOIN (--holds-bitcoin at its birth): the payee is THE OWNER'S OWN BITCOIN ADDRESS, filed by hand in payee.env (OWNER_BITCOIN_ADDRESS)
+# and never invented, never the repository's; and one payment of THE OWNER'S OWN FIGURE is entered, approved and followed. Until he writes a figure here nothing
+# is created: the review alone is asked, which signs and sends nothing.
+BITCOIN_PAYEE_PROBE_NAME = "Bitcoin payee probe"        # S6b: the payee offered where the door is to refuse it, never written
+BITCOIN_PAYEE_NAME = "Harness bitcoin payee"            # S6b: the payee of a company that holds bitcoin, at the owner's own address
 BITCOIN_ONE_OFF_NAME = "Bitcoin probe destination"      # S7b-1, S7b-3: the declared one-off's payee name
 BITCOIN_SET_INVOICE = "HH-B001"                         # S7b-1: the set offered to the review, never created
-BITCOIN_RUN_INVOICE = "HH-B002"                         # S7b-3: the run offered at its creation, expected refused, never submitted
+BITCOIN_RUN_INVOICE = "HH-B002"                         # S7b-3: the run offered at its creation where it is to be refused, never submitted
+BITCOIN_REVIEW_INVOICE = "HH-B003"                      # S7b-1: the payment to the whitelisted payee offered to the review, never created
+BITCOIN_PAYMENT_INVOICE = "HH-B004"                     # S7b-3: the one payment of a company that holds bitcoin, of the owner's own figure
 BITCOIN_RUN_KEY = "PB1"                                 # S7b-3: the run's key in its idempotency key and its reference, as S7's are P1 to P3
+BITCOIN_IMPORT_FILENAME = "harness-bitcoin.csv"         # S7b-2: the file of one row
+BITCOIN_PAYMENT_SATOSHIS: Optional[int] = None          # the owner's figure for one Bitcoin payment, in satoshi; None until he writes one
+
+
+def bitcoin_answers(holds: bool) -> Dict[str, Dict[str, Any]]:
+    """C9B and C9C as a company that holds bitcoin answers them, over the book's No; nothing where it holds none (Spec HRW-3)."""
+    if not holds:
+        return {}
+    return {HOLD_BITCOIN_QUESTION_ID: {"choice": HOLD_BITCOIN_YES}, BITCOIN_FEE_SCALE_QUESTION_ID: {"scale": [dict(band) for band in BITCOIN_FEE_SCALE_TYPED]}}
 
 
 # ---------------------------------------------------------------------------

@@ -2,8 +2,8 @@
 Harness Real World (Spec HRW-1, revised 9 October 2026): the browser leg of the estate harness, walked on the screens' double.
 
 The screens' double (tests/real_world_double.py and tests/real_world_screens.py) stands in for Playwright and renders the pages the browser leg
-walks as their TSX renders them at aeredium/AERAccounts b523cbf, making the calls each press makes into the estate's own double
-(tests/test_aer360_double.py), extended for the roads the screens use. Every test below walks the leg as it runs on the operator's Mac — the
+walks as their TSX renders them at aeredium/AERAccounts 9d347790 (version 0.203; Spec HRW-3), making the calls each press makes into the estate's own
+double (tests/test_aer360_double.py), extended for the roads the screens use. Every test below walks the leg as it runs on the operator's Mac — the
 one-time link, the passkey behind the prompt, the presses, the sentences — and asserts what a founder would have read and what the store holds.
 """
 from __future__ import annotations
@@ -231,16 +231,18 @@ class TheWalk(unittest.TestCase):
         self.assertIn("signed in from a fresh context with the stored credential; the sidebar names %s" % A.ESTATE["company"], line)
         self.assertIn("the page lands on \"Onboarding\"", line)  # the landing law: a new estate is sent to its journey's first stage
 
-    def test_r3_reads_the_entries_at_zero_before_and_at_the_charter_figures_after(self) -> None:
+    def test_r3_reads_the_entries_at_zero_before_and_at_the_estates_own_limit_after_in_limited_mode(self) -> None:
         self.assertEqual([(e["name"], e["perPaymentUsd"], e["perDayUsd"]) for e in self.leg.facts["entries_before"]],
                          [("aer-accounts", 0, 0), ("Harriet Founder (author)", 0, 0)])
         self.assertEqual([(e["name"], e["perPaymentUsd"], e["perDayUsd"]) for e in self.leg.facts["entries_after"]],
-                         [("aer-accounts", 100, 1000), ("Harriet Founder (author)", 100, 1000)])
+                         [("aer-accounts", 2, 1000), ("Harriet Founder (author)", 2, 1000)])
         ceilings = self.leg.facts["receipt_ceilings"]
-        self.assertEqual((ceilings["perPaymentUsd"], ceilings["perDayUsd"]), (100, 1000))
+        self.assertEqual((ceilings["perPaymentUsd"], ceilings["perDayUsd"], ceilings["charterPerPaymentUsd"], ceilings["charterPerDayUsd"]), (2, 1000, 100, 1000))
         self.assertEqual(sorted(e["name"] for e in ceilings["entries"]), ["Harriet Founder (author)", "aer-accounts"])
         self.assertIn("the signing entries before the interview: aer-accounts 0/0, Harriet Founder (author) 0/0", line_of(self.leg, "R3"))
-        self.assertIn("the signing entries after the write: aer-accounts 100/1000, Harriet Founder (author) 100/1000", line_of(self.leg, "R3"))
+        self.assertIn("the signing entries after the write: aer-accounts 2/1000, Harriet Founder (author) 2/1000", line_of(self.leg, "R3"))
+        self.assertIn("the write's receipt: US$2 per payment and US$1000 per day written onto aer-accounts, Harriet Founder (author); the charter's own US$100 and US$1000 "
+                      "recorded beside them for production mode", line_of(self.leg, "R3"))
         # the platform's read road, read-only, under the admin credential, for this estate's own account and no other
         reads = [r for r in self.estate.platform.requests if r["path"].endswith("/policies")]
         self.assertEqual(len(reads), 2)
@@ -255,15 +257,17 @@ class TheWalk(unittest.TestCase):
         self.assertIn(S.CEILING_ZERO_REFUSED, line_of(self.leg, "R3"))
         self.assertIn(("C2's refusal", next(s for w, s in self.leg.next_steps["R3"] if w == "C2's refusal")), self.leg.next_steps["R3"])
 
-    def test_r3_reads_the_two_ceiling_lines_of_the_read_back_and_the_notes_beside_c2_and_c3(self) -> None:
+    def test_r3_reads_the_two_ceiling_lines_of_the_read_back_and_what_stands_beside_c2_and_c3(self) -> None:
         line = line_of(self.leg, "R3")
         for which, (_, prompt) in E.CEILING_READBACK_LINES.items():
             cents = A.MONEY["company_ceiling_cents"] if which == "perPayment" else A.MONEY["daily_total_cents"]
             partner = A.MONEY["daily_total_cents"] if which == "perPayment" else A.MONEY["company_ceiling_cents"]
             # Spec T31: the double speaks Spec AER360-CAT-16 in its sandbox, and the book with it — each ceiling recorded as the production figure
             self.assertIn("the read-back says %r: %r" % (prompt, E.ceiling_read_back_sentence(which, cents, partner, False, sandbox=True)), line)
-        self.assertIn("C2's note: ", line)
-        self.assertIn("C3's note: ", line)
+        for qid, typed in (("C2", "100.00"), ("C3", "1,000.00")):
+            self.assertIn("beside %s the page says 'Required, and above zero.'" % qid, line)
+            self.assertIn("beside %s, once %s was typed, the page says 'Recorded for production mode. Until then, one transaction may not exceed your estate’s limit of US$2.'" % (
+                qid, typed), line)
 
     def test_r3_types_the_untidy_spellings_and_the_estate_folds_the_roster(self) -> None:
         interview = next(iv for iv in self.estate.interviews.values() if iv["interviewType"] == "policy")
@@ -284,7 +288,8 @@ class TheWalk(unittest.TestCase):
         self.assertIn("Ada Approver: 'Seated' on the page; the seat view reads seated", line)
         self.assertIn("Ben Signatory: 'Redeemed' on the register at harness+ben@aeredium.io (an approver of changes, so no seat), standing author", line)
         minted = {r["displayName"]: r for r in self.estate.invites.values() if r.get("role") == "author"}
-        self.assertEqual(minted["Ada Approver"]["email"], "ADA.Approver@aeredium.io")  # the seat's address; the email field's value is sanitised by the browser
+        # the seat's address is the one the charter carries: C11's people are chosen from the page's own list, each by the work email the estate folded
+        self.assertEqual(minted["Ada Approver"]["email"], "ada.approver@aeredium.io")
         self.assertEqual(minted["Ben Signatory"]["email"], A.PEOPLE["ben"].email)
         self.assertTrue(all(r["state"] == "redeemed" for r in minted.values()))
         self.assertIn("the seat's Invite filled the address and left 'Full name' empty", " ".join(self.leg.notes["R4"]))
@@ -292,8 +297,14 @@ class TheWalk(unittest.TestCase):
     def test_r5_gives_the_funding_wallet_then_presses_a_new_wallet_on_group_100(self) -> None:
         line = line_of(self.leg, "R5")
         self.assertIn("the page first offered %r" % S.GIVE_FUNDING_WALLET, line)
-        # since Spec AER360-SOL-114 the press asks the network first, then whose wallet it is (Spec HRW-2: the screen at d369926)
-        self.assertIn("the press asked \"%s\" and \"%s\" and no limit" % (S.NETWORK_LEGEND, S.WHOSE_WALLET_LEGEND), line)
+        # the press asks the network first (Spec AER360-SOL-114), then whose wallet it is, then who its principal is (Spec AER360-PRINCIPAL-1), and never a limit
+        self.assertIn("the press asked \"%s\" and \"%s\" and \"%s\" and no limit" % (S.NETWORK_LEGEND, S.WHOSE_WALLET_LEGEND, S.PRINCIPAL_LEGEND), line)
+        ben = A.PEOPLE["ben"].email
+        self.assertIn("its principal Ben Signatory (%s) was chosen, and it was pressed" % ben, line)
+        self.assertIn("its principal: \"Principal: Ben Signatory · successor: not yet decided\"", line)
+        for route in ("/v1/workspace/funding-wallet/options", "/v1/workspace/funding-wallet", "/v1/workspace/wallets/options", "/v1/workspace/wallets"):
+            sent = [x.sent for x in self.leg.exchanges if x.station == "R5" and x.route == "POST %s" % route]
+            self.assertEqual([(s["principalEmail"], s["successorEmail"]) for s in sent], [(ben, None)], route)  # both steps of both presses name the same person
         wallet = self.leg.facts["wallet"]
         self.assertEqual(wallet["walletNumber"], "2")
         self.assertIn("the page says \"Wallet 2 is born: %s. It is counted below.\"" % wallet["address"], line)
@@ -303,16 +314,19 @@ class TheWalk(unittest.TestCase):
     def test_r6_adds_the_owners_wallet_twice_and_two_approvers_whitelist_each_in_their_own_contexts(self) -> None:
         line = line_of(self.leg, "R6")
         self.assertIn("Contoso Legal's address was typed with a trailing space and the estate stored %s" % D.OWNER_WALLET_FOR_TESTS.lower(), line)
-        self.assertEqual(line.count("Ada Approver: pending_promotion (1 of 2)"), 2)
-        self.assertEqual(line.count("Ben Signatory: whitelisted"), 2)
+        # the two payees stand at the owner's one wallet: the first is approved by the pair, and the second, at an address already approved, stands approved at once
+        self.assertEqual(line.count("Ada Approver: pending_promotion (1 of 2)"), 1)
+        self.assertEqual(line.count("Ben Signatory: whitelisted"), 1)
         self.assertIn("1 of 2 approvals recorded for this address.", line)
+        self.assertIn("Contoso Legal, added at an address already approved for Northwind Supplies, stands approved at once and nobody is asked twice", line)
         self.assertEqual([p["status"] for p in self.leg.facts["payees"]], ["whitelisted", "whitelisted"])
         typed = [x for x in self.leg.exchanges if x.route == "POST /v1/payees" and x.station == "R6"]  # R6's two; R6s adds the Solana payee at its own station (Spec HRW-2)
         self.assertEqual(len(typed), 2)
         self.assertEqual(typed[1].sent["addresses"][0]["address"], D.OWNER_WALLET_FOR_TESTS + " ")  # sent as typed; the estate trims it
-        # R6's approvals are the two EVM payees' alone, the pair twice; the Solana payee stands beside R6's payees, not among them, so its pair is R6s's own (Spec HRW-2)
+        self.assertTrue(all(x.sent["defaultChain"] == T.PAYEE_CHAIN for x in typed))  # the registry's id behind the name chosen from the page's list
+        # R6's approvals are the pair's, once; the Solana payee stands beside R6's payees, not among them, so its pair is R6s's own (Spec HRW-2)
         approvals = [x for x in self.leg.exchanges if x.route.endswith("/approve") and "/payees/" in x.route and x.station == "R6"]
-        self.assertEqual([x.who for x in approvals], ["Ada Approver", "Ben Signatory"] * 2)
+        self.assertEqual([x.who for x in approvals], ["Ada Approver", "Ben Signatory"])
         self.assertEqual([x.who for x in self.leg.exchanges if x.route.endswith("/approve") and "/payees/" in x.route and x.station == "R6s"], ["Ada Approver", "Ben Signatory"])
 
     def test_r7_and_r7b_pay_the_one_dollar_book_between_them_to_the_owners_wallet_and_nothing_else(self) -> None:
@@ -739,7 +753,7 @@ class TheMoney(unittest.TestCase):
         leg = s.walk()
         self.assertEqual(outcomes(leg)["R3"], E.PASS, line_of(leg, "R3"))
         self.assertIn("the signing entries were not read before the interview: %s is not filed" % os.path.join(s.store, T.ADMIN_ENV_FILE), " ".join(leg.notes["R3"]))
-        self.assertIn("the write's receipt: US$100 per payment and US$1000 per day written onto aer-accounts, Harriet Founder (author)", line_of(leg, "R3"))
+        self.assertIn("the write's receipt: US$2 per payment and US$1000 per day written onto aer-accounts, Harriet Founder (author)", line_of(leg, "R3"))
         self.assertEqual(s.estate.platform.requests, [])
 
     def test_a_shortfall_without_admin_env_stops_r7_naming_the_missing_credential(self) -> None:
@@ -780,7 +794,33 @@ class TheEntries(unittest.TestCase):
         self.assertEqual(outcomes(leg)["R3"], E.FAIL)
         self.assertIn("the interview did not ask C2 and C3", probes(leg, "R3"))
         self.assertIn("the write's receipt names no ceilings", probes(leg, "R3"))
-        self.assertIn("an estate entry does not carry the charter's two figures", probes(leg, "R3"))
+        self.assertIn("an estate entry does not carry the estate's two figures", probes(leg, "R3"))
+
+    def test_an_estate_in_production_mode_carries_the_charters_own_figures(self) -> None:
+        estate = W.ScreensEstate()
+        estate.workspace["realm"] = A.LIVE_REALM
+        leg = Setting(estate=estate).walk()
+        self.assertEqual(outcomes(leg)["R3"], E.PASS, line_of(leg, "R3"))
+        line = line_of(leg, "R3")
+        self.assertIn("the write's receipt: US$100 per payment and US$1000 per day written onto aer-accounts, Harriet Founder (author)", line)
+        self.assertIn("the signing entries after the write: aer-accounts 100/1000, Harriet Founder (author) 100/1000", line)
+        self.assertNotIn("once 100.00 was typed", line)  # no sentence of a limit stands beside a figure in production mode
+
+    def test_an_estate_whose_receipt_names_the_charters_figure_in_limited_mode_is_a_finding(self) -> None:
+        class Loose(W.ScreensEstate):
+            """An estate in limited mode that writes the charter's own per-payment figure onto its entries: the hundred dollars of the charter, where its limit is two."""
+
+            def write_interview(self, *args, **kw):  # type: ignore[no-untyped-def]
+                status, answer = super().write_interview(*args, **kw)
+                if status == 200 and (answer.get("receipt") or {}).get("ceilings"):
+                    answer["receipt"]["ceilings"]["perPaymentUsd"] = 100
+                    for entry in self.platform.entries[self.aap_account_id]:
+                        entry["max_amount_per_tx_usd"] = 100
+                return status, answer
+
+        leg = Setting(estate=Loose()).walk()
+        self.assertEqual(outcomes(leg)["R3"], E.FAIL, line_of(leg, "R3"))
+        self.assertIn("an estate entry does not carry the estate's two figures", probes(leg, "R3"))
 
 
 # ======================================================================================================================
@@ -964,7 +1004,7 @@ class TheReviewOfTheCode(unittest.TestCase):
         s = Setting(estate=estate)
         leg = s.walk()
         self.assertEqual(outcomes(leg)["R3"], E.PASS, line_of(leg, "R3"))
-        self.assertIn("the signing entries after the write: aer-accounts 100/1000, Harriet Founder (author) 100/1000 (and 1 not in force)", line_of(leg, "R3"))
+        self.assertIn("the signing entries after the write: aer-accounts 2/1000, Harriet Founder (author) 2/1000 (and 1 not in force)", line_of(leg, "R3"))
 
     def test_a_page_that_refuses_the_typed_space_itself_sends_nothing_and_the_address_is_typed_again(self) -> None:
         refuses = SC.payee_address_refusal
@@ -1352,7 +1392,9 @@ class TheDocuments(unittest.TestCase):
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
         t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
-        self.assertEqual(text.index("## "), text.index(t38), "the newest entry first: Spec T38's since 20 December 2026, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        hrw3 = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
+        self.assertEqual(text.index("## "), text.index(hrw3), "the newest entry first: Spec HRW-3's since 26 December 2026, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertLess(text.index(hrw3), text.index(t38))
         self.assertLess(text.index(t38), text.index(t37))
         self.assertLess(text.index(t37), text.index(t35))
         self.assertLess(text.index(t35), text.index(t34))
@@ -1428,13 +1470,14 @@ class TheSolanaRoad(unittest.TestCase):
         self.assertEqual([w["address"] for w in known], [w["address"] for w in self.wallets])
         self.assertEqual([w["walletNumber"] for w in known], ["3", "4"])  # wallet 2 is R5's EVM wallet
         self.assertTrue(all(T.is_solana_address(w["address"]) for w in known))
-        self.assertIn("Solana wallet: the press asked \"%s\" and \"%s\" and no limit; %r chosen; the page says \"Wallet 3 is born: %s. It is counted below.\"" % (
-            S.NETWORK_LEGEND, S.WHOSE_WALLET_LEGEND, S.SOLANA_NETWORK, known[0]["address"]), line)
+        self.assertIn("Solana wallet: the press asked \"%s\" and \"%s\" and \"%s\" and no limit; %r and the principal Ben Signatory (%s) chosen; the page says "
+                      "\"Wallet 3 is born: %s. It is counted below.\"" % (
+                          S.NETWORK_LEGEND, S.WHOSE_WALLET_LEGEND, S.PRINCIPAL_LEGEND, S.SOLANA_NETWORK, A.PEOPLE["ben"].email, known[0]["address"]), line)
         self.assertIn("the register: wallet 4 on solana, keyed True, address %s" % known[1]["address"], line)
         for route in ("POST /v1/workspace/wallets/options", "POST /v1/workspace/wallets"):
             presses = exchanges_at(self.leg, "R5s", route)
             self.assertEqual(len(presses), 2, route)
-            self.assertTrue(all(x.sent["chain"] == "solana" and x.sent["whose"] == "estate" for x in presses))
+            self.assertTrue(all(x.sent["chain"] == "solana" and x.sent["whose"] == "estate" and x.sent["principalEmail"] == A.PEOPLE["ben"].email for x in presses))
         with open(os.path.join(self.leg.store_dir, R.STATE_FILE), "r", encoding="utf-8") as handle:
             state = json.load(handle)
         self.assertEqual([w["address"] for w in state["solana_wallets"]], [w["address"] for w in self.wallets])
@@ -1474,9 +1517,9 @@ class TheSolanaRoad(unittest.TestCase):
         self.assertEqual(len(created), 1)
         self.assertEqual((created[0].sent["walletId"], created[0].sent["pays"][0]["asset"], created[0].sent["pays"][0]["chain"], created[0].sent["pays"][0]["amountMinor"]),
                          (payer["walletId"], "SOL", "solana", str(SOL_LAMPORTS)))
-        for words in ("the sandbox allowance: Sandbox allowance: US$9.20 of US$10.00 left", "the book's SOL amount: 0.002 SOL (HH-S001, the owner's figure)",
+        for words in ("the estate's limit for one transaction is US$2 (perTransactionLimitUsdCents, from its own row)", "the book's SOL amount: 0.002 SOL (HH-S001, the owner's figure)",
                       "the payee: this run's %s on solana" % A.SOLANA_PAYEE_NAME, "before: wallet 3 holds 0.05 SOL",
-                      "the estate values the payment at US$0.20; with the book's US$0.80 on arbitrum that is US$1.00 of the one-dollar total (Spec T24); the allowance has US$9.20 left",
+                      "the estate values the payment at US$0.20; with the book's US$0.80 on arbitrum that is US$1.00 of the one-dollar total (Spec T24); one transaction may come to US$2.00",
                       "1 of 1 payment(s) landed (%s)" % run["hashes"][0], "Payment 1 is being signed", "Payment 1 landed: %s" % run["hashes"][0], "the payee wallet 0 SOL → 0.002 SOL"):
             self.assertIn(words, line, words)
         self.assertEqual(self.leg.facts["submitted_cents"], 100, "eighty cents of USDC and twenty of SOL at the estate's valuation: the literal bound met exactly")
@@ -1547,10 +1590,10 @@ class TheSolanaRoadResumed(unittest.TestCase):
 
 class TheClosedSolanaRoad(unittest.TestCase):
     """
-    SOLANA_RPC_URLS names fewer than two endpoints: the wallets are born all the same, and every reading says the road is closed by name. At the review the
-    estate refuses SOLANA_ROAD_CLOSED on the row — but the page shows a founder no sentence for it (PaymentEntry.tsx at d369926 renders a gate's refusals only
-    where they carry no rowIndex, and setgates.ts folds only the sandbox gate's row refusals into the rows), so R7s-1 is a SCREEN finding: the estate said it,
-    the screen did not. The owner rules on that one; the harness keeps it red.
+    SOLANA_RPC_URLS names fewer than two endpoints: the wallets are born all the same, and every reading says the road is closed by name. Since the network is
+    chosen from the estate's own list (Specs AER360-CHAIN-SELECT-1 and 1b) a closed road leaves that list, so the payee's form offers no Solana: R6s is a
+    SCREEN finding, for the charter names the network and the page says nowhere why it is gone; and with no payee there is nothing for R7s-1 and R7s-2 to pay.
+    The walk of 26 December 2026 over the estate's own code with its road closed said the same (Spec HRW-3).
     """
 
     @classmethod
@@ -1560,34 +1603,21 @@ class TheClosedSolanaRoad(unittest.TestCase):
         with the_solana_book():
             cls.leg = cls.s.walk()
 
-    def test_every_station_but_r7s_1_passes_as_truth_told_and_nothing_moves(self) -> None:
-        self.assertEqual(outcomes(self.leg), dict({s: E.PASS for s in R.STATION_IDS}, **{"R7s-1": E.FAIL}), "\n".join(self.leg.said))
-        self.assertEqual([(f.station, f.probe) for f in self.leg.findings], [("R7s-1", "R7s-1: the page did not say the estate's sentence for the closed road")])
+    def test_the_payee_cannot_be_added_and_every_other_station_passes_as_truth_told_and_nothing_moves(self) -> None:
+        self.assertEqual(outcomes(self.leg), dict({s: E.PASS for s in R.STATION_IDS}, **{"R6s": E.FAIL, "R7s-1": E.FAILED_PREREQUISITE, "R7s-2": E.FAILED_PREREQUISITE}),
+                         "\n".join(self.leg.said))
+        self.assertEqual([(f.station, f.kind) for f in self.leg.findings], [("R6s", R.SCREEN)])
         self.assertEqual(self.estate.solana.transfers, [])
         self.assertEqual([r["station"] for r in self.leg.facts["runs"]], ["R7", "R7b"], "no Solana run was created")
         self.assertEqual(len(solana_wallets_of(self.estate)), 2, "the birth goes through the gateway, not the road")
 
-    def test_r6s_reads_the_signal_as_null_and_the_room_silent(self) -> None:
-        line = line_of(self.leg, "R6s")
-        self.assertIn("solanaUsdcAccount null — the room says nothing (solanaUsdcAccount null: the road is closed, or the signal was never read)", line)
-        self.assertNotIn(S.HAS_NOT_RECEIVED_USDC, line.split("solanaUsdcAccount null")[1].split(";")[0])
-
-    def test_r7s_1_meets_the_closed_road_at_the_review_and_the_page_says_nothing_of_it(self) -> None:
-        line = line_of(self.leg, "R7s-1")
-        sentence = T.SOLANA_REFUSAL_SENTENCES[T.SOLANA_ROAD_CLOSED]
-        self.assertIn(T.CLOSED_ROAD_TRUTH_TOLD % ("%s: %s" % (T.SOLANA_ROAD_CLOSED, sentence)), line)
-        self.assertIn("the refresh skipped it, SOLANA_ROAD_CLOSED", line)
-        self.assertIn("the page says \"\"; 'Submit this run' stands disabled", line)
-        self.assertTrue(self.leg.facts["solana_closed"])
-        self.assertEqual(exchanges_at(self.leg, "R7s-1", "POST /v1/sets"), [])
-        review = exchanges_at(self.leg, "R7s-1", "POST /v1/sets/review")
-        self.assertEqual(len(review), 1)
-        gate = next(g for g in review[0].json["gates"] if g["gate"] == T.GAS_GATE)
-        self.assertEqual([(r["code"], r["rowIndex"]) for r in gate["refusals"]], [(T.SOLANA_ROAD_CLOSED, 0)], "the estate refuses the row by name, on the gate")
-        self.assertEqual(review[0].json["rows"][0]["refusals"], [], "and folds nothing into the row — so the page, which renders a gate's refusals only without a rowIndex, shows none")
-        finding = next(f for f in self.leg.findings if f.station == "R7s-1")
-        self.assertEqual((finding.kind, finding.expected), (R.SCREEN, sentence))
-        self.assertIn("the estate refused SOLANA_ROAD_CLOSED and the page says \"\"", finding.said)
+    def test_r6s_names_the_network_the_list_does_not_offer_and_sends_nothing(self) -> None:
+        self.assertIn("solana payee: the page's list of networks offers no 'Solana' (it offers [\"Choose a network\", \"Arbitrum One\"]); the estate's charter names it at C9, so nothing "
+                      "was sent", line_of(self.leg, "R6s"))
+        self.assertEqual(exchanges_at(self.leg, "R6s", "POST /v1/payees"), [])
+        for station in ("R7s-1", "R7s-2"):
+            self.assertIn("no Solana payee of the harness's", line_of(self.leg, station))
+            self.assertEqual(exchanges_at(self.leg, station, "POST /v1/sets/review"), [], station)
 
     def test_r7s_3_reads_the_absence_rows(self) -> None:
         line = line_of(self.leg, "R7s-3")

@@ -341,7 +341,7 @@ class TheRoadIsOpen(unittest.TestCase):
         self.assertTrue(line.startswith("the workspace states no perTransactionLimitUsdCents, so the estate's limit for one transaction was not read "
                                         "(a server before the estate's Spec AER360-PLAIN-2); the book's SOL amount: "), line)
         self.assertNotIn("andbox allowance", line, "nothing is said of an allowance in all")
-        self.assertEqual([c.route for c in self.runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "the road that answered the allowance in all is asked by no station")
+        self.assertEqual([c.route for c in self.runner.calls if T.ALLOWANCE_ROAD_GONE in c.route], [], "the road that answered the allowance in all is asked by no station")
         self.assertIsNone(self.runner.facts["solana"]["estate_limit"])
         self.assertIn("the book's SOL amount: 0.002 SOL (HH-S001, the owner's figure)", line)
         self.assertIn("the payee: this run's %s on solana at %s (wallet 3)" % (A.SOLANA_PAYEE_NAME, payee["address"]), line)
@@ -569,7 +569,7 @@ class TheOwnersFigureAndTheDollar(unittest.TestCase):
         # Spec T36, after Spec T35 group 3: the estate holds no allowance in all any more (its Spec AER360-PLAIN-2, item 2, in the reference folder), and the road
         # that answered it is asked by no station; what the estate bounds a payment by is its own limit for one transaction, which is read from what the
         # workspace states — never a constant, and with no call of its own — before the figure is looked for. This double states none, and the run says so
-        self.assertEqual([c.route for c in runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "no allowance road is asked, at S7s-1 or anywhere")
+        self.assertEqual([c.route for c in runner.calls if T.ALLOWANCE_ROAD_GONE in c.route], [], "no allowance road is asked, at S7s-1 or anywhere")
         self.assertIn("estate_limit", runner.facts["solana"], "the estate's limit was read first, from the workspace")
         self.assertIsNone(runner.facts["solana"]["estate_limit"], "and this estate's workspace states none")
         self.assertEqual(runner.estate_limit(), (None, "the workspace states no perTransactionLimitUsdCents, so the estate's limit for one transaction was not read "
@@ -615,7 +615,7 @@ class TheOwnersFigureAndTheDollar(unittest.TestCase):
         self.assertEqual(len(calls_at(runner, "S7s-1", "POST /v1/sets/review")), 1, "the review priced it; the judgment stopped before any creation")
         self.assertEqual(calls_at(runner, "S7s-1", "POST /v1/sets"), [])
         self.assertEqual(double.solana.transfers, [])
-        self.assertEqual([c.route for c in runner.calls if T.SANDBOX_ALLOWANCE_ROUTE in c.route], [], "no allowance road is asked")
+        self.assertEqual([c.route for c in runner.calls if T.ALLOWANCE_ROAD_GONE in c.route], [], "no allowance road is asked")
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")

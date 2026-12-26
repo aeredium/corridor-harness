@@ -38,10 +38,11 @@ def frozen_record():
 class TheBookAnswersCatalogVersion25(unittest.TestCase):
     """Group 1: the one question version 25 added, answered in its kind, with the version and the commit it was read at."""
 
-    def test_the_version_answered_is_the_version_read_at_the_commit(self):
-        self.assertEqual((A.CATALOG_VERSION_ANSWERED, A.CATALOG_VERSION_READ, A.CATALOG_COMMIT), (25, 25, "f4201382"))
-        self.assertIn("f4201382", A.CATALOG_SOURCE)
-        self.assertEqual(A.CATALOG_REFERENCE, "reference/estate-at-f4201382/")
+    def test_what_spec_t38_read_keeps_its_record_at_its_own_commit(self):
+        # Spec HRW-3: the book answers version 26 since 26 December 2026 (tests/test_the_harness_is_brought_up_to_date.py); what version 25 was stands beside it
+        self.assertEqual(A.CATALOG_COMMIT_AT_VERSION_25, "f4201382")
+        self.assertIn("f4201382", A.CATALOG_SOURCE_AT_VERSION_25)
+        self.assertEqual(A.CATALOG_REFERENCE_AT_VERSION_25, "reference/estate-at-f4201382/")
         self.assertRegex(reference("apps", "server", "src", "services", "questioncatalog.ts"), r"CATALOG_VERSION\s*=\s*25\b")
         # what Spec T35 read stays on record beside it
         self.assertEqual(A.CATALOG_COMMIT_AT_VERSION_24, "096ae1c9")
@@ -53,8 +54,8 @@ class TheBookAnswersCatalogVersion25(unittest.TestCase):
         self.assertEqual(A.RETIRED_SINCE_V24, ())
         self.assertEqual(list(A.CHANGED_SINCE_V24), [25])
         frozen = frozen_record()
-        self.assertEqual(frozen["catalog"]["version"], A.CATALOG_VERSION_ANSWERED)
-        self.assertEqual(frozen["catalog"]["commit"], A.CATALOG_COMMIT)
+        self.assertEqual(frozen["catalog"]["version"], 25)
+        self.assertEqual(frozen["catalog"]["commit"], A.CATALOG_COMMIT_AT_VERSION_25)
         self.assertEqual(frozen["catalog"]["retiredSinceVersion24"], [])
         self.assertEqual(frozen["catalog"]["addedByVersion"]["25"], {"policy": ["C20"], "wallet_account": []})
         self.assertEqual(frozen["added"]["wallet_account"], [])

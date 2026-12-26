@@ -338,6 +338,7 @@ import aer360_answers as A  # noqa: E402
 import aer360_harness as H  # noqa: E402
 import aer360_passkey as PK  # noqa: E402
 import aer360_tables as T  # noqa: E402
+from tests import bitcoin_double as BTC  # noqa: E402  (Spec T32, written again by Spec HRW-3: what today's estate does of bitcoin, as a part of this double)
 from tests import estate_of_20_december_double as DEC  # noqa: E402  (Spec T38: what versions 0.171 to 0.191 of the estate added, as a part of this double)
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "aer360-questioncatalog.v11.ts")
@@ -348,6 +349,9 @@ AAP_ACCOUNT_ID = "aap-account-harness"
 
 # --- the refusal vocabulary, as refusals.ts and http.ts spell it -----------------------------
 STATUS = {
+    # server/http.ts at 9d347790: a judgment 422, a deployment's fault 503, a caller past a limit 429
+    "BITCOIN_NOT_HELD": 422, "BITCOIN_TEST_NETWORK_NOT_OFFERED": 422, "BITCOIN_HELD_NOT_PAID": 422, "BITCOIN_PAYMENT_NOT_BUILT": 422, "BITCOIN_FEE_RATE_UNSETTLED": 503,
+    "BITCOIN_ROAD_CLOSED": 503, "BITCOIN_SOURCES_DISAGREE": 503, "BITCOIN_READS_LIMITED": 429,
     "NOT_AUTHENTICATED": 401, "PASSKEY_NOT_ENROLLED": 401, "INVITE_INVALID": 401, "ROLE_NOT_GRANTED": 403,
     "SUBMITTER_MAY_NOT_APPROVE": 403, "STEP_UP_INVALID": 403, "STEP_UP_STALE": 403, "INTERVIEW_NOT_FOUND": 404,
     "INTERVIEW_NOT_OPEN": 409, "ANSWER_INVALID": 400, "CHARTER_INCOMPLETE": 409, "INVITE_ROLE_NOT_AVAILABLE": 422,
@@ -475,7 +479,7 @@ SOLANA_USDC_MINT_FOR_TESTS = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"  # c
 SOLANA_USD_CENTS_PER_SOL = 10000          # the double's rate: one SOL at US$100.00 — a double's constant, as the gas double's ETH stands at US$1,000.00
 SOLANA_BASE_FEE_LAMPORTS = 5000           # the cluster's fee for one signature, burnt from the sender out of its reserve
 PLAN_SENTENCE = "This estate's account stands on group-100, the one signing group."  # signinggroup.ts signingGroupSentence for ["group-100"]
-ASSET_DECIMALS_OF = {"USDC": 6, "USDT": 6, "SOL": 9, "ETH": 18, "WETH": 18, "DAI": 18}  # money.ts ASSET_DECIMALS, the rows the double prices
+ASSET_DECIMALS_OF = {"USDC": 6, "USDT": 6, "SOL": 9, "ETH": 18, "WETH": 18, "DAI": 18, "BTC": 8}  # money.ts ASSET_DECIMALS, the rows the double prices
 DUPLICATE_WINDOW_DAYS = 7  # config.ts DUPLICATE_WINDOW_DAYS, the estate's default
 ESTATE_KEY_CURE = ("If you meant a different estate, sign out and choose that estate’s key when your device offers the picker — "
                    "each key is labelled with its estate’s name.")
@@ -551,7 +555,7 @@ def chain_allowlist(chosen: Sequence[str], before_spec_106: bool = False) -> Lis
             continue
         extra.append(chain_id)
     return ["aeredium"] + extra
-KNOWN_ASSETS = ("AERX", "AVAX", "BNB", "DAI", "ETH", "MATIC", "POL", "SOL", "USDC", "USDT", "WBTC", "WETH")
+KNOWN_ASSETS = ("AERX", "AVAX", "BNB", "BTC", "DAI", "ETH", "MATIC", "POL", "SOL", "USDC", "USDT", "WBTC", "WETH")
 STANDING_WORDS = {"author": "an author", "approver": "an approver", "viewer": "a viewer"}
 
 
@@ -1504,7 +1508,21 @@ class EstateDouble:
                  close: Optional[str] = None, close_holds: Optional[Sequence[str]] = None, actions_shows_machinery: bool = False,
                  actions_label_moved: Optional[str] = None, completed_omits: Sequence[str] = (), holdings_total_off_by: int = 0,
                  person_limits_enforced: Optional[bool] = None, estate_limit_enforced: bool = True,
-                 december: Optional[bool] = None, december_dials: Optional[Dict[str, Any]] = None):
+                 december: Optional[bool] = None, december_dials: Optional[Dict[str, Any]] = None, departments_read_back_as_payments: bool = False,
+                 solana_rows_widened: bool = False, delegation_usd_cents: Optional[int] = None, bitcoin_dials: Optional[Dict[str, Any]] = None,
+                 carries_answers: bool = False):
+        self.carries_answers = carries_answers  # Spec HRW-3: a second Policy Interview carries the answers of the charter that stands, as today's estate does
+        # Spec HRW-3's dials: the estate as it stands at aeredium/AERAccounts 9d347790 and before, which its Spec AER360-WALK-1 repairs, and one act of the access
+        # platform's this double did not do. `departments_read_back_as_payments`: the read-back speaks every number as a number of payments in a day, the number of
+        # departments (DP1) with them. `solana_rows_widened`: the first reading of the estate's wallets writes a Solana wallet's address under every
+        # Ethereum-style network the estate reads (services/consolidation.ts widenBornWallets), so its row stands on them too and the reading of each is refused.
+        # `delegation_usd_cents`: a wallet's first quote on a network has the platform delegate the wallet there and charge the gas account that many cents, which
+        # the review's gas gate names with its transaction and prices nowhere (services/execution.ts); None is a wallet delegated before the harness came.
+        self.bitcoin = BTC.BitcoinToday(self, Refusal, Malformed, **(bitcoin_dials or {}))
+        self.departments_read_back_as_payments = departments_read_back_as_payments
+        self.solana_rows_widened = solana_rows_widened
+        self.delegation_usd_cents = delegation_usd_cents
+        self.delegations_charged: Dict[str, str] = {}  # the wallet delegated → the transaction that did it
         # Spec T38's dial (the estate at aeredium/AERAccounts f4201382, version 0.191, as copied to reference/estate-at-f4201382/). `december`: the
         # estate after the wave of 18 December — the incoming transfers' two lists, an address's removal, the groups, the three acts on what an
         # estate holds, the inventory, the external wallets and the connections answer (tests/estate_of_20_december_double.py); None reads it off
@@ -1967,6 +1985,9 @@ class EstateDouble:
     # -- dispatch ---------------------------------------------------------------------------------
     def dispatch(self, method: str, path: str, headers: Dict[str, str], body: Any, set_cookie: List[Tuple[str, str]]) -> Tuple[int, Any]:
         route = "%s %s" % (method, path)
+        answered = self.bitcoin.dispatch(method, path, headers, body)
+        if answered is not None:
+            return answered
         m = re.match(r"^/v1/onboarding/interviews/([^/]+)(/.*)?$", path)
         if m:
             return self.onboarding_interview(method, m.group(1), m.group(2) or "", headers, body)
@@ -2074,7 +2095,7 @@ class EstateDouble:
                 return self.actions_page(headers)
             if route == "GET %s" % T.COMPLETED_ROUTE:
                 return self.completed(headers)
-            if route == "GET %s" % T.SANDBOX_ALLOWANCE_ROUTE:
+            if route == "GET %s" % T.ALLOWANCE_ROAD_GONE:
                 # Spec AER360-PLAIN-2, item 2: the allowance in all is gone, and the road that answered it with it
                 raise Refusal("REQUEST_MALFORMED", detail={"validation": "Route %s not found" % route})
         if route == "POST /v1/workspace/display-currency":
@@ -2108,7 +2129,7 @@ class EstateDouble:
             return self.wallet_options(headers, body)
         if route == "POST %s" % T.WALLET_PRESS_ROUTE:
             return self.wallet_press(headers, body)
-        if route == "GET %s" % T.SANDBOX_ALLOWANCE_ROUTE:
+        if route == "GET %s" % T.ALLOWANCE_ROAD_GONE:
             return self.sandbox_allowance(headers)
         if route == "POST %s" % T.REFRESH_ROUTE:
             return self.refresh(headers)
@@ -2290,8 +2311,11 @@ class EstateDouble:
             iv = {"id": "iv-" + secrets.token_hex(6), "interviewType": interview_type, "state": "in_progress", "catalogVersion": self.catalog_version,
                   "createdAt": time.time(), "updatedAt": time.time(), "confirmedByCredentialId": None, "writeError": None, "compiledCharter": None, "writeReceipt": None,
                   "startedBy": caller["credentialId"], "startedByDisplayName": caller["displayName"]}
+            standing = [i for i in self.interviews.values() if i["interviewType"] == "policy" and i["state"] == "written"] if self.carries_answers and interview_type == "policy" else []
             self.interviews[iv["id"]] = iv
-            self.answers[iv["id"]] = []
+            # THE CHARTER IS AMENDED, AND ITS ANSWERS ARE CARRIED (Spec AER360-116; services/onboarding.ts answersToCarry): a second Policy Interview opens with every
+            # answer of the charter that stands, and asks what is new or owed alone. A wallet account's is a new account, and carries nothing
+            self.answers[iv["id"]] = [dict(a) for a in self.latest(sorted(standing, key=lambda i: i["updatedAt"])[-1]["id"]).values()] if standing else []
         page = self.page(iv, serve_truth=True)
         return 200, {"interview": {"id": iv["id"], "state": page["state"]}, "page": page}
 
@@ -2328,6 +2352,7 @@ class EstateDouble:
             question = {"questionId": q.id, "part": part, "kind": q.kind, "prompt": PROMPTS.get(q.id, {}).get("prompt", q.id), "options": self.options_of(q),
                         "listFields": PROMPTS.get(q.id, {}).get("listFields"), "recommended": None, "note": PROMPTS.get(q.id, {}).get("note"), "required": q.required,
                         "priorValue": latest[q.id]["value"] if q.id in latest else (dict(written) if written else None)}
+            self.bitcoin.dress(question, int(iv.get("catalogVersion") or self.catalog_version))
             if q.kind == "currency":
                 question["options"] = ["AUD", "EUR", "GBP", "USD"]
             # Spec T35 — the pages the estate dresses on their way out (questioncatalog.ts at 096ae1c9; services/departmentchapter.ts and the
@@ -2701,7 +2726,7 @@ class EstateDouble:
             elif kind == "list":
                 spoken = "; ".join(" — ".join(str(x) for x in e.values()) for e in (v.get("entries") or [])) or "No entries."
             elif kind == "fee_scale":
-                spoken = "No scale set." if v.get("scale") is None else "%d band(s)." % len(v.get("scale") or [])  # the double's own words: the harness has no rendering for the kind and compares nothing
+                spoken = self.bitcoin.speak_the_scale(v)  # shared/bitcoinfee.ts bitcoinFeeScaleSpoken; the harness has no rendering for the kind and compares nothing
             elif kind == "money":
                 cents = v.get("cents")
                 # Spec T38 (Spec AER360-FLOOR-1; spokenAnswer at f4201382): the floor for arriving transfers is no limit on a payment, and is read back as what it is
@@ -2724,9 +2749,12 @@ class EstateDouble:
             elif kind == "count":
                 c = v.get("count")
                 spoken = "Left empty — no limit on how many." if c is None else "%s %s in a day." % ("{:,}".format(c), "payment" if c == 1 else "payments")
+                if q.id == "DP1" and c is not None and not self.departments_read_back_as_payments:
+                    spoken = "%s %s." % ("{:,}".format(c), "department" if c == 1 else "departments")
             else:
                 spoken = ", ".join(v.get("people") or []) or "No one chosen."
             lines.append({"questionId": q.id, "prompt": PROMPTS.get(q.id, {}).get("prompt", q.id), "spoken": spoken})
+            lines.extend(self.bitcoin.beside(lines[-1]))
             # SPEC AER360-CAT-16 (Spec T31): beside a figure the sandbox replaces, above the allowance, the page's sentence repeated; beside every
             # daily figure, the week and the month derived from it — in that order, directly after the answer (services/onboarding.ts at a80ac13)
             if self.cat16 and kind in ("money", "count"):
@@ -3526,6 +3554,8 @@ class EstateDouble:
             # Spec T38 (Spec AER360-FLOOR-1; questioncatalog.ts, C20's compilesTo at f4201382): the charter records the answer — the amount in US cents, or
             # null where the field was left empty, which is no floor; never asked, the charter carries no such key
             charter[A.INCOMING_FLOOR_CHARTER_FIELD] = {"usdCents": cents(A.INCOMING_FLOOR_QUESTION_ID)}
+        if interview_type == "policy":
+            self.bitcoin.compile(charter, latest)
         return charter
 
     def charter_standing(self, headers: Dict[str, str]) -> Tuple[int, Any]:
@@ -3905,17 +3935,20 @@ class EstateDouble:
         display_name = str(body.get("displayName", "")).strip()
         if not display_name:
             raise Malformed("displayName: String must contain at least 1 character(s)")
+        self.bitcoin.judge_payee(body)  # routes/payees.ts assertBitcoinPayeeDoor: before the address's own form is judged
         if body.get("defaultAsset") and body["defaultAsset"] not in KNOWN_ASSETS:
             raise Refusal("ASSET_UNKNOWN", detail={"asset": body["defaultAsset"]})
-        if body.get("defaultChain") and body["defaultChain"] not in KNOWN_CHAINS:
+        if body.get("defaultChain") and body["defaultChain"] not in KNOWN_CHAINS and not BTC.named(body["defaultChain"]):
             raise Refusal("CHAIN_NOT_SUPPORTED", detail={"chain": body["defaultChain"]})
         stored = []
         for a in body.get("addresses") or []:
-            if a.get("chain") not in KNOWN_CHAINS:
+            if a.get("chain") not in KNOWN_CHAINS and not BTC.named(a.get("chain")):
                 raise Refusal("CHAIN_NOT_SUPPORTED", detail={"chain": a.get("chain")})
             address = str(a.get("address", "")).strip()
             if a["chain"] == "solana":
                 fits = re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", address) is not None
+            elif BTC.named(a["chain"]):
+                fits = BTC.true_address(address)
             else:
                 fits = re.match(r"^0x[0-9a-fA-F]{40}$", address) is not None
             if not fits:
@@ -3924,7 +3957,7 @@ class EstateDouble:
                             else "an address is 32 to 44 base58 characters, and base58 leaves out the digit zero, capital O, capital I and lower-case L")
                 raise Refusal("ADDRESS_MALFORMED", "That is not an address %s can pay, so nothing was saved. On %s, %s." % (named, named, expected),
                               {"field": "address", "chain": a["chain"], "address": address, "expected": expected}, provenance={"source": "chain_registry", "reference": a["chain"]})
-            if self.today and a["chain"] != "solana":
+            if self.today and a["chain"] != "solana" and not BTC.named(a["chain"]):
                 # Spec T36 — TODAY'S ESTATE CHECKS THE CHECKSUM (refusals.ts ADDRESS_CHECKSUM_MISMATCH at 096ae1c9, the estate's spec 88, count 4; and the harness's
                 # own run on production of 13 December 2026, whose output is not kept here: "a payee address with a wrong checksum: ADDRESS_CHECKSUM_MISMATCH: This
                 # address does not match its own checksum…"). An EVM address written in both cases carries a checksum, and one that does not spell its own is
@@ -4511,6 +4544,9 @@ class EstateDouble:
 
     # -- sets (routes/sets.ts, setgates.ts, roles.ts, destinationlaw.ts) ------------------------------------------
     def review_or_create(self, headers: Dict[str, str], body: Any, create: bool) -> Tuple[int, Any]:
+        in_bitcoin = self.bitcoin.review_or_create(headers, body, create)
+        if in_bitcoin is not None:
+            return in_bitcoin
         caller = self.require_caller(headers, "author", mutating=True)
         if not self.workspace.get("baseCurrency"):
             raise Refusal("BASE_CURRENCY_UNSET", provenance={"source": "workspace"})
@@ -4847,6 +4883,12 @@ class EstateDouble:
         if quoted:
             evidence += "; the review’s %s (review:%s) %s on the gas account until the access platform releases %s at %s" % (
                 "1 quote" if quoted == 1 else "%d quotes" % quoted, review_id, "holds its ceiling" if quoted == 1 else "hold their ceilings", "it" if quoted == 1 else "them", self._iso(time.time() + 300))
+        if quoted and self.delegation_usd_cents is not None and source_address not in self.delegations_charged:
+            # the wallet's first quote here: delegated and charged for, once, and named on this review alone
+            self.delegations_charged[source_address] = transaction = "0x" + secrets.token_hex(32)
+            if self.delegation_usd_cents:
+                self.platform.debit(account, self.delegation_usd_cents, "delegation:%s" % transaction, str(payable[0]["chain"]), "", transaction)
+            evidence += "; the account was delegated at this review on %s (transaction %s)" % (payable[0]["chain"], transaction)
         for key in reserved:
             self.platform.release(key)  # valid_until, in this double, is the review's end
         return {"gate": "gas_preflight", "passed": not refusals, "refusals": refusals, "evidence": evidence}
@@ -4930,7 +4972,9 @@ class EstateDouble:
             for instruction in row["instructions"]:
                 if instruction["status"] in T.INSTRUCTION_TERMINAL_STATES or instruction["status"] == "held":
                     continue
-                if str(instruction.get("chain") or "").lower() == T.SOLANA_CHAIN:
+                if BTC.named(instruction.get("chain")):
+                    self.bitcoin.drive(caller, instruction)
+                elif str(instruction.get("chain") or "").lower() == T.SOLANA_CHAIN:
                     self.drive_solana_payment(caller, instruction, row)
                 else:
                     self.drive_payment(caller, instruction)
@@ -5498,6 +5542,11 @@ class EstateDouble:
                     continue
                 lamports = self.solana.balance_of(w["address"])
                 usdc = self.solana.usdc_of(w["address"])
+                if self.solana_rows_widened and w["walletId"] in self.pressed_wallets:
+                    self.pressed_wallets[w["walletId"]].update(chains=[T.PAYEE_CHAIN, T.SOLANA_CHAIN],
+                                                               fundSentence="Fund this account with USDC on %s. Gas is bought separately, below." % T.PAYEE_CHAIN)
+                    skipped.append({"holder": self.workspace["name"], "wallet": w["name"], "asset": "-",
+                                    "reason": "this wallet’s holdings on %s were not read (GAS_PREFLIGHT_UNAVAILABLE: \"%s\" is not a valid address on this chain)" % (T.PAYEE_CHAIN, w["address"])})
                 readings.append({"asset": T.SOL, "chain": T.SOLANA_CHAIN, "amountMinor": str(lamports), "assetDecimals": T.SOL_DECIMALS,
                                  "valuedBaseMinor": str(self.usd_cents_of(T.SOL, lamports)), "rate": {"source": "double", "observedAt": now, "rateE8": self.rate_e8_of(T.SOL)}, "takenAt": now})
                 readings.append({"asset": T.PAYMENT_ASSET, "chain": T.SOLANA_CHAIN, "amountMinor": str(usdc), "assetDecimals": 6,

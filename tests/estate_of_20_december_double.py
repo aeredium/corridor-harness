@@ -72,8 +72,9 @@ class DecemberEstate:
                  group_refusal_missing: bool = False, archive_not_enforced: bool = False, removal_not_recorded: bool = False, return_refused: bool = False,
                  group_end_refused: bool = False, removed_passkey_signs: bool = False, inventory_not_enforced: bool = False, other_key_proves: bool = False,
                  provider_not_refused: bool = False, mark_not_on_actions: bool = False, external_closed: bool = False, removed_address_passes: bool = False,
-                 removed_address_counted_approved: bool = False):
+                 removed_address_counted_approved: bool = False, other_key_said_plainly: bool = False):
         self.e = estate
+        self.other_key_said_plainly = other_key_said_plainly    # a proof by another key refused in the table's own entry, which names neither address (Spec HRW-3)
 
         def refused(code: str, message: Optional[str] = None, detail: Optional[Dict[str, Any]] = None, **extra: Any) -> Any:
             """A refusal in the estate's own default sentence, read from the record of refusals.ts, where the raise gives none of its own."""
@@ -759,7 +760,7 @@ class DecemberEstate:
             if signer is None:
                 raise self.Refusal("EXTERNAL_WALLET_PROOF_NOT_A_SIGNATURE", T.refusal_sentence("EXTERNAL_WALLET_PROOF_NOT_A_SIGNATURE"))
             if signer.lower() != row["address"].lower() and not self.other_key_proves:
-                raise self.Refusal("EXTERNAL_WALLET_PROOF_OTHER_ADDRESS", T.refusal_sentence("EXTERNAL_WALLET_PROOF_OTHER_ADDRESS"))
+                raise self.Refusal("EXTERNAL_WALLET_PROOF_OTHER_ADDRESS", None if self.other_key_said_plainly else T.external_wallet_other_address_sentence(row["address"], signer))
             row["proof"] = {"provenAt": self.e._now_iso(), "provenBy": caller["displayName"], "message": row["asking"]["message"]}
             row["asking"] = None
         return 200, self.external_view(caller)
