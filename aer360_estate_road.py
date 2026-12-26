@@ -27,7 +27,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import aer360_tables as T
 
 
-def propose_payee(runner: Any, founder: Any, name: str, key: str, address: str, chain: str, station: str) -> Tuple[Optional[Dict[str, Any]], str, bool]:
+def propose_payee(runner: Any, founder: Any, name: str, key: str, address: str, chain: str, station: str,
+                  asset: str = T.PAYMENT_ASSET) -> Tuple[Optional[Dict[str, Any]], str, bool]:
     """
     One payee, created and promoted by the founder, then approved until the whitelist roster's quorum is met (Spec T9,
     T12): `POST /v1/payees` with one address on `chain`, `POST /v1/payees/addresses/{id}/promote`, then the roster people
@@ -39,7 +40,7 @@ def propose_payee(runner: Any, founder: Any, name: str, key: str, address: str, 
     payee in the estate's own sentences, and whether the road ran to the presses — False where the creation was refused or
     the payee was created with no address id, each said in `said`.
     """
-    body = {"displayName": name, "defaultAsset": T.PAYMENT_ASSET, "defaultChain": chain, "addresses": [{"chain": chain, "address": address}]}
+    body = {"displayName": name, "defaultAsset": asset, "defaultChain": chain, "addresses": [{"chain": chain, "address": address}]}
     created = runner.request(founder, "POST", "/v1/payees", body, station)
     runner.step(station, created, "201 with the payee and its proposed address on %s" % chain, "created" if created.ok else created.sentence(), body, founder.name)
     if not created.ok or not isinstance(created.json, dict):

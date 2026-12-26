@@ -39,7 +39,7 @@ class TheBookAnswersCatalogVersion24(unittest.TestCase):
 
     def test_the_version_answered_is_the_version_read_at_the_commit(self):
         # Spec T38: the book has since read version 25 at f4201382; what this spec read, version 24 at 096ae1c9, keeps its record beside it
-        self.assertEqual((A.CATALOG_VERSION_ANSWERED, A.CATALOG_VERSION_READ, A.CATALOG_COMMIT), (25, 25, "f4201382"))
+        self.assertEqual((A.CATALOG_VERSION_ANSWERED, A.CATALOG_VERSION_READ, A.CATALOG_COMMIT), (26, 26, "9d347790"))
         self.assertEqual(A.CATALOG_COMMIT_AT_VERSION_24, "096ae1c9")
         self.assertIn("096ae1c9", A.CATALOG_SOURCE_AT_VERSION_24)
         self.assertRegex(reference("apps", "server", "src", "services", "questioncatalog.ts"), r"CATALOG_VERSION\s*=\s*24\b")
@@ -239,7 +239,7 @@ class TheTwoStatesAndTheLimitForOneTransaction(unittest.TestCase):
 
     def test_no_allowance_is_named_by_any_dry_line_of_the_estate_harness(self):
         lines = H.dry_lines()
-        self.assertFalse(any(T.SANDBOX_ALLOWANCE_ROUTE in line for line in lines), "the road that answered the allowance in all is no longer asked")
+        self.assertFalse(any(T.ALLOWANCE_ROAD_GONE in line for line in lines), "the road that answered the allowance in all is no longer asked")
         self.assertTrue(any(line.startswith("S7s-1 — [read] the estate's own limit for one transaction") for line in lines))
 
 
@@ -429,10 +429,11 @@ class TheDryRunPrintsTheNewWalk(unittest.TestCase):
         self.assertIn("SANDBOX_PAYMENT_CEILING", review[0])
         self.assertIn("nothing is created and nothing is paid", review[0])
 
-    def test_s3b_says_the_bitcoin_stations_wait_for_a_spec_of_their_own(self):
+    def test_s3b_says_what_the_book_answers_of_bitcoin(self):
+        # until Spec HRW-3 the Bitcoin stations waited here, skipped by name, for a spec of their own
         s3b = [line for line in self.lines if line.startswith("S3b — ")]
         self.assertEqual(len(s3b), 1)
-        self.assertIn("the foreman's decision of 13 December 2026, which the owner may overrule", s3b[0])
+        self.assertIn("the book answers No", s3b[0])
 
 
 @unittest.skipUnless(PK.openssl_available(), "the Mac's /usr/bin/openssl is not on this machine")
@@ -494,11 +495,10 @@ class TheWalkOnTodaysEstate(unittest.TestCase):
         self.assertIn("the two lowest-numbered are used and none is pressed for", outcome.line)
         self.assertEqual(len([w for w in self.double.pressed_wallets.values() if w["chain"] == T.SOLANA_CHAIN]), 2, "no run bears a wallet it does not need")
 
-    def test_the_bitcoin_stations_are_skipped_by_name_and_never_passed(self):
-        self.assertEqual(self.outcomes["S3b"].outcome, H.SKIPPED, self.outcomes["S3b"].line)
-        self.assertIn("the foreman's decision of 13 December 2026", self.outcomes["S3b"].line)
-        for station in ("S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3", "S7b-4"):
-            self.assertNotEqual(self.outcomes[station].outcome, H.PASS, station)
+    def test_the_bitcoin_stations_walk_a_company_that_holds_none(self):
+        for station in ("S3b", "S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3"):
+            self.passed(station)
+        self.assertEqual(self.outcomes["S7b-4"].outcome, H.SKIPPED, "the deposit door, never walked and never passed")
 
     def test_s7p_1_a_payment_cora_enters_above_her_limit_is_refused_in_the_estates_sentence(self):
         line = self.passed("S7p-1")
@@ -532,7 +532,7 @@ class TheWalkOnTodaysEstate(unittest.TestCase):
             self.assertFalse(any(n.startswith("probe not made (%s" % probe) for n in self.runner.notes.get("S11", [])), "made on today's estate: %s" % probe)
         self.assertEqual(len([w for w in self.double.pressed_wallets.values() if w["chain"] == T.SOLANA_CHAIN]), 2, "the press with no principal bore no wallet")
         self.assertFalse(any(A.ESTATE_LIMIT_PROBE_INVOICE in json.dumps(s, default=str) for s in self.double.sets.values()))
-        self.assertFalse(any(T.SANDBOX_ALLOWANCE_ROUTE in call.route for call in self.runner.calls), "no allowance road is asked")
+        self.assertFalse(any(T.ALLOWANCE_ROAD_GONE in call.route for call in self.runner.calls), "no allowance road is asked")
 
     def test_no_run_pays_more_than_one_dollar_and_none_of_the_new_stations_pays(self):
         self.assertFalse([c.route for c in self.runner.calls if c.station in TODAY_STATIONS and c.route.startswith("POST") and not c.route.endswith("/v1/sets/review")],

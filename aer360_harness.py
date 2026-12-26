@@ -288,7 +288,8 @@ bitcoin, or that the Bitcoin road is closed on this deployment, the Bitcoin stat
 are skipped — counted as skipped in the closing table and the summary, never as passed. S10 reads the new law back: the C9B line through the book,
 and heldNetworks in the compiled charter (audit_charter). Every sentence and every code matched is the specification's; what the specification
 names without its words is printed from the estate's answer and held only to what the specification does say, and each such reading is said in the
-station's line. Nothing of a station that existed changes.
+station's line. Nothing of a station that existed changes. (Of the estate this stood until its Spec AER360-BTC-2, by which a company that holds bitcoin
+sends it; what the eight stations walk today is said under Spec HRW-3, below.)
 
 Spec T35 (13 December 2026, on the owner's words of that day, after the estate harness was run on production that morning: "Let's fix the harness
 completely."): the estate harness walks today's estate, whole. The run of 13 December ended with 9 stations passed, 6 failed and 8 skipped; the
@@ -298,7 +299,7 @@ reference/estate-at-096ae1c9/, byte for byte, and everything new here was read t
 taken from the estate's answer at the run, printed, and not matched. In six groups. (1) The answer book answers catalog version 24 (aer360_answers.py:
 the departments' chapter, each person's department, the principals' chapter composed from the rows the page serves, the two networks the harness
 pays on, C9B answered No by the foreman's decision and the Bitcoin stations left skipped by name until a spec re-teaches them to the estate's Spec
-AER360-BTC-2, and Cora Clerk's limit of one dollar a payment), and the journey has the five stages journey.ts numbers. (2) Every press for a wallet
+AER360-BTC-2 — which Spec HRW-3 did — and Cora Clerk's limit of one dollar a payment), and the journey has the five stages journey.ts numbers. (2) Every press for a wallet
 names its principal, Ben Signatory, and no successor; S5s uses the register's two lowest-numbered Solana wallets and presses only for what it lacks;
 S5 says the register from the register and the holdings at the close from the close, and a register of wallets none of which the close holds is a
 finding; S11 presses step one of a wallet's birth with no principal and expects WALLET_PRINCIPAL_REQUIRED. (3) The state is said by its two names,
@@ -332,6 +333,21 @@ people's passkeys. (9) The double, the suite, the dry run and the words follow. 
 begin (the comment above `december`): none pays or moves money, each change is put back in a tail of its own, each takes the charter's count,
 none withdraws a change, each passkey's challenge is answered before the next is asked for it, every name is plain and carries the run's mark,
 and a change that could stop a payment is made on one spare wallet and never on the funding wallet. The harness's own bound stands untouched.
+
+Spec HRW-3 (26 December 2026, on the owner's words of that day: "All that is out of date needs to be verified to be sure that it is not out of
+date, and if it is out of date, you need to bring it up to date. Do it now."): both legs are held to AER 360 as it stood that day, aeredium/AERAccounts
+main 9d347790, version 0.203. This leg was walked whole on a stand of that code, and four things it met are taught here. (1) The answer book answers
+catalog version 26, which changed the networks offered and no question; the number of departments is read back as departments, and an estate that says
+"1 payment in a day." of it is a finding. (2) A Solana wallet of the harness's own is known by its key, its network and its address, and never by standing
+on solana alone: the estate's first reading of its wallets files its address under every Ethereum-style network (its fault, said as a finding of each
+wallet), and until this spec every run took those wallets for nobody's and pressed for two more; the company on production holds twelve. (3) S7x-2 holds
+the estate to the sentence it says, which names both addresses. (4) S10 counts the charge for the delegation a wallet's first quote makes, which the
+review names and prices nowhere, as what is left once every debit the trail states is taken, and only up to what was reserved for one payment; and the
+principals' chapter, where a change of the charter did not ask it again, is printed as the estate's own wallets stand. (5) The eight Bitcoin stations, taught
+by Spec T32 to an estate that refused bitcoin at every payment door and skipped by name since Spec T35, are taught the estate that sends it (its Spec
+AER360-BTC-2): they walk a company that holds none, which every door refuses by name, and a company that holds bitcoin (--holds-bitcoin), which makes the
+owner's own address a payee and, where he has written a figure, pays him once. Whether any of this has moved again is asked by one command that touches
+nothing: python3 aer360_out_of_date.py --estate <a checkout of AER 360>.
 
 Runs on the Mac's own Python 3.9.6 with the standard library only: urllib.request, http.cookiejar,
 json, hashlib, secrets, base64, struct, subprocess. The one binary it calls is /usr/bin/openssl,
@@ -368,7 +384,6 @@ from corridor_harness import matches_sentence  # noqa: E402  (the harness's sent
 # Constants read from the AER 360 code.
 # ---------------------------------------------------------------------------
 DEFAULT_BASE = "https://accounts.aeredium.io"
-DEMO_BASE = "https://demo.accounts.aeredium.io"
 SESSION_COOKIE = "aer_accounts_session"  # services/session.ts SESSION_COOKIE
 CSRF_HEADER = "x-csrf-token"  # routes/guards.ts requireMutatingSession
 STEPUP_MAX_AGE_SECONDS = 120  # services/stepup.ts STEPUP_MAX_AGE_MS
@@ -523,7 +538,6 @@ NO_SOLANA_PAYEE = "no Solana payee of the harness's"       # S7s-1, S7s-2: no pa
 SOLANA_AMOUNT_NOT_WRITTEN = "the book names no SOL amount"  # S7s-1: the owner's figure is not written in the book (§0a.3)
 WAITING_FOR_SOL = "waiting for the owner's SOL"            # S7s-1: the wallet's lamports fell short of the payment and its reserve within --funds-wait (§0a.3)
 NO_ROOM_UNDER_THE_DOLLAR = "no room under the one-dollar total"  # S7s-1: the book's payments and this one, at the estate's valuation, would exceed one dollar (Spec T24)
-ALLOWANCE_SHORT = "the sandbox allowance is short"         # no station of this leg says it since Spec T35; kept because Harness Real World's R7s-1 (aer360_real_world.py), which that spec does not touch, still names it
 ABOVE_THE_ESTATE_LIMIT = "the payment is above the estate's limit for one transaction"  # S7s-1 (Spec T35): the estate values the payment above the limit its own row carries; the allowance in all, which Spec T29 §0a.6 read here, is gone (Spec AER360-PLAIN-2, item 2)
 # Spec T35 (13 December 2026): what the stations added for today's estate name where their prerequisite did not arise
 NO_SESSION_FOR_THE_PERSON = "no session for the person the limit names"         # S7p-1: Cora Clerk is not signed in, so nothing can be entered as her
@@ -533,7 +547,14 @@ FUNDS_WAIT_SECONDS = 180.0                                 # --funds-wait's defa
 FUNDS_POLL_SECONDS = 15.0                                  # between two reads of the wallet's lamports through the estate's holdings road while it waits (no-op under the test clock)
 # Spec T32 (Bitcoin held as a store of value, 14 November 2026): what S5b-2 names where a source did not answer. A silence is reported as a silence
 # and never as a pass: the station could not run to its judgment for want of an answering source, which is FAILED — prerequisite, naming it.
-BITCOIN_SOURCES_SILENT = "a Bitcoin source was silent"     # S5b-2: the estate answered a silence for a wallet it was asked to read (Spec AER360-BTC-1 §4: silence is not a refusal)
+BITCOIN_SOURCES_SILENT = "a Bitcoin source was silent"     # S5b-2: the estate answered a silence for a wallet it was asked to read
+# Spec HRW-3: what a company that holds bitcoin needs of the owner before a payment can be made, each named where it is missing
+OWNER_BITCOIN_NOT_FILED = "the owner's Bitcoin address not filed"   # S6b: payee.env names no OWNER_BITCOIN_ADDRESS, or one that is no Bitcoin address
+NO_BITCOIN_PAYEE = "no Bitcoin payee"                               # S7b-3: S6b left no payee whitelisted on bitcoin
+NO_BITCOIN = "no bitcoin in the wallet"                             # S7b-3: the wallet the payment leaves holds too little for it and its network fee
+BITCOIN_AMOUNT_TOO_SMALL = "the Bitcoin figure is below the network's smallest"  # S7b-3: the owner's figure is below what the network carries
+BITCOIN_FEE_ABOVE_THE_SCALE = "the network's fee is above the company's own scale"  # S7b-3: the review itself says that the payment is expected to be refused
+BITCOIN_READS_AGAIN = 3                                             # S7b-3: how many times a payment that is sent is read again in the run that sent it
 SPEC_106_NOT_LIVE_PREREQUISITE = "AER 360 Spec 106 not live"  # S3's precondition (Spec T18 §4), checked before anything is amended
 SPEC_109_NOT_LIVE_PREREQUISITE = "AER 360 Spec 109 not live"  # S14's first line: the estate has no door onto the writes that wait
 # Spec T28 (8 October 2026, on the owner's ruling of that day, agreed with one bound so the yes is never blind): the estate's fifth creation gate,
@@ -561,7 +582,7 @@ S_RECOVERY = re.compile(r"recover", re.IGNORECASE)  # Spec T29 §3.1: the one wo
 STATIONS: List[Tuple[str, str]] = [
     # Spec T32: the Bitcoin stations join the leg as Spec T29's joined it, with the letter b — S3b beside S3, S5b-1 and S5b-2 beside S5 (after the
     # Solana wallet), S6b beside S6, S7b-1 to S7b-4 beside S7 — so that no existing station is renumbered and --from keeps its meaning
-    ("S1", "Enrol"), ("S2", "Journey"), ("S3", "Policy Interview"), ("S3b", "The charter names bitcoin"), ("S4", "People"),
+    ("S1", "Enrol"), ("S2", "Journey"), ("S3", "Policy Interview"), ("S3b", "Bitcoin in the charter"), ("S4", "People"),
     # Spec T29: the Solana road's stations join the leg beside S5, S6 and S7, numbered S5s, S6s, S7s-1, S7s-2 and S7s-3 so that no existing
     # station moves and --from keeps its meaning
     ("S5", "Wallet account"), ("S5s", "Solana wallet"), ("S5b-1", "Bitcoin address"), ("S5b-2", "Bitcoin reading"),
@@ -881,6 +902,9 @@ def instant_of(text: Any) -> Optional[_dt.datetime]:
         return _dt.datetime(int(year), int(month), int(day), int(hour), int(minute), int(second), int((fraction or "0")[:6].ljust(6, "0")), tzinfo=tz)
     except ValueError:
         return None
+
+
+DELEGATED_AT_REVIEW = "the account was delegated at this review on "  # server/services/execution.ts, the gas gate's evidence (Spec HRW-3)
 
 
 def gate_of(payload: Any, name: str) -> Optional[Dict[str, Any]]:
@@ -1231,12 +1255,12 @@ class Runner:
             # and why the stations after S5s were skipped, where they were
             "solana": {"preflight": {}, "wallets": [], "payee": None, "usdc_signal": None, "payment": None, "estate_limit": None, "skipped": None,  # Spec T35: the estate's limit for one transaction, where the allowance was
                        "holdings": None, "closed": False},
-            # Spec T32: the Bitcoin holding — whether this run's compiled charter names bitcoin (S3b); the estate's standing as GET /v1/aer360/bitcoin
-            # answered it (read at S5b-1, or by the first later station of a run resumed past it): what kind of answer it was, held, open, the row of
-            # the estate's realm, each wallet with its address or the sentence for its absence; the readings S5b-2 took; and why the Bitcoin stations
-            # after one of them were skipped, where they were, and at which station the estate said so
-            "bitcoin": {"charter_named": None, "read": False, "kind": None, "held": None, "open": None, "network": None, "wallets": [], "said": None,
-                        "readings": [], "skipped": None, "skipped_at": None},
+            # Spec T32, Spec HRW-3: the Bitcoin holding — whether this run's compiled charter names bitcoin (S3b); the estate's standing as GET
+            # /v1/aer360/bitcoin answered it (read at S5b-1, or by the first later station of a run resumed past it): what kind of answer it was, held, open,
+            # each wallet with its address or the sentence for its absence, and the estate's own sentence where its gate has closed the road; the readings
+            # S5b-2 took; the payee S6b made, the review S7b-1 heard and the payment S7b-3 made; and why the stations after one of them were skipped
+            "bitcoin": {"charter_named": None, "read": False, "kind": None, "held": None, "open": None, "wallets": [], "said": None, "gate_closed": None,
+                        "readings": [], "payee": None, "review": None, "payment": None, "skipped": None, "skipped_at": None},
             # Spec T35: the limit for a named person as this run's wallet-account charter was written with it (S5: written, the entries answered,
             # the account's name); the Holdings read (S7h); the Actions page as it was held to the trail (S7t-1); the Completed list (S7t-2); and
             # the ids of the requests this run's people signed — payee addresses, runs and charter changes — for S7t-2 to find
@@ -1788,7 +1812,7 @@ class Runner:
                 raise StationStop("%s — %s; %s, and it served a question the book does not know, so its catalog is later than %d or is "
                                   "not the one the book read (%s)" % (err, self.book_version_words(), ESTATE_STATES_NO_CATALOG_VERSION,
                                                                         A.CATALOG_VERSION_ANSWERED, A.CATALOG_SOURCE))
-            value = self.override_answer(interview_type, qid, value)
+            value = self.what_the_company_holds(interview_type, question, self.override_answer(interview_type, qid, value))
             if interview_type == "policy" and qid == A.PRINCIPAL_QUESTION_ID:
                 # Spec T35: the principals' chapter is answered from the rows the page served, which only the estate knows — said, row by row
                 self.note(station, self.principal_chapter_words(value))
@@ -1843,6 +1867,17 @@ class Runner:
         """The book's answer, or this workspace's own where it has one (Spec T14: the Treasury's name, its payment approver and its account approvers)."""
         own = (self.answer_overrides.get(interview_type) or {}).get(qid)
         return own if own is not None else value
+
+    @staticmethod
+    def what_the_company_holds(interview_type: str, question: Dict[str, Any], value: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Spec HRW-3: where the estate asks again whether the company holds bitcoin (C9B), or its fee scale (C9C), and its page carries the answer on record, that
+        answer is given again as it stands. What a company holds is changed by its owner, and never by a run of the harness that happens to answer otherwise.
+        """
+        prior = question.get("priorValue")
+        if interview_type == "policy" and str(question.get("questionId")) in (A.HOLD_BITCOIN_QUESTION_ID, A.BITCOIN_FEE_SCALE_QUESTION_ID) and isinstance(prior, dict) and ("choice" in prior or "scale" in prior):
+            return {k: prior[k] for k in ("choice", "scale") if k in prior}
+        return value
 
     def confirm_and_compile(self, station: str, interview_type: str, interview_id: str, who: Person, page: Dict[str, Any],
                             accept_wait: bool = False) -> Dict[str, Any]:
@@ -2036,7 +2071,7 @@ class Runner:
             if question is None or page.get("state") not in ("in_progress", "at_read_back"):
                 return page
             qid = str(question.get("questionId"))
-            value = self.override_answer(interview_type, qid, A.answer_for(interview_type, question))
+            value = self.what_the_company_holds(interview_type, question, self.override_answer(interview_type, qid, A.answer_for(interview_type, question)))
             body = {"questionId": qid, "value": value}
             answer = self.request(who, "POST", "/v1/onboarding/interviews/%s/answers" % interview_id, body, station)
             self.step(station, answer, "200 with the next page (%s: %s, resumed toward the read-back)" % (qid, question.get("kind")),
@@ -3765,8 +3800,13 @@ class Runner:
 
     @staticmethod
     def is_solana_row(row: Dict[str, Any]) -> bool:
-        """A register row standing on solana alone, keyed (a wallet_keys row behind it), with an address — as fundingwallet.ts registers a Solana birth."""
-        return [str(c).lower() for c in (row.get("chains") or [])] == [T.SOLANA_CHAIN] and row.get("keyed") is True and bool(row.get("address"))
+        """
+        A register row of a Solana wallet: on solana, keyed (a wallet_keys row behind it), at an address Solana can pay. WHETHER IT STANDS ON SOLANA ALONE, as
+        fundingwallet.ts registers a Solana birth, IS JUDGED (judge_solana_row) AND NOT ASKED HERE (Spec HRW-3): at AERAccounts 9d347790 the first reading of
+        the estate's wallets writes a Solana wallet's address under every Ethereum-style network the estate reads (services/consolidation.ts widenBornWallets),
+        and a row asked to stand alone was then nobody's, so every run pressed for two wallets more.
+        """
+        return T.SOLANA_CHAIN in [str(c).lower() for c in (row.get("chains") or [])] and row.get("keyed") is True and T.is_solana_address(row.get("address"))
 
     def standing_solana_wallets(self, rows: List[Dict[str, Any]], stored: Dict[str, Any]) -> List[Dict[str, Any]]:
         """
@@ -3869,7 +3909,7 @@ class Runner:
         said: List[str] = []
         findings_before = len(self.findings)
         stored = self.read_solana_wallets_file()
-        answer, rows = self.read_wallet_register("S5s", founder, "the Wallets register (routes/aer360.ts): a Solana wallet of the harness's own that already stands — keyed, on solana alone — is taken on and not pressed for again")
+        answer, rows = self.read_wallet_register("S5s", founder, "the Wallets register (routes/aer360.ts): a Solana wallet of the harness's own that already stands — keyed, on solana — is taken on and not pressed for again")
         standing = self.standing_solana_wallets(rows, stored)
         needed = len(A.SOLANA_WALLETS)
         # Spec T35 group 2: S5s presses only for the wallets it lacks — the register's two lowest-numbered Solana wallets are used and none is pressed
@@ -3886,6 +3926,9 @@ class Runner:
                 said.append("%s: used — wallet %s at %s stands (%s; %s) and is not pressed for again" % (
                     spec["name"], record.get("walletNumber"), record.get("address"), ("born %s" % record["bornAt"]) if record.get("bornAt") else "an earlier run's, read from the register",
                     self.wallet_principal_words(record)))
+                # Spec HRW-3: a wallet that stands is held to the row it was born with, as one just born is — the estate has read its wallets since
+                _, words = self.judge_solana_row("S5s", answer, rows, record)
+                said.extend(words)
                 continue
             record, words, refused = self.press_solana_wallet("S5s", founder, spec)
             said.append(words)
@@ -3972,7 +4015,7 @@ class Runner:
         solana = self.facts["solana"]
         if solana["wallets"]:
             return solana["wallets"]
-        _, rows = self.read_wallet_register(station, who, "the Wallets register, read because S5s left no record of a Solana wallet in this run (a run resumed here): the harness's own Solana wallets, keyed, on solana alone")
+        _, rows = self.read_wallet_register(station, who, "the Wallets register, read because S5s left no record of a Solana wallet in this run (a run resumed here): the harness's own Solana wallets, keyed, on solana")
         wallets = [dict(record, key=spec["key"], name=spec["name"]) for record, spec in zip(self.standing_solana_wallets(rows, self.read_solana_wallets_file()), A.SOLANA_WALLETS)]
         solana["wallets"] = wallets
         return wallets
@@ -4904,6 +4947,7 @@ class Runner:
             self.step("S7", review, expected, review.sentence(), body, clerk.name)
             record.update(verdict="failed", said="S7a failed: the review answered %s, not the gas gate's refusal" % review.sentence())
             return record
+        self.remember_the_delegation(payload)
         gates = [g for g in (payload.get("gates") or []) if isinstance(g, dict)]
         gate = next((g for g in gates if g.get("gate") == T.GAS_GATE), None)
         refusals = [r for r in ((gate or {}).get("refusals") or []) if isinstance(r, dict)]
@@ -5147,7 +5191,7 @@ class Runner:
         record["executed"] = executed.json if executed.ok else executed.sentence()
         if not executed.ok:
             spoken.append("execute answered %s" % executed.sentence())
-        view = self.read_until_terminal(runner, author, set_id, station, executed.ok)
+        view = self.read_until_terminal(runner, author, set_id, station, executed.ok, self.stands_on_bitcoin if asset == T.BTC else None)
         record["view"] = view
         set_row = view.get("set") if isinstance(view, dict) and isinstance(view.get("set"), dict) else {}
         instruction = next((i for i in (set_row.get("instructions") or []) if isinstance(i, dict)), None) or {}
@@ -5194,8 +5238,13 @@ class Runner:
                       said="%s signed (%s of %s): %s" % (signer.name, approved.json.get("approvalsGiven"), approved.json.get("approvalsRequired"), approved.json.get("status")))
         return record
 
-    def read_until_terminal(self, runner: "Runner", person: Person, set_id: str, station: str, executed: bool) -> Optional[Dict[str, Any]]:
-        """GET /v1/sets/{id} until every instruction is terminal (confirmed, failed, rejected) and the run is settled — a bounded number of reads over a bounded wait; once where nothing was executed."""
+    def read_until_terminal(self, runner: "Runner", person: Person, set_id: str, station: str, executed: bool,
+                            stands: Optional[Callable[[Dict[str, Any]], bool]] = None) -> Optional[Dict[str, Any]]:
+        """
+        GET /v1/sets/{id} until every instruction is terminal (confirmed, failed, rejected) and the run is settled — a bounded number of reads over a bounded wait;
+        once where nothing was executed. `stands` (Spec HRW-3, a payment in bitcoin): an instruction that is sent and stands on its network is read as it stands
+        and not waited for — a Bitcoin payment is called paid about an hour after it is sent.
+        """
         view: Optional[Dict[str, Any]] = None
         reads = LANDING_READS if executed else 1
         for attempt in range(reads):
@@ -5208,6 +5257,8 @@ class Runner:
             set_row = view.get("set") if isinstance(view.get("set"), dict) else {}
             instructions = [i for i in (set_row.get("instructions") or []) if isinstance(i, dict)]
             if all(str(i.get("status")) in T.INSTRUCTION_TERMINAL_STATES for i in instructions) and str(set_row.get("status")) in T.SET_TERMINAL_STATES:
+                return view
+            if stands is not None and instructions and all(stands(i) or str(i.get("status")) in T.INSTRUCTION_TERMINAL_STATES for i in instructions):
                 return view
             if attempt < reads - 1:
                 self.sleep(LANDING_WAIT_SECONDS)
@@ -5246,7 +5297,18 @@ class Runner:
                 body.get("duplicatesAcknowledged") is True or repeat_warnings(review.json) or review.json.get("acknowledgeable")):
             result = "answered; %s" % duplicate_gate_words(review.json, T.PAYMENT_ASSET)
         runner.step(station, review, expected, result, body, author.name)
+        runner.remember_the_delegation(review.json if review.ok else None)
         return review
+
+    def remember_the_delegation(self, payload: Any) -> None:
+        """
+        Spec HRW-3: a wallet's first quote on a network has the access platform delegate it there and charge the gas account for it, and the review's gas gate says
+        so ("the account was delegated at this review on <network> (transaction <hash>)", services/execution.ts). Kept for S10, once a transaction.
+        """
+        evidence = str((gate_of(payload, T.GAS_GATE) or {}).get("evidence") or "")
+        if DELEGATED_AT_REVIEW in evidence:
+            for network, transaction in re.findall(r"([a-z0-9-]+) \(transaction (0x[0-9a-fA-F]+)\)", evidence.split(DELEGATED_AT_REVIEW, 1)[1]):
+                self.facts.setdefault("delegated", {})[transaction] = network
 
     def answer_the_duplicate_screen(self, payload: Optional[Dict[str, Any]], answer: Answer, sent: Dict[str, Any], key: str, station: str,
                                     created_set: Optional[str] = None) -> Dict[str, Any]:
@@ -5383,6 +5445,9 @@ class Runner:
         record["gas_debit"] = detail.get("gasDebit")
         debit = str(detail.get("gasDebitUsdCents", ""))
         record["gas_debit_cents"] = int(debit) if INTEGER_TEXT.match(debit) else None
+        # Spec HRW-3: what the platform reserved for this payment, which bounds what S10 may call the charge of a wallet's first quote (remember_the_delegation)
+        reserved = str(detail.get("reservationUsdCents", ""))
+        record["reserved_cents"] = int(reserved) if INTEGER_TEXT.match(reserved) else None
         if not record.get("tx_hash") and detail.get("txHash"):
             record["tx_hash"] = detail.get("txHash")
         before, after, amount = record.get("balance_before"), record.get("balance_after"), int(record["amount_minor"])
@@ -5638,6 +5703,7 @@ class Runner:
                 record["key"], record["amount"], T.PAYMENT_ASSET, record["payee"], record.get("payee_words") or T.payee_words(), record["expect"], one_off_words, paid_words,
                 record["said"], asked_words, self.road_words(record["key"]), record["tier_words"], self.expectation_words("S7", record)))
             money["payments"].append({"key": record["key"], "amount_minor": record["amount_minor"], "landed": record["landed"], "gas_debit_cents": record.get("gas_debit_cents"),
+                                      "reserved_cents": record.get("reserved_cents"),
                                       "user_op_hash": record.get("user_op_hash"), "tx_hash": record.get("tx_hash")})
             if not record["landed"]:
                 failures += 1
@@ -5995,18 +6061,21 @@ class Runner:
                 said.append("the Solana payee's USDC signal unchanged: solanaUsdcAccount %s (%s)" % (json.dumps(signal) if signal != "absent" else "absent", signal_words))
         return Outcome("S7s-3", FAIL if len(self.findings) > findings_before else PASS, "; ".join(said))
 
-    # -- Bitcoin, held and not paid (Spec T32, 14 November 2026; the estate's Spec AER360-BTC-1 with its two readings) ---------------------------
-    # Eight stations beside S3, S5, S6 and S7, as Spec T29's five stand beside S5, S6 and S7, with the letter b. The contract is the estate's own
-    # specification as the brief carries it whole (aer360_tables.py, BITCOIN_SPEC); the estate's code was not read, so the field names of the two
-    # reads are found by the specification's own words and whatever the specification names without its words is printed, not matched. No station
-    # here writes to the store, presses for a wallet, asks a faucet or sends anything to an address: bitcoin is held and read, never moved.
+    # -- Bitcoin, as AER 360 holds it and sends it (Spec T32, 14 November 2026; taught again by Spec HRW-3, 26 December 2026) -----------------------
+    # Eight stations beside S3, S5, S6 and S7, as Spec T29's five stand beside S5, S6 and S7, with the letter b. Until Spec HRW-3 they held an estate at
+    # Spec AER360-BTC-1, where every payment door refused bitcoin, and were left skipped by name once Spec AER360-BTC-2 reversed that. They are taught the
+    # estate of today from its own code (aer360_tables.py, "Bitcoin, held and sent") and walk BOTH answers of the charter's question:
+    #   a company that holds none (the book's answer): the reading says so, and the payee door, a run's review, an imported file and a run's creation each
+    #     refuse a Bitcoin row in the estate's own sentence; nothing is written and nothing moves.
+    #   a company that holds bitcoin (born by a run with --holds-bitcoin): its addresses and its readings; the owner's own address made a payee and approved
+    #     onto the whitelist; a payment reviewed; and, only where the owner has written a figure in the book, one payment entered, approved and followed.
+    # Which of the two it is, is what the ESTATE answers at S5b-1. No station here asks a faucet, and the harness invents no address that anything is paid to.
     BITCOIN_STATION_IDS = ("S3b", "S5b-1", "S5b-2", "S6b", "S7b-1", "S7b-2", "S7b-3", "S7b-4")
 
     def workspace_realm(self) -> Optional[str]:
         """
         The realm of the workspace as this run has read it — the founder's session (auth.ts answers the workspace with every session), else the
-        workspace view a station kept — or None where neither states one. Spec AER360-BTC-1 §1 reads the held network with the realm of the
-        moment: bitcoin-testnet for a sandbox estate, bitcoin for a live one.
+        workspace view a station kept — or None where neither states one.
         """
         founder = self.people.get(A.FOUNDER)
         session = founder.session if founder is not None and isinstance(founder.session, dict) else {}
@@ -6041,13 +6110,17 @@ class Runner:
                     return question
         return None
 
-    # -- S3b The charter names bitcoin (Spec T32 item 2; Spec AER360-BTC-1 §1 and §7) -----------------------------------------------------------
+    # -- S3b What the charter says of bitcoin -------------------------------------------------------------------------------------------------------
+    def bitcoin_answer(self) -> Any:
+        """What this run answers C9B with: the book's answer, or this workspace's own (--holds-bitcoin)."""
+        qid = A.HOLD_BITCOIN_QUESTION_ID
+        return (self.override_answer("policy", qid, A.POLICY_ANSWERS[qid]) or {}).get("choice")
+
     def station_s3b(self) -> Outcome:
         """
-        The charter read back, and bitcoin found named as the specification's section 1 and section 7 word it: the question as the estate served
-        it (its prompt, its two options, its note), the read-back's line for it and the line beside a Yes, and the compiled charter's heldNetworks
-        and recordedHeldNetworks (`audit_bitcoin_named`). The station makes no call: it reads what S3 read in this run. Where S3 left no read-back,
-        or the Policy Interview did not ask C9B — an estate before catalog version 20 — the station is skipped and says which.
+        What the charter says of bitcoin, held to what this company answered: the question as the estate served it, the read-back's line for it with what stands
+        beside a Yes and the fee scale's own line, and the compiled charter's three fields (`audit_bitcoin_charter`). The station makes no call: it reads what S3
+        read in this run. A charter that stood before this run is held to its own answer, never to the book's: what a company holds is its charter's to say.
         """
         bitcoin = self.facts["bitcoin"]
         readback = self.facts["readback"].get("policy")
@@ -6057,64 +6130,35 @@ class Runner:
         if not lines:
             return Outcome("S3b", SKIPPED, T.BITCOIN_CHARTER_NOT_READ_SENTENCE)
         answered = any(q == qid for q, _, _, _ in self.facts["answers"]["policy"])
-        spoken = any(str(l.get("questionId")) == qid and not l.get("synthetic") for l in lines)
-        if not answered and not spoken:
+        spoken = bitcoin_spoken(lines)
+        if not answered and spoken is None:
             bitcoin["charter_named"] = False
-            return Outcome("S3b", SKIPPED, T.BITCOIN_QUESTION_NOT_ASKED_SENTENCE % (qid, A.HOLD_BITCOIN_PROMPT, A.POLICY_ANSWERS[qid]["choice"]))
-        if not self.bitcoin_is_walked():
-            # Spec T35, the foreman's decision of 13 December 2026: the book answers C9B No, so this charter names no bitcoin and there is nothing of
-            # Spec AER360-BTC-1's naming to hold it to; S10 still holds the compiled charter to carrying no held network (audit_charter)
-            bitcoin["charter_named"] = False
-            return Outcome("S3b", SKIPPED, T.BITCOIN_ANSWERED_NO_SENTENCE % (qid, self.bitcoin_answer()))
+            return Outcome("S3b", SKIPPED, T.BITCOIN_QUESTION_NOT_ASKED_SENTENCE % (qid, A.HOLD_BITCOIN_PROMPT))
+        # what was answered in this run, which may be the answer on record given again (what_the_company_holds); else what the charter that stood says
+        given = str(next((v.get("choice") for q, v, _, _ in reversed(self.facts["answers"]["policy"]) if q == qid), spoken))
         charter = self.facts["charter"].get("policy")
         charter = charter if isinstance(charter, dict) and charter else None
-        if charter is not None and isinstance(charter.get("realm"), str) and charter.get("realm"):
-            sandbox = charter["realm"] == A.SANDBOX_REALM
-        else:
-            sandbox = is_sandbox_read_back(readback.get("realm"), lines)
-        found, said, named = audit_bitcoin_named(lines, charter, sandbox, self.served_question("S3", qid))
+        found, said, named = audit_bitcoin_charter(lines, charter, given, self.served_question("S3", qid))
+        if given != self.bitcoin_answer():
+            said.append(T.BITCOIN_STANDS_OTHERWISE_SENTENCE % (qid, given, self.bitcoin_answer()))
         for f in found:
             self.finding("S3b", f["probe"], f["sent"], None, f["expected"], f["said"])
         bitcoin["charter_named"] = named
         return Outcome("S3b", FAIL if found else PASS, "; ".join(said))
 
-    # -- Spec T35: the Bitcoin stations wait for a spec of their own ------------------------------------------------------------------------------
-    def bitcoin_answer(self) -> Any:
-        """What this run answers C9B with: the book's answer, or this workspace's own where a test or a later spec gives it one (override_answer)."""
-        qid = A.HOLD_BITCOIN_QUESTION_ID
-        return (self.override_answer("policy", qid, A.POLICY_ANSWERS[qid]) or {}).get("choice")
-
-    def bitcoin_is_walked(self) -> bool:
-        """
-        Spec T35 (the foreman's decision of 13 December 2026, which the owner may overrule): the Bitcoin stations walk only where the harness itself
-        answers C9B Yes. They were taught to the estate's Spec AER360-BTC-1 (Spec T32), and the estate's Spec AER360-BTC-2 has since reversed what
-        they expect — the payee door, a run's review and its creation admit a Bitcoin row for an estate that holds bitcoin, every estate holds on
-        the Bitcoin network itself whatever its realm, and the main network's row is open — and that specification is not among the reference
-        files. So the book answers No; and whatever an estate answers of its own holding, the stations taught to the older specification judge
-        nothing and offer no Bitcoin row to any door until a spec re-teaches them. A double of an estate at Spec AER360-BTC-1 is walked by
-        giving the runner the Yes (answer_overrides), which is how the tests of Spec T32 keep the record of that teaching.
-        """
-        return self.bitcoin_answer() == A.HOLD_BITCOIN_YES
-
-    # -- S5b-1 Bitcoin address (Spec T32 item 3; Spec AER360-BTC-1 §3, §6 and Finding 8) --------------------------------------------------------
+    # -- S5b-1 The Bitcoin address -------------------------------------------------------------------------------------------------------------------
     def skip_the_bitcoin_stations(self, station: str, why: str) -> None:
-        """
-        Spec T32 item 6: the estate answered that it does not hold bitcoin, or that the Bitcoin road is closed on this deployment, so the Bitcoin
-        stations after `station` stop with one sentence that says which — and are reported skipped, never passed. The first answer stands.
-        """
+        """The estate said nothing the stations after `station` could walk on, so they stop with one sentence that says which, reported skipped and never passed. The first answer stands."""
         bitcoin = self.facts["bitcoin"]
         if not bitcoin["skipped"]:
             bitcoin.update(skipped=why, skipped_at=station)
 
     def judge_bitcoin_road_refusal(self, station: str, answer: Answer) -> str:
         """
-        One of the Bitcoin road's three refusals of a read, told apart as the specification tells them apart ("The refusals"; Findings 1 and 3 of
-        the reading of 12 November 2026): BITCOIN_ROAD_CLOSED, 503, a deployment fault naming BITCOIN_SOURCES; BITCOIN_SOURCES_DISAGREE, 503, a
-        stop — in its latched form, whose sentence the specification gives with the stop's own read, tips and bound, and whose detail holds
-        network, read, tips and lagBlocks and no other key and nothing of any wallet, or in its met form, the stop's own sentence for the one
-        caller whose read met the difference, of which the specification gives the sense and not the words; BITCOIN_READS_LIMITED, 429, saying
-        the figure and how long to wait. Returns the words for the station's line; whatever differs from the specification is a finding that
-        names both.
+        One of the Bitcoin road's three refusals of a read, told apart: BITCOIN_ROAD_CLOSED, 503, a deployment fault naming BITCOIN_SOURCES;
+        BITCOIN_SOURCES_DISAGREE, 503, a stop — in its latched form, with the stop's own read, tips and bound, whose detail holds four keys and nothing of any
+        wallet, or in its met form, the sentence for the one caller whose read met the difference; BITCOIN_READS_LIMITED, 429, saying the figure and how long
+        to wait. Returns the words for the station's line; whatever differs is a finding that names both.
         """
         refusal = answer.refusal or {}
         code = str(refusal.get("code"))
@@ -6122,13 +6166,13 @@ class Runner:
         detail = refusal.get("detail") if isinstance(refusal.get("detail"), dict) else {}
         status = T.BITCOIN_REFUSAL_STATUSES.get(code)
         if status is not None and answer.status != status:
-            self.finding(station, "%s answered under another status" % code, None, answer, "the specification: %s is answered HTTP %d" % (code, status),
+            self.finding(station, "%s answered under another status" % code, None, answer, "%s is answered HTTP %d (server/http.ts)" % (code, status),
                          "the estate answered HTTP %d" % answer.status)
         told = "%s, %d — \"%s\"" % (code, answer.status, message)
         if code == T.BITCOIN_ROAD_CLOSED:
             if T.BITCOIN_SOURCES_SETTING not in answer.text:
                 self.finding(station, "a closed Bitcoin road that does not name its setting", None, answer,
-                             "the specification (§4): a closed road refuses %s naming %s" % (T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_SETTING),
+                             "a closed road refuses %s naming %s" % (T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_SETTING),
                              "the estate says \"%s\" and names no %s" % (message, T.BITCOIN_SOURCES_SETTING))
             return ("the estate's refusal as expected: %s — the Bitcoin road is closed on this deployment, a deployment fault and no judgment of the "
                     "wallet; nothing was read" % told)
@@ -6137,155 +6181,114 @@ class Runner:
                 keys = sorted(str(k) for k in detail)
                 if keys != sorted(T.BITCOIN_LATCHED_DETAIL_KEYS):
                     self.finding(station, "the latched stop's detail", None, answer,
-                                 "the specification (Finding 1): the latched refusal's detail holds %s and no other key" % ", ".join(T.BITCOIN_LATCHED_DETAIL_KEYS),
+                                 "the latched refusal's detail holds %s and no other key" % ", ".join(T.BITCOIN_LATCHED_DETAIL_KEYS),
                                  "the estate's detail holds %s" % (", ".join(keys) or "no key"))
                 shown = T.bitcoin_addresses_in(refusal)
                 if shown:
                     self.finding(station, "the latched stop names an address", None, answer,
-                                 "the specification (Finding 1): the latched refusal carries the network, the read, the two tips and the bound, and nothing of any wallet",
+                                 "the latched refusal carries the network, the read, the two tips and the bound, and nothing of any wallet",
                                  "the estate's refusal carries %s" % ", ".join(shown))
                 form = "the latched form, told to every read after the one that met the difference: the network, the read, the tips and the bound, and nothing of any wallet"
             else:
-                form = ("the met form, the stop's own sentence for the caller whose read met the difference — the specification gives its sense (the read, "
-                        "what each source answered, the tips) and not its words, so it is printed and not matched")
+                form = "the met form, the stop's own sentence for the caller whose read met the difference, printed and not matched"
             return "the estate's refusal as expected: %s — the sources did not answer alike and the Bitcoin road is stopped (%s); nothing was read" % (told, form)
         if code == T.BITCOIN_READS_LIMITED:
             if not any(ch.isdigit() for ch in message):
                 self.finding(station, "a limit that names no figure", None, answer,
-                             "the specification (Finding 3): %s says the figure and how long to wait" % T.BITCOIN_READS_LIMITED, "the estate says \"%s\"" % message)
+                             "%s says the figure and how long to wait" % T.BITCOIN_READS_LIMITED, "the estate says \"%s\"" % message)
             return "the estate's refusal as expected: %s — the readings of this caller are limited, and nothing was read" % told
         return "refused: %s" % answer.sentence()
 
     def read_bitcoin_standing(self, station: str, who: Person) -> Dict[str, Any]:
         """
-        GET /v1/aer360/bitcoin, as the founder's Wallets screen reads it with the page (Spec AER360-BTC-1 §6; it reads no chain): whether the
-        estate holds bitcoin and, where it does, each wallet in the reader's sight with its address or the sentence for its absence — held to
-        the specification, and kept in facts["bitcoin"] for the stations after. The kinds of answer: `absent` (no such road: an estate before
-        Spec AER360-BTC-1) and `not_held` (held false), each of which skips the Bitcoin stations after; `closed_road` (BITCOIN_ROAD_CLOSED),
-        which skips them too; `stopped` and `limited`, the road's other two refusals; `row_closed` (held true, open false, no wallets and the
-        one sentence — the main network's row, Finding 8); `wallets` (held true, each wallet judged); and `unread`, an answer that says none of
-        these, which is a finding. The address is found in a wallet's entry by its form and the sentence by being one, since the specification
-        names neither field; nothing is invented.
+        GET /v1/aer360/bitcoin, as the founder's Wallets screen reads it with the page (it reads no chain): whether the estate holds bitcoin and, where it does,
+        each wallet in the reader's sight with its address or the sentence for its absence — kept in facts["bitcoin"] for the stations after. The kinds of
+        answer: `not_held` (held false: nothing else is said, and no address shown), `wallets` (held true, open, on the Bitcoin network, with the two sentences
+        that say what bitcoin is for here and that it can be sent), `limited`, and `unread`, an answer that says none of these, which is a finding and skips
+        the stations after it. What the estate answers is held to what its own charter says (S3b).
         """
         bitcoin = self.facts["bitcoin"]
-        realm = self.workspace_realm()
-        network = T.bitcoin_network_for_realm(realm)
-        prefix = T.BITCOIN_ADDRESS_PREFIXES[network]
+        named = bitcoin.get("charter_named")
         answer = self.request(who, "GET", T.BITCOIN_LIST_ROUTE, None, station, retry=False)
         body = answer.json if isinstance(answer.json, dict) else None
-        code = (answer.refusal or {}).get("code")
         kind = "unread"
         held: Optional[bool] = None
         opened: Any = None
         wallets: List[Dict[str, Any]] = []
         said: List[str] = []
-        if self.route_not_found(answer):
-            kind = "absent"
-            said.append(T.BITCOIN_NOT_KNOWN_WORDS % (T.BITCOIN_LIST_ROUTE, answer.sentence()))
-            self.skip_the_bitcoin_stations(station, said[0])
-        elif code in (T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED):
-            kind = {T.BITCOIN_ROAD_CLOSED: "closed_road", T.BITCOIN_SOURCES_DISAGREE: "stopped", T.BITCOIN_READS_LIMITED: "limited"}[code]
+        prefix = T.BITCOIN_ADDRESS_PREFIXES[T.BITCOIN_CHAIN]
+
+        def differ(probe: str, expected: str, got: str) -> None:
+            self.finding(station, probe, None, answer, expected, got)
+
+        if (answer.refusal or {}).get("code") == T.BITCOIN_READS_LIMITED:
+            kind = "limited"
             said.append(self.judge_bitcoin_road_refusal(station, answer))
-            if kind == "closed_road":
-                self.skip_the_bitcoin_stations(station, T.BITCOIN_ROAD_CLOSED_WORDS % answer.sentence())
         elif not answer.ok or body is None or not isinstance(body.get("held"), bool):
-            unanswered = not answer.ok or body is None
-            heard = answer.sentence() if unanswered else "the answer carries held %s among the keys %s" % (
-                json.dumps((body or {}).get("held")), ", ".join(sorted(str(k) for k in (body or {}))) or "none")
+            heard = answer.sentence() if not answer.ok or body is None else "the answer carries held %s among the keys %s" % (
+                json.dumps(body.get("held")), ", ".join(sorted(str(k) for k in body)) or "none")
             said.append("the estate did not answer whether it holds bitcoin: %s" % heard)
-            self.finding(station, "whether the estate holds bitcoin", None, answer,
-                         "the specification (§6): GET %s answers whether the estate holds bitcoin — held true or false" % T.BITCOIN_LIST_ROUTE, heard)
+            differ("whether the estate holds bitcoin", "GET %s answers whether the estate holds bitcoin — held true or false" % T.BITCOIN_LIST_ROUTE, heard)
+            self.skip_the_bitcoin_stations(station, said[0])
         elif body["held"] is False:
-            kind, held = "not_held", False
+            kind, held, opened = "not_held", False, body.get("open")
             said.append(T.BITCOIN_NOT_HELD_WORDS % T.BITCOIN_LIST_ROUTE)
             shown = T.bitcoin_addresses_in(body)
-            if shown:
-                self.finding(station, "an address shown by an estate that holds no bitcoin", None, answer,
-                             "the specification (§3): the address is shown only on an estate whose charter says the company holds bitcoin",
-                             "the estate answers held false and shows %s" % ", ".join(shown))
-            if bitcoin.get("charter_named") is True:
-                self.finding(station, "the charter names bitcoin and the estate answers that it holds none", None, answer,
-                             "the specification (§1, the one reader): held is read from the newest written Policy Interview's charter, and this run's compiled "
-                             "charter carries %s" % T.HELD_NETWORKS_FIELD, "the estate answers held false")
-            self.skip_the_bitcoin_stations(station, said[0])
-        elif not self.bitcoin_is_walked():
-            # Spec T35: the estate answers that it holds bitcoin though the harness answers C9B No — a holding that is not this book's doing. The stations
-            # were taught to Spec AER360-BTC-1 and judge nothing of an estate after Spec AER360-BTC-2: nothing is held to the older specification, and
-            # no Bitcoin row is offered to any door
-            kind, held = "held_not_walked", True
-            said.append(T.BITCOIN_HELD_NOT_WALKED_WORDS % T.BITCOIN_LIST_ROUTE)
-            self.skip_the_bitcoin_stations(station, said[0])
+            spoken = T.sentences_in(body)
+            if shown or body.get("wallets") or spoken or opened is not False:
+                differ("an estate that holds no bitcoin says more than that", "held false, open false, and nothing else said: no wallet, no address, no sentence",
+                       "the estate answers open %s, %s wallet(s), %s, and says %s" % (json.dumps(opened), len(body.get("wallets") or []), ", ".join(shown) or "no address", " | ".join(spoken) or "nothing"))
+            if named is True:
+                differ("the charter names bitcoin and the estate answers that it holds none",
+                       "held is read from the newest written Policy Interview's charter, and this run's compiled charter carries %s" % T.HELD_NETWORKS_FIELD, "the estate answers held false")
         else:
-            held = True
-            opened = body.get("open")
+            kind, held, opened = "wallets", True, body.get("open")
             listed = [w for w in body["wallets"] if isinstance(w, dict)] if isinstance(body.get("wallets"), list) else []
-            if opened is False:
-                kind = "row_closed"
-                in_the_words = matches_sentence(T.BITCOIN_ADDRESS_OPENS_LATER_SENTENCE, answer.text)
-                if not in_the_words:
-                    self.finding(station, "the closed row's sentence", None, answer,
-                                 "the specification (Finding 8, BITCOIN_ADDRESS_OPENS_LATER_SENTENCE): \"%s\"" % T.BITCOIN_ADDRESS_OPENS_LATER_SENTENCE,
-                                 "the estate says: %s" % (" | ".join(T.sentences_in(body)) or "no sentence at all"))
-                shown = T.bitcoin_addresses_in(body)
-                if listed or shown:
-                    self.finding(station, "a closed row that shows a wallet or an address", None, answer,
-                                 "the specification (Finding 8): held true, open false and no wallets — no address is derived for, or shown to, any estate while "
-                                 "the row is closed", "the estate lists %d wallet(s) and shows %s" % (len(listed), ", ".join(shown) or "no address"))
-                if network != T.BITCOIN_CHAIN:
-                    self.finding(station, "a closed row on a sandbox estate", None, answer,
-                                 "the specification (Finding 8): the main network's row alone is closed, and a sandbox estate sees its %s test network address" % prefix,
-                                 "this estate's realm is %s and the estate answers open false" % (realm or "not stated"))
-                if in_the_words:
-                    said.append("held true, open false and no address: the main network's row is closed until moving bitcoin out is built, and the estate says so "
-                                "in the specification's sentence — \"%s\"" % T.BITCOIN_ADDRESS_OPENS_LATER_SENTENCE)
-                else:
-                    said.append("held true and open false, in other words than the specification's: %s" % (" | ".join(T.sentences_in(body)) or "no sentence at all"))
+            if named is False:
+                differ("the charter names no bitcoin and the estate answers that it holds some", "held read from the charter, whose answer to %s is No" % A.HOLD_BITCOIN_QUESTION_ID, "the estate answers held true")
+            if opened is not True or body.get("network") != T.BITCOIN_CHAIN:
+                differ("the row the estate holds on", "open true, on %s, for every estate whatever its realm (Spec AER360-BTC-2)" % T.BITCOIN_CHAIN,
+                       "the estate answers open %s on %s%s" % (json.dumps(opened), body.get("network"), (" and says \"%s\"" % body.get("waitingSentence")) if body.get("waitingSentence") else ""))
+            if body.get("purposeSentence") != T.BITCOIN_PURPOSE_SENTENCE:
+                differ("what bitcoin is for here", "\"%s\"" % T.BITCOIN_PURPOSE_SENTENCE, "the estate says %r" % (body.get("purposeSentence"),))
+            moving = str(body.get("movingSentence") or "")
+            if moving == T.BITCOIN_MOVING_SENTENCE:
+                bitcoin["gate_closed"] = None
+            elif moving.startswith(T.BITCOIN_NOT_YET_PAID_OUT_LEAD):
+                bitcoin["gate_closed"] = moving
+                said.append("the estate says that its gate has closed the road for everybody: \"%s\"%s" % (moving, (" — the gate's own words: \"%s\"" % body.get("gateSaid")) if body.get("gateSaid") else ""))
             else:
-                kind = "wallets"
-                if network == T.BITCOIN_CHAIN:
-                    self.finding(station, "the main network's row answered open", None, answer,
-                                 "the specification (Finding 8): BITCOIN_MAIN_NETWORK_OPEN is false until brief AER360-BTC-2, so a live estate that said Yes is "
-                                 "answered held true, open false, no wallets and one sentence",
-                                 "this estate's realm is %s and the estate answers open %s with %d wallet(s)" % (realm or "not stated", json.dumps(opened), len(listed)))
-                said.append("held true%s on %s (the realm is %s): %d wallet(s) in the founder's sight" % (
-                    "" if opened is None else ", open %s" % json.dumps(opened), network, realm or "not stated, so the row is taken as the main network's", len(listed)))
-                for entry in listed:
-                    shown = T.bitcoin_addresses_in(entry)
-                    sentences = T.sentences_in(entry)
-                    wallet = {"walletId": entry.get("walletId") or entry.get("id"),
-                              "label": str(entry.get("walletNumber") or entry.get("name") or entry.get("walletId") or entry.get("id") or "unnumbered"),
-                              "address": shown[0] if shown else None, "fault": None, "sentence": sentences[0] if sentences else None}
-                    if wallet["address"] is not None:
-                        wallet["fault"] = T.bitcoin_address_fault(wallet["address"], network)
-                        if wallet["fault"]:
-                            self.finding(station, "the address shown for wallet %s is not of the form of %s" % (wallet["label"], network), None, answer,
-                                         "the specification (§3): the native SegWit address of the wallet's key, %s… on %s, the row of this estate's realm" % (prefix, network),
-                                         "the estate shows %r: %s" % (wallet["address"], wallet["fault"]))
-                            said.append("wallet %s shows %s — not of the form of %s: %s" % (wallet["label"], wallet["address"], network, wallet["fault"]))
-                        else:
-                            said.append("wallet %s shows %s, of the form of %s (%s…)" % (wallet["label"], wallet["address"], network, prefix))
-                    elif wallet["sentence"] is not None:
-                        said.append("wallet %s shows no address and says why: \"%s\"" % (wallet["label"], wallet["sentence"]))
+                differ("whether bitcoin can be sent from here", "\"%s\", or, where the signing gate has closed the road, a sentence that begins \"%s\"" % (T.BITCOIN_MOVING_SENTENCE, T.BITCOIN_NOT_YET_PAID_OUT_LEAD),
+                       "the estate says %r" % (body.get("movingSentence"),))
+            said.append("held true, open %s on %s: %d wallet(s) in the founder's sight" % (json.dumps(opened), body.get("network"), len(listed)))
+            for entry in listed:
+                wallet = {"walletId": entry.get("walletId"), "label": str(entry.get("walletNumber") or entry.get("name") or entry.get("walletId") or "unnumbered"),
+                          "address": entry.get("address"), "fault": None, "sentence": entry.get("absence")}
+                if wallet["address"] is not None:
+                    wallet["fault"] = T.bitcoin_address_fault(wallet["address"], T.BITCOIN_CHAIN)
+                    if wallet["fault"]:
+                        differ("the address shown for wallet %s is not of the form of %s" % (wallet["label"], T.BITCOIN_CHAIN),
+                               "the native SegWit address of the wallet's key, %s… on %s" % (prefix, T.BITCOIN_CHAIN), "the estate shows %r: %s" % (wallet["address"], wallet["fault"]))
+                        said.append("wallet %s shows %s — not of the form of %s: %s" % (wallet["label"], wallet["address"], T.BITCOIN_CHAIN, wallet["fault"]))
                     else:
-                        self.finding(station, "wallet %s is shown with neither an address nor a sentence" % wallet["label"], None, answer,
-                                     "the specification (§6): each wallet in the reader's sight with its address or the sentence for its absence",
-                                     "the wallet's entry carries the keys %s" % (", ".join(sorted(str(k) for k in entry)) or "none"))
-                        said.append("wallet %s shows neither an address nor a sentence" % wallet["label"])
-                    wallets.append(wallet)
-        expected = ("whether the estate holds bitcoin and, where it does, each wallet in the founder's sight with its address or the sentence for its absence "
-                    "(%s, §6): held true with each address of the form of %s (%s…), the row of this estate's realm (%s); held true, open false, no wallets and "
-                    "the one sentence where the main network's row is closed (Finding 8); held false, or no such road, and the Bitcoin stations after are "
-                    "skipped by name; %s (503) where the road is closed on this deployment, and they are skipped as well" % (
-                        T.BITCOIN_SPEC, network, prefix, realm or "not stated", T.BITCOIN_ROAD_CLOSED))
-        bitcoin.update(read=True, kind=kind, held=held, open=opened, network=network, wallets=wallets, said="; ".join(said))
+                        said.append("wallet %s shows %s" % (wallet["label"], wallet["address"]))
+                elif isinstance(wallet["sentence"], str) and wallet["sentence"].strip():
+                    said.append("wallet %s shows no address and says why: \"%s\"" % (wallet["label"], wallet["sentence"]))
+                else:
+                    differ("wallet %s is shown with neither an address nor a sentence" % wallet["label"], "each wallet in the reader's sight with its address or the sentence for its absence",
+                           "the wallet's entry carries the keys %s" % (", ".join(sorted(str(k) for k in entry)) or "none"))
+                    said.append("wallet %s shows neither an address nor a sentence" % wallet["label"])
+                wallets.append(wallet)
+        expected = ("whether the estate holds bitcoin (%s): held false and nothing else said, for a company whose charter answers No; held true, open, on %s, with each wallet's "
+                    "address (%s…) or the sentence for its absence, for one whose charter answers Yes" % (T.BITCOIN_SPEC, T.BITCOIN_CHAIN, prefix))
+        bitcoin.update(read=True, kind=kind, held=held, open=opened, wallets=wallets, said="; ".join(said))
         self.step(station, answer, expected, bitcoin["said"] or answer.sentence(), None, who.name)
         return bitcoin
 
     def bitcoin_prologue(self, station: str) -> Optional[Outcome]:
         """
-        What every Bitcoin station after S5b-1 does first: the estate's standing read where this run has not read it (a run resumed past S5b-1),
-        once; then, where the estate answered that it does not hold bitcoin or that the road is closed on this deployment, the station's skip, in
-        the one sentence that says which (Spec T32 item 6). None where the station is to walk.
+        What every Bitcoin station after S5b-1 does first: the estate's standing read where this run has not read it (a run resumed past S5b-1), once; then,
+        where the estate's answer could not be walked on, the station's skip, in the one sentence that says why. None where the station is to walk.
         """
         before = len(self.findings)
         bitcoin = self.facts["bitcoin"]
@@ -6301,105 +6304,92 @@ class Runner:
         bitcoin = self.read_bitcoin_standing("S5b-1", founder)
         failed = len(self.findings) > before
         kind, words = bitcoin["kind"], str(bitcoin["said"])
-        if kind in ("absent", "not_held", "held_not_walked"):
-            return Outcome("S5b-1", FAIL if failed else SKIPPED, "%s; the Bitcoin stations after it are skipped with it, counted as skipped and never as passed" % (
-                T.BITCOIN_STATIONS_SKIPPED_SENTENCE % (bitcoin["skipped_at"], bitcoin["skipped"])))
-        if kind == "closed_road":
-            return Outcome("S5b-1", FAIL if failed else PASS, "%s; no address was shown, and the Bitcoin stations after this one are skipped by name" % words)
-        if kind in ("stopped", "limited"):
-            return Outcome("S5b-1", FAIL if failed else PASS, "%s; no address was shown in this run" % words)
-        if kind == "row_closed":
-            self.note("S5b-1", T.BITCOIN_NO_ADDRESS_FOR_A_PERSON_LINE % T.BITCOIN_ROW_CLOSED_WORDS)
-            return Outcome("S5b-1", FAIL if failed else PASS, "the estate's sentence as expected: %s" % words)
         if kind == "wallets":
             shown = [w for w in bitcoin["wallets"] if w.get("address") and not w.get("fault")]
             for wallet in shown:
-                self.note("S5b-1", T.BITCOIN_ADDRESS_FOR_A_PERSON_LINE % (wallet["label"], wallet["address"], bitcoin["network"]))
+                self.note("S5b-1", T.BITCOIN_ADDRESS_FOR_A_PERSON_LINE % (wallet["label"], wallet["address"]))
             if not shown:
-                self.note("S5b-1", T.BITCOIN_NO_ADDRESS_FOR_A_PERSON_LINE % "no wallet in the founder's sight shows an address of the estate's row")
-            return Outcome("S5b-1", FAIL if failed else PASS, words)
-        return Outcome("S5b-1", FAIL, words)
+                self.note("S5b-1", T.BITCOIN_NO_ADDRESS_FOR_A_PERSON_LINE % "no wallet in the founder's sight shows a Bitcoin address")
+        if kind == "limited":
+            words += "; no address was shown in this run"
+        return Outcome("S5b-1", FAIL if failed or kind == "unread" else PASS, words)
 
-    # -- S5b-2 Bitcoin reading (Spec T32 item 4; Spec AER360-BTC-1 §4 to §6 and its two readings) ------------------------------------------------
+    # -- S5b-2 The Bitcoin reading --------------------------------------------------------------------------------------------------------------------
     def read_bitcoin_wallet(self, station: str, who: Person, wallet: Dict[str, Any]) -> Dict[str, Any]:
         """
-        One wallet's reading, as the founder's "Read this wallet's bitcoin" asks it: GET /v1/aer360/bitcoin/wallets/:walletId, once, never retried
-        (a press is one reading). The answer is told apart as the specification tells it apart: a reading (it carries historyWhole, the one field
-        the specification names on it); a silence (it answers `silent`, with its sentence, and bitcoinTipsApartSentence where the cause is
-        'tips_apart') — reported as a silence, never a pass; the road's three refusals (`judge_bitcoin_road_refusal`); or an answer with a
-        sentence and no reading, for a wallet that shows no address. Returns {kind, words, sentence}; a difference from the specification is a
-        finding that names both.
+        One wallet's reading, as the founder's "Read this wallet's bitcoin" asks it: GET /v1/aer360/bitcoin/wallets/:walletId, once, never retried (a press is
+        one reading). By its state (shared/bitcoinheld.ts): `read` — of the address the list showed, "as of" one block both sources hold, the balance in both
+        columns or in neither with the sentence that says why, and whether the history is whole; `silent`, reported as a silence and never a pass; `no_address`
+        and `not_held`, each its own sentence; or one of the road's three refusals. Returns {kind, words, sentence, sats}; a difference is a finding.
         """
         label = str(wallet.get("label"))
         answer = self.request(who, "GET", T.BITCOIN_WALLET_ROUTE % wallet.get("walletId"), None, station, retry=False)
         body = answer.json if isinstance(answer.json, dict) else None
         code = (answer.refusal or {}).get("code")
-        expected = ("the wallet's reading (%s, §4 to §6): %s true or false and the reading of the address the list showed, two sources or more where the answer "
-                    "names them; or %s, %s (503) or %s (429), each the estate's refusal as expected; or a silence (%s), reported as a silence and never as a pass" % (
-                        T.BITCOIN_SPEC, T.BITCOIN_HISTORY_WHOLE_FIELD, T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED, T.BITCOIN_STATE_SILENT))
+        expected = ("the wallet's reading (%s): %s true or false, the address the list showed, as of one block both sources hold, the balance in both columns; or %s, %s (503) or "
+                    "%s (429), each the estate's refusal as expected; or a silence (%s), reported as a silence and never as a pass; and, of an estate that holds none, %s in "
+                    "its own sentence" % (T.BITCOIN_SPEC, T.BITCOIN_HISTORY_WHOLE_FIELD, T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED,
+                                          T.BITCOIN_STATE_SILENT, T.BITCOIN_STATE_NOT_HELD))
         sentence = answer.sentence()
+        sats: Optional[int] = None
+
+        def differ(probe: str, want: str, got: str) -> None:
+            self.finding(station, "%s, for wallet %s" % (probe, label), None, answer, want, got)
+
+        state = str((body or {}).get("state") or "")
         if code in (T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED):
             kind = {T.BITCOIN_ROAD_CLOSED: "closed_road", T.BITCOIN_SOURCES_DISAGREE: "stopped", T.BITCOIN_READS_LIMITED: "limited"}[code]
             words = "wallet %s: %s" % (label, self.judge_bitcoin_road_refusal(station, answer))
-        elif not answer.ok or body is None:
+        elif not answer.ok or body is None or state not in (T.BITCOIN_STATE_READ, T.BITCOIN_STATE_SILENT, T.BITCOIN_STATE_NO_ADDRESS, T.BITCOIN_STATE_NOT_HELD):
             kind = "unread"
-            words = "wallet %s: the estate answered %s, which is neither a reading, a silence nor one of the road's refusals" % (label, answer.sentence())
-            self.finding(station, "the reading of wallet %s" % label, None, answer, expected, answer.sentence())
+            heard = answer.sentence() if not answer.ok or body is None else "state %r among the keys %s" % (body.get("state"), ", ".join(sorted(str(k) for k in body)))
+            words = "wallet %s: the estate answered %s, which is neither a reading, a silence nor one of the road's refusals" % (label, heard)
+            differ("the reading", expected, heard)
+        elif state == T.BITCOIN_STATE_READ:
+            kind = "reading"
+            as_of = body.get("asOf") if isinstance(body.get("asOf"), dict) else {}
+            whole = body.get(T.BITCOIN_HISTORY_WHOLE_FIELD)
+            balance = body.get("balance") if isinstance(body.get("balance"), dict) else None
+            translated = body.get("translated") if isinstance(body.get("translated"), dict) else None
+            untranslated = body.get("untranslated")
+            if body.get("address") != wallet.get("address"):
+                differ("the reading is of another address", "the address the list showed, %s" % wallet.get("address"), "the reading names %s" % body.get("address"))
+            if not isinstance(whole, bool):
+                differ(T.BITCOIN_HISTORY_WHOLE_FIELD, "true, or false where the history is longer than one reading takes", "the reading carries %s" % json.dumps(whole, ensure_ascii=False))
+            if not matches_sentence(T.BITCOIN_AS_OF_SENTENCE, str(as_of.get("sentence") or "")) or not as_of.get("blockHeight") or not as_of.get("blockHash"):
+                differ("the block the reading is true at", "one block by its height and its hash, and \"%s\"" % T.BITCOIN_AS_OF_SENTENCE, "the reading carries asOf %s" % json.dumps(as_of, ensure_ascii=False)[:300])
+            if (balance is None) != (translated is None) or (balance is None) != bool(untranslated):
+                differ("the two columns", "the balance in bitcoin and in the company's own currency together, or neither with the sentence that says why",
+                       "balance %s, translated %s, untranslated %r" % (json.dumps(balance), json.dumps(translated), untranslated))
+            text = str((balance or {}).get("amountSats") or "")
+            sats = int(text) if INTEGER_TEXT.match(text) else None
+            words = "wallet %s: a reading — %s: %s, %s %s, %d movement(s) shown" % (
+                label, as_of.get("sentence"), ("%s held" % balance.get("said")) if balance else "no balance shown (%s)" % untranslated, T.BITCOIN_HISTORY_WHOLE_FIELD, json.dumps(whole), len(body.get("movements") or []))
+        elif state == T.BITCOIN_STATE_SILENT:
+            kind, sentence = "silent", str(body.get("sentence") or "")
+            if not sentence:
+                differ("a silence with no sentence", "a silent source is an answer with a sentence, the silence in its own sentence", "the estate answered silent and said no sentence")
+            if body.get("cause") == T.BITCOIN_CAUSE_TIPS_APART and sentence != T.BITCOIN_TIPS_APART_SENTENCE:
+                differ("the silence of tips that stood apart", "\"%s\"" % T.BITCOIN_TIPS_APART_SENTENCE, "the estate says \"%s\"" % sentence)
+            words = "wallet %s: %s" % (label, T.BITCOIN_SILENCE_WORDS % (("\"%s\"" % sentence) if sentence else "the estate answered silent and said no sentence"))
+        elif state == T.BITCOIN_STATE_NOT_HELD:
+            kind, sentence = "not_held", str(body.get("sentence") or "")
+            words = "wallet %s: the estate holds none and says so — \"%s\"" % (label, sentence)
+            if self.facts["bitcoin"]["held"]:
+                differ("the reading says that the estate holds none", "a reading of the address the list showed", "\"%s\"" % sentence)
+            elif sentence != T.BITCOIN_NOT_HELD_READING_SENTENCE:
+                differ("the sentence of an estate that holds none", "\"%s\"" % T.BITCOIN_NOT_HELD_READING_SENTENCE, "the estate says \"%s\"" % sentence)
         else:
-            strings = T.deep_strings(body)
-            sentences = T.sentences_in(body)
-            sentence = " ".join(sentences)
-            whole = T.deep_find(body, T.BITCOIN_HISTORY_WHOLE_FIELD)
-            if T.BITCOIN_STATE_SILENT in strings:
-                kind = "silent"
-                cause = T.deep_find(body, "cause")
-                if not sentences:
-                    self.finding(station, "a silence with no sentence for wallet %s" % label, None, answer,
-                                 "the specification (§4, §6): a silent source is an answer with a sentence, the silence in its own sentence", "the estate answered silent and said no sentence")
-                if cause == T.BITCOIN_CAUSE_TIPS_APART and not matches_sentence(T.BITCOIN_TIPS_APART_SENTENCE, answer.text):
-                    self.finding(station, "the silence of tips that stood apart, for wallet %s" % label, None, answer,
-                                 "the specification (the reading of 13 November, bitcoinTipsApartSentence): \"%s\"" % T.BITCOIN_TIPS_APART_SENTENCE,
-                                 "the estate says: %s" % (sentence or "no sentence at all"))
-                words = "wallet %s: %s%s" % (label, T.BITCOIN_SILENCE_WORDS % (("\"%s\"" % sentence) if sentence else "the estate answered silent and said no sentence"),
-                                             (" (cause %s)" % cause) if cause else "")
-            elif T.BITCOIN_STATE_ROW_CLOSED in strings:
-                kind = "row_closed"
-                words = "wallet %s: the reading answered %s — \"%s\"" % (label, T.BITCOIN_STATE_ROW_CLOSED, sentence)
-                self.finding(station, "a reading that answers a closed row for wallet %s" % label, None, answer,
-                             "the specification (Finding 8): %s is the reading of a closed row, and the list answered this estate an open one" % T.BITCOIN_STATE_ROW_CLOSED,
-                             "the list showed wallet %s and its reading answers %s" % (label, T.BITCOIN_STATE_ROW_CLOSED))
-            elif whole is not None:
-                kind = "reading"
-                if not isinstance(whole, bool):
-                    self.finding(station, "%s of wallet %s's reading" % (T.BITCOIN_HISTORY_WHOLE_FIELD, label), None, answer,
-                                 "the specification (the reading of 13 November): %s true, or false where the history is longer than the bound" % T.BITCOIN_HISTORY_WHOLE_FIELD,
-                                 "the reading carries %s %s" % (T.BITCOIN_HISTORY_WHOLE_FIELD, json.dumps(whole, ensure_ascii=False)))
-                sources = T.bitcoin_sources_named(body)
-                if sources is not None and sources < 2:
-                    self.finding(station, "the sources of wallet %s's reading" % label, None, answer,
-                                 "the specification (§4): every read is asked of every source the setting names, and a network is open only where two different hosts are named",
-                                 "the reading names %d source(s)" % sources)
-                read_of = T.bitcoin_addresses_in(body)
-                if read_of and wallet.get("address") and wallet["address"] not in read_of:
-                    self.finding(station, "wallet %s's reading is of another address" % label, None, answer,
-                                 "the reading of the address the list showed for this wallet, %s" % wallet["address"], "the reading names %s" % ", ".join(read_of))
-                words = "wallet %s: a reading — %s %s; %s; the estate's answer, for a person: %s" % (
-                    label, T.BITCOIN_HISTORY_WHOLE_FIELD, json.dumps(whole),
-                    ("%d sources answered and agree" % sources) if sources is not None else
-                    "not compared: the answer names its sources under no key the harness can read (the specification gives the screen's words for them, not the wire's field)",
-                    json.dumps(self.secrets.redact(body), ensure_ascii=False)[:600])
-            else:
-                kind = "no_reading"
-                words = "wallet %s: no reading — %s" % (label, ("\"%s\"" % sentence) if sentence else "the estate said no sentence")
-                if wallet.get("address"):
-                    self.finding(station, "wallet %s shows an address and its reading is none" % label, None, answer,
-                                 "the specification: the wallet's reading answers %s, or a silence, or one of the road's refusals" % T.BITCOIN_HISTORY_WHOLE_FIELD,
-                                 "the answer carries the keys %s" % (", ".join(sorted(str(k) for k in body)) or "none"))
-                elif not sentences:
-                    self.finding(station, "wallet %s shows no address and its reading says nothing" % label, None, answer,
-                                 "the specification (§6): no address is an answer with a sentence", "the answer carries the keys %s" % (", ".join(sorted(str(k) for k in body)) or "none"))
+            kind, sentence = "no_address", str(body.get("sentence") or "")
+            words = "wallet %s: no reading — \"%s\"" % (label, sentence)
+            if wallet.get("address"):
+                differ("the list shows an address and the reading none", "a reading of %s" % wallet.get("address"), "\"%s\"" % sentence)
+            elif not sentence:
+                differ("no address and no sentence", "no address is an answer with a sentence", "the estate said none")
+        if not self.facts["bitcoin"]["held"] and self.facts["bitcoin"]["held"] is not None and kind not in ("not_held", "unread"):
+            differ("a reading taken of an estate that holds none", "%s, and nothing read" % T.BITCOIN_STATE_NOT_HELD, words)
         self.step(station, answer, expected, words, None, who.name)
-        return {"kind": kind, "words": words, "sentence": sentence, "wallet": label}
+        return {"kind": kind, "words": words, "sentence": sentence, "wallet": label, "sats": sats}
 
     def station_s5b_2(self) -> Outcome:
         founder = self.founder()
@@ -6408,8 +6398,14 @@ class Runner:
         if skipped is not None:
             return skipped
         bitcoin = self.facts["bitcoin"]
-        if bitcoin["kind"] == "row_closed":
-            return Outcome("S5b-2", SKIPPED if len(self.findings) == before else FAIL, "skipped by name: %s" % T.BITCOIN_ROW_CLOSED_WORDS)
+        if bitcoin["held"] is False:
+            _, rows = self.read_wallet_register("S5b-2", founder, "the Wallets register, read for a wallet to ask the reading of: an estate that holds no bitcoin says so of any of them, and reads nothing")
+            first = next((r for r in rows if r.get("walletId")), None)
+            if first is None:
+                return Outcome("S5b-2", SKIPPED, "skipped by name: the register lists no wallet, so no reading could be asked")
+            reading = self.read_bitcoin_wallet("S5b-2", founder, {"walletId": first["walletId"], "label": str(first.get("walletNumber")), "address": None})
+            bitcoin["readings"] = [reading]
+            return Outcome("S5b-2", FAIL if len(self.findings) > before else PASS, reading["words"])
         with_id = [w for w in bitcoin["wallets"] if w.get("walletId")]
         asked = [w for w in with_id if w.get("address") and not w.get("fault")][:T.BITCOIN_READINGS_AT_MOST] or with_id[:1]
         if not asked:
@@ -6423,10 +6419,6 @@ class Runner:
                 break  # the road's answer is the deployment's or the caller's, not this wallet's: another wallet would hear it again
         bitcoin["readings"] = readings
         said = "; ".join(r["words"] for r in readings)
-        closed = next((r for r in readings if r["kind"] == "closed_road"), None)
-        if closed is not None:
-            self.skip_the_bitcoin_stations("S5b-2", T.BITCOIN_ROAD_CLOSED_WORDS % closed["sentence"])
-            said += "; the Bitcoin stations after this one are skipped by name"
         if len(self.findings) > before:
             return Outcome("S5b-2", FAIL, said)
         if any(r["kind"] == "silent" for r in readings):
@@ -6435,28 +6427,12 @@ class Runner:
             return Outcome("S5b-2", PASS, said)
         return Outcome("S5b-2", SKIPPED, "skipped by name: no reading was taken, because no wallet in the founder's sight shows a Bitcoin address — %s" % said)
 
-    # -- S6b, S7b-1 to S7b-4: held, not paid (Spec T32 item 5; Spec AER360-BTC-1 §2, "The refusals" and Finding 8) -------------------------------
-    # One station for each door a payment enters by. Each offers the door one Bitcoin row — one satoshi, on the estate's own row, to the address the
-    # estate itself shows for the holding — and expects BITCOIN_HELD_NOT_PAID, 422, in the estate's judgment sentence, matched with the harness's
-    # sentence matcher so that what the door did not do may follow it. Nothing is paid and nothing moves; a row the estate wrongly kept is a
-    # finding, left as the estate made it and never submitted, approved or executed. Two doors are not walked and say so by name (S7b-2, S7b-4).
-    def bitcoin_offer(self) -> Tuple[str, str, str]:
-        """
-        The row and the address a door station offers, and the words for which they are: the address the estate itself shows for the holding on
-        the row of its realm, read at S5b-1; or, where the estate shows this run none (the row closed, or no wallet's key point on the trail),
-        the one address the specification writes out — BIP-173's own example, on the main network's row. The harness invents no address.
-        """
-        bitcoin = self.facts["bitcoin"]
-        own = next((w for w in bitcoin["wallets"] if w.get("address") and not w.get("fault")), None)
-        if own is not None:
-            return str(bitcoin["network"]), str(own["address"]), T.BITCOIN_OWN_ADDRESS_WORDS % (own["label"], bitcoin["network"])
-        return T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS, T.BITCOIN_SPEC_ADDRESS_WORDS % T.BITCOIN_CHAIN
-
+    # -- The doors a payment enters by ------------------------------------------------------------------------------------------------------------------
     @staticmethod
-    def bitcoin_row(chain: str, address: str, invoice: str) -> Dict[str, Any]:
-        """One Bitcoin row as a payment door is offered it: a declared one-off of one satoshi to `address` on `chain`, under the harness's own reference."""
+    def bitcoin_row(chain: str, address: str, invoice: str, satoshis: int = T.BITCOIN_PROBE_SATOSHIS) -> Dict[str, Any]:
+        """One Bitcoin row as a payment door is offered it where it is to be refused: a declared one-off to `address` on `chain`, under the harness's own reference."""
         return {"oneOff": {"chain": chain, "address": address, "declared": True, "payeeName": A.BITCOIN_ONE_OFF_NAME},
-                "asset": T.BTC, "chain": chain, "amountMinor": str(T.BITCOIN_PROBE_SATOSHIS), "invoiceRef": invoice}
+                "asset": T.BTC, "chain": chain, "amountMinor": str(satoshis), "invoiceRef": invoice}
 
     @staticmethod
     def refusals_in(value: Any, code: str) -> List[Dict[str, Any]]:
@@ -6476,132 +6452,399 @@ class Runner:
         walk(value)
         return found
 
-    @staticmethod
-    def held_not_paid_said(message: str) -> bool:
-        """The estate's judgment sentence, matched with the harness's sentence matcher, and none of the words Finding 8 says no sentence says."""
-        return matches_sentence(T.BITCOIN_HELD_NOT_PAID_SENTENCE, message) and not any(never in message.lower() for never in T.BITCOIN_NEVER_SAID)
-
-    def judge_held_not_paid(self, station: str, door: str, sent: Any, answer: Answer, who: Person) -> Tuple[bool, str]:
+    def judge_bitcoin_door(self, station: str, door: str, sent: Any, answer: Answer, who: Person, code: str, sentence: str) -> Tuple[bool, str]:
         """
-        One payment door's answer to a Bitcoin row, held to the specification: refused BITCOIN_HELD_NOT_PAID, 422, in the estate's judgment
-        sentence followed by what the door did not do. An acceptance, another code (CHAIN_RECEIVABLE_ONLY's "not yet" among them), another
-        status or another sentence is a finding that names both. Returns whether the refusal was as expected, and the words.
+        One door's refusal of a Bitcoin row, held to the estate's own code and sentence, letter for letter. An acceptance, another code, another status or
+        another sentence is a finding that names both. Returns whether the refusal was as expected, and the words.
         """
         refusal = answer.refusal or {}
-        code, message = refusal.get("code"), str(refusal.get("message") or "")
-        status = T.BITCOIN_REFUSAL_STATUSES[T.BITCOIN_HELD_NOT_PAID]
-        expected = ("%d %s: \"%s\" followed by what the door did not do (%s, section 2 and Finding 8), matched with the harness's sentence matcher; nothing "
-                    "written and nothing moved" % (status, T.BITCOIN_HELD_NOT_PAID, T.BITCOIN_HELD_NOT_PAID_SENTENCE, T.BITCOIN_SPEC))
-        right = answer.status == status and code == T.BITCOIN_HELD_NOT_PAID and self.held_not_paid_said(message)
+        heard_code, message = refusal.get("code"), str(refusal.get("message") or "")
+        status = T.BITCOIN_REFUSAL_STATUSES[code]
+        expected = "%d %s: \"%s\" (%s); nothing written and nothing moved" % (status, code, sentence, T.BITCOIN_SPEC)
+        right = answer.status == status and heard_code == code and message == sentence
         if right:
-            verdict = "the estate's refusal as expected — %s, %d — \"%s\"" % (code, answer.status, message)
+            verdict = "refused as expected — %s, %d — \"%s\"" % (heard_code, answer.status, message)
         else:
             heard = ("HTTP %d, and nothing was refused" % answer.status) if answer.ok else "HTTP %d — %s" % (answer.status, answer.sentence())
-            verdict = "not refused as the specification says: %s — a finding" % heard
-            self.finding(station, "%s did not refuse a Bitcoin row as the specification says" % door, sent, answer, expected, "the door answered %s" % heard)
+            verdict = "not refused as the estate's own code says: %s — a finding" % heard
+            self.finding(station, "%s did not refuse a Bitcoin row as the estate's own code says" % door, sent, answer, expected, "the door answered %s" % heard)
         self.step(station, answer, expected, verdict, sent, who.name)
         return right, verdict
 
-    def runs_carrying(self, station: str, who: Person, invoice: str) -> Tuple[Answer, List[str]]:
-        """The runs register read after a Bitcoin row was offered: the ids of the runs that carry the row's reference — none, where the door created nothing."""
+    def runs_carrying(self, station: str, who: Person, invoices: Sequence[str]) -> Tuple[Answer, List[str]]:
+        """The runs register read after a Bitcoin row was offered: the ids of the runs that carry one of the rows' references — none, where the door created nothing."""
         register = self.request(who, "GET", "/v1/sets", None, station)
-        self.step(station, register, "the runs register: no run carries %s — nothing was created" % invoice, "answered" if register.ok else register.sentence(), None, who.name)
+        self.step(station, register, "the runs register: no run carries %s — nothing was created" % " or ".join(invoices), "answered" if register.ok else register.sentence(), None, who.name)
         carrying: List[str] = []
         if register.ok and isinstance(register.json, dict):
             carrying = [str(s.get("id")) for s in (register.json.get("sets") or []) if isinstance(s, dict)
-                        and any(str(i.get("invoiceRef")) == invoice for i in (s.get("instructions") or []) if isinstance(i, dict))]
+                        and any(str(i.get("invoiceRef")) in invoices for i in (s.get("instructions") or []) if isinstance(i, dict))]
         return register, carrying
 
+    # -- S6b A payee in bitcoin ---------------------------------------------------------------------------------------------------------------------------
+    def read_owner_bitcoin_address(self) -> Tuple[Optional[str], str]:
+        """The owner's own Bitcoin address, filed by hand in payee.env (OWNER_BITCOIN_ADDRESS): the address, or None and what is wrong in words. Never invented, never the repository's."""
+        path = self.payee_env_path
+        if not os.path.isfile(path):
+            return None, "%s is not filed" % path
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                address = T.parse_env_file(handle.read()).get(T.OWNER_BITCOIN_FIELD, "").strip()
+        except OSError as err:
+            return None, "%s could not be read (%s)" % (path, err)
+        if not address:
+            return None, "%s names no %s" % (path, T.OWNER_BITCOIN_FIELD)
+        fault = T.bitcoin_address_fault(address, T.BITCOIN_CHAIN)
+        if fault:
+            return None, "%s in %s is no address the harness pays: %s" % (T.OWNER_BITCOIN_FIELD, path, fault)
+        if address == T.BITCOIN_SPEC_EXAMPLE_ADDRESS:
+            return None, "%s in %s is BIP-173's published example, which is nobody's wallet" % (T.OWNER_BITCOIN_FIELD, path)
+        return address, "the owner's own Bitcoin address, read from %s" % path
+
     def station_s6b(self) -> Outcome:
+        """
+        The payee door. The networks the payee page offers name Bitcoin exactly where the company holds it; the test network's row is refused of everybody; and
+        an address on the Bitcoin network is refused BITCOIN_NOT_HELD by a company that holds none, and made a payee and approved onto the whitelist by one
+        that does — the owner's own address, and no other.
+        """
         founder = self.founder()
         before = len(self.findings)
         skipped = self.bitcoin_prologue("S6b")
         if skipped is not None:
             return skipped
-        chain, address, offered = self.bitcoin_offer()
-        body = {"displayName": A.BITCOIN_PAYEE_PROBE_NAME, "defaultAsset": T.BTC, "defaultChain": chain, "addresses": [{"chain": chain, "address": address}]}
-        answer = self.request(founder, "POST", "/v1/payees", body, "S6b")
-        right, verdict = self.judge_held_not_paid("S6b", "the payee door (POST /v1/payees)", body, answer, founder)
+        bitcoin = self.facts["bitcoin"]
+        held = bitcoin["held"] is True
+        said: List[str] = []
+        offered = self.request(founder, "GET", T.OFFERED_NETWORKS_ROUTE, None, "S6b")
+        listed = [c for c in ((offered.json or {}).get("chains") or []) if isinstance(c, dict)] if offered.ok and isinstance(offered.json, dict) else []
+        rows = [c for c in listed if T.is_bitcoin_chain(c.get("id"))]
+        want = [T.BITCOIN_CHAIN] if held else []
+        self.step("S6b", offered, "the networks the payee page offers: %s" % ("Bitcoin among them, carrying BTC and no other asset, and never the test network" if held else "no Bitcoin network among them, for a company that holds none"),
+                  "%d network(s), %s" % (len(listed), ", ".join(str(c.get("id")) for c in rows) or "no Bitcoin network") if offered.ok else offered.sentence(), None, founder.name)
+        if offered.ok and ([str(c.get("id")) for c in rows] != want or any([str(a) for a in (c.get("assets") or [])] != [T.BTC] for c in rows)):
+            self.finding("S6b", "the networks the payee page offers", None, offered, "Bitcoin offered exactly where the charter says that the company holds it, carrying %s alone" % T.BTC,
+                         "the list names %s" % (", ".join("%s (%s)" % (c.get("id"), ", ".join(str(a) for a in c.get("assets") or [])) for c in rows) or "no Bitcoin network"))
+        said.append("the payee page offers %s" % ("Bitcoin, carrying BTC alone" if rows else "no Bitcoin network"))
+
+        def refused(chain: str, address: str, code: str, judgment: str) -> str:
+            body = {"displayName": A.BITCOIN_PAYEE_PROBE_NAME, "defaultAsset": T.BTC, "defaultChain": chain, "addresses": [{"chain": chain, "address": address}]}
+            answer = self.request(founder, "POST", "/v1/payees", body, "S6b")
+            _, verdict = self.judge_bitcoin_door("S6b", "the payee door (POST /v1/payees)", body, answer, founder, code, "%s %s" % (judgment, T.BITCOIN_DOOR_SAYS["payee"]))
+            return "a payee offered on %s at %s: %s" % (chain, address, verdict)
+
+        said.append(refused(T.BITCOIN_TESTNET_CHAIN, T.BITCOIN_TESTNET_EXAMPLE_ADDRESS, T.BITCOIN_TEST_NETWORK_NOT_OFFERED, T.BITCOIN_TEST_NETWORK_JUDGMENT))
+        if not held:
+            said.append(refused(T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS, T.BITCOIN_NOT_HELD, T.BITCOIN_NOT_HELD_JUDGMENT))
         register = self.request(founder, "GET", "/v1/payees", None, "S6b")
-        self.step("S6b", register, "the payees register after the refusal: no payee stands on a Bitcoin row, and none at the address offered",
+        self.step("S6b", register, "the payees register after the refusals: no payee of the harness's probe, and none on a Bitcoin row%s" % (" but the owner's own" if held else ""),
                   "answered" if register.ok else register.sentence(), None, founder.name)
+        address, words = self.read_owner_bitcoin_address() if held else (None, "")
         written: List[str] = []
-        if register.ok and isinstance(register.json, dict):
-            for payee in register.json.get("payees") or []:
-                if not isinstance(payee, dict):
+        standing: Optional[Dict[str, Any]] = None
+        for payee in ((register.json or {}).get("payees") or []) if register.ok and isinstance(register.json, dict) else []:
+            for row in (payee.get("addresses") or []) if isinstance(payee, dict) else []:
+                if not isinstance(row, dict) or not T.is_bitcoin_chain(row.get("chain")):
                     continue
-                for row in payee.get("addresses") or []:
-                    if isinstance(row, dict) and (T.is_bitcoin_chain(row.get("chain")) or str(row.get("address")) == address):
-                        written.append("%s on %s (%s)" % (row.get("address"), row.get("chain"), payee.get("displayName")))
+                if held and address and str(row.get("address")) == address:
+                    standing = dict(row, payeeId=payee.get("id"), payeeName=payee.get("displayName")) if standing is None or row.get("whitelistStatus") == "whitelisted" else standing
+                elif not held or str(payee.get("displayName")) == A.BITCOIN_PAYEE_PROBE_NAME:
+                    written.append("%s on %s (%s)" % (row.get("address"), row.get("chain"), payee.get("displayName")))
         if written:
-            self.finding("S6b", "a payee stands on a Bitcoin row", body, register,
-                         "no payee on a Bitcoin row: bitcoin is held on this estate and is not a method of payment (%s, section 2)" % T.BITCOIN_SPEC,
-                         "the register holds %s" % "; ".join(written))
-        words = "a payee offered on %s at %s — %s: %s; %s" % (
-            chain, address, offered, verdict, "nothing written" if not written else "the register holds %s" % "; ".join(written))
-        return Outcome("S6b", PASS if right and len(self.findings) == before else FAIL, words)
+            self.finding("S6b", "a payee stands on a Bitcoin row that was refused", None, register, "nothing written by a refusal", "the register holds %s" % "; ".join(written))
+        said.append("nothing written" if not written else "the register holds %s" % "; ".join(written))
+        if not held:
+            return Outcome("S6b", PASS if len(self.findings) == before else FAIL, "; ".join(said))
+        if address is None:
+            raise StationStop("%s; %s: %s" % ("; ".join(said), T.BITCOIN_NO_OWNER_ADDRESS_SENTENCE, words), prerequisite=OWNER_BITCOIN_NOT_FILED)
+        said.append("the payee is %s, %s" % (words, address))
+        if standing is not None and standing.get("whitelistStatus") == "whitelisted":
+            bitcoin["payee"] = {"name": standing.get("payeeName"), "address": address, "address_id": standing.get("id"), "register_status": "whitelisted"}
+            said.append("%s stands whitelisted on bitcoin (an earlier run's); taken on, not made again" % standing.get("payeeName"))
+            return Outcome("S6b", PASS if len(self.findings) == before else FAIL, "; ".join(said))
+        record, told, whole = R.propose_payee(self, founder, A.BITCOIN_PAYEE_NAME, "BTC", address, T.BITCOIN_CHAIN, "S6b", asset=T.BTC)
+        said.append(told)
+        bitcoin["payee"] = record
+        if record is None or not whole:
+            return Outcome("S6b", FAIL, "; ".join(said))
+        R.judge_payee_register(self, founder, "S6b", [record], "the payees register: the owner's own Bitcoin address whitelisted on bitcoin — the judgement is the register's, not the press's")
+        said.append("register: %s" % R.register_words(self, [record]))
+        return Outcome("S6b", PASS if len(self.findings) == before and record.get("register_status") == "whitelisted" else FAIL, "; ".join(said))
+
+    # -- S7b-1 A payment set in bitcoin, offered to its review ------------------------------------------------------------------------------------------------
+    @staticmethod
+    def review_refusals(payload: Any) -> List[Dict[str, Any]]:
+        """Every refusal a review's gates carry, each once by its code and its words."""
+        found: List[Dict[str, Any]] = []
+        for gate in ((payload or {}).get("gates") or []) if isinstance(payload, dict) else []:
+            for refusal in (gate.get("refusals") or []) if isinstance(gate, dict) else []:
+                if isinstance(refusal, dict) and not any((r.get("code"), r.get("message")) == (refusal.get("code"), refusal.get("message")) for r in found):
+                    found.append(refusal)
+        return found
+
+    def review_in_bitcoin(self, station: str, who: Person, row: Dict[str, Any], expected: str) -> Tuple[Answer, Dict[str, Any], List[Dict[str, Any]]]:
+        """One payment in bitcoin offered to the run's review (POST /v1/sets/review), which creates nothing: the answer, its payload and every refusal its gates carry."""
+        body = {"pays": [row], "duplicatesAcknowledged": False}
+        review = self.request(who, "POST", "/v1/sets/review", body, station)
+        payload = review.json if review.ok and isinstance(review.json, dict) else {}
+        refusals = self.review_refusals(payload)
+        self.step(station, review, expected, ("acceptable %s; %s" % (json.dumps(payload.get("acceptable")), "; ".join("%s — \"%s\"" % (r.get("code"), r.get("message")) for r in refusals) or "no refusal"))
+                  if review.ok else review.sentence(), body, who.name)
+        return review, payload, refusals
+
+    def bitcoin_payment_row(self, satoshis: int, invoice: str) -> Dict[str, Any]:
+        payee = self.facts["bitcoin"]["payee"]
+        return {"payeeAddressId": payee["address_id"], "asset": T.BTC, "chain": T.BITCOIN_CHAIN, "amountMinor": str(satoshis), "invoiceRef": invoice}
+
+    def bitcoin_payee_stands(self) -> bool:
+        payee = self.facts["bitcoin"].get("payee")
+        return isinstance(payee, dict) and payee.get("register_status") == "whitelisted" and bool(payee.get("address_id"))
+
+    @staticmethod
+    def bitcoin_fee_words(payload: Dict[str, Any]) -> Optional[str]:
+        """The review's own sentence of the network fee, as its gates carry it: "bitcoin: Payment 1 sends … and pays a network fee of …"; None where it says none."""
+        for gate in payload.get("gates") or []:
+            evidence = str(gate.get("evidence") or "") if isinstance(gate, dict) else ""
+            at = evidence.find("bitcoin: Payment 1 sends ")
+            if at >= 0:
+                return evidence[at + len("bitcoin: "):]
+        return None
 
     def station_s7b_1(self) -> Outcome:
+        """
+        A set of one payment in bitcoin, offered to its review. A company that holds none is refused BITCOIN_NOT_HELD. One that holds bitcoin is refused a payment
+        to an address that is not on its whitelist — there is no one-off payment in bitcoin — and has a payment to its whitelisted payee reviewed: acceptable, with
+        the network's fee said, or refused only because the wallet holds too little. A review creates nothing, and the register is read to say so.
+        """
         clerk = self.clerk()
         before = len(self.findings)
         skipped = self.bitcoin_prologue("S7b-1")
         if skipped is not None:
             return skipped
-        chain, address, offered = self.bitcoin_offer()
-        body = {"pays": [self.bitcoin_row(chain, address, A.BITCOIN_SET_INVOICE)], "duplicatesAcknowledged": False}
-        door = "the set's review (POST /v1/sets/review)"
-        review = self.request(clerk, "POST", "/v1/sets/review", body, "S7b-1")
-        carried = self.refusals_in(review.json, T.BITCOIN_HELD_NOT_PAID) if review.ok else []
-        if carried:
-            # the review answered, and its gate refuses the row (the specification's "gate row in setgates.ts"): the judgment is the same sentence
-            payload = review.json if isinstance(review.json, dict) else {}
-            right = payload.get("acceptable") is not True and all(self.held_not_paid_said(str(r.get("message") or "")) for r in carried)
-            expected = ("the review refusing the row %s in \"%s\" followed by what the door did not do — on the answer itself (422) or on its gate's row with "
-                        "the review not acceptable (%s, section 2 and Finding 8); nothing created" % (T.BITCOIN_HELD_NOT_PAID, T.BITCOIN_HELD_NOT_PAID_SENTENCE, T.BITCOIN_SPEC))
-            heard = "the review answered HTTP %d, acceptable %s, its gate's row refused %s — \"%s\"" % (
-                review.status, json.dumps(payload.get("acceptable")), T.BITCOIN_HELD_NOT_PAID, carried[0].get("message"))
-            verdict = ("the estate's refusal as expected — %s" % heard) if right else "not refused as the specification says: %s — a finding" % heard
-            if not right:
-                self.finding("S7b-1", "%s did not refuse a Bitcoin row as the specification says" % door, body, review, expected, heard)
-            self.step("S7b-1", review, expected, verdict, body, clerk.name)
-        else:
-            right, verdict = self.judge_held_not_paid("S7b-1", door, body, review, clerk)
-        register, carrying = self.runs_carrying("S7b-1", clerk, A.BITCOIN_SET_INVOICE)
-        if carrying:
-            self.finding("S7b-1", "a run stands with the reviewed Bitcoin row", body, register, "no run carrying %s: a review creates nothing" % A.BITCOIN_SET_INVOICE,
-                         "the register holds %s" % ", ".join(carrying))
-        words = "a set of one payment of %s on %s to %s — %s — offered to its review: %s; %s" % (
-            T.btc_words(T.BITCOIN_PROBE_SATOSHIS), chain, address, offered, verdict, "nothing created" if not carrying else "a run stands: %s" % ", ".join(carrying))
-        return Outcome("S7b-1", PASS if right and len(self.findings) == before else FAIL, words)
-
-    def station_s7b_2(self) -> Outcome:
-        """The imported file's door, which the harness does not walk and says so by name; where the Bitcoin stations are skipped, that sentence stands first."""
         bitcoin = self.facts["bitcoin"]
-        if bitcoin["skipped"]:
-            return Outcome("S7b-2", SKIPPED, T.BITCOIN_STATIONS_SKIPPED_SENTENCE % (bitcoin["skipped_at"], bitcoin["skipped"]))
-        return Outcome("S7b-2", SKIPPED, T.BITCOIN_IMPORT_NOT_WALKED_SENTENCE)
+        door = "the set's review (POST /v1/sets/review)"
+        said: List[str] = []
+        row = self.bitcoin_row(T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS, A.BITCOIN_SET_INVOICE)
+        if bitcoin["held"] is not True:
+            body = {"pays": [row], "duplicatesAcknowledged": False}
+            review = self.request(clerk, "POST", "/v1/sets/review", body, "S7b-1")
+            _, verdict = self.judge_bitcoin_door("S7b-1", door, body, review, clerk, T.BITCOIN_NOT_HELD, "Payment 1: %s %s" % (T.BITCOIN_NOT_HELD_JUDGMENT, T.BITCOIN_DOOR_SAYS["review"]))
+            said.append("a set of one payment of %s on %s offered to its review: %s" % (T.btc_words(T.BITCOIN_PROBE_SATOSHIS), T.BITCOIN_CHAIN, verdict))
+        else:
+            stands = self.bitcoin_payee_stands()
+            reason, words = (T.BITCOIN_NO_ONE_OFF_REASON, T.BITCOIN_NO_ONE_OFF_WORDS) if stands else (T.BITCOIN_NO_PAYEE_REASON, T.BITCOIN_NO_PAYEE_WORDS)
+            expected = "the review refusing the payment %s (%s), saying \"%s\": a Bitcoin payment is signed only to an address on the whitelist; nothing created" % (T.BITCOIN_PAYMENT_NOT_BUILT, reason, words)
+            review, payload, refusals = self.review_in_bitcoin("S7b-1", clerk, row, expected)
+            mine = next((r for r in refusals if r.get("code") == T.BITCOIN_PAYMENT_NOT_BUILT and (r.get("detail") or {}).get("reason") == reason and words in str(r.get("message"))), None)
+            heard = "; ".join("%s — \"%s\"" % (r.get("code"), r.get("message")) for r in refusals) or (review.sentence() if not review.ok else "nothing was refused")
+            if mine is None or payload.get("acceptable") is not False:
+                self.finding("S7b-1", "%s of a payment to an address that is not on the whitelist" % door, row, review, expected, "acceptable %s; %s" % (json.dumps(payload.get("acceptable")), heard))
+            said.append("a payment to an address that is on no whitelist: %s" % heard)
+            if stands:
+                satoshis = A.BITCOIN_PAYMENT_SATOSHIS or T.BITCOIN_PROBE_SATOSHIS
+                row = self.bitcoin_payment_row(satoshis, A.BITCOIN_REVIEW_INVOICE)
+                expected = ("the payment to the whitelisted payee: acceptable, its network fee said in the estate's own sentence; or refused %s (%s) alone, where the wallet holds too little" % (
+                    T.BITCOIN_PAYMENT_NOT_BUILT, T.BITCOIN_COIN_INSUFFICIENT_REASON))
+                review, payload, refusals = self.review_in_bitcoin("S7b-1", clerk, row, expected)
+                others = [r for r in refusals if not (r.get("code") == T.BITCOIN_PAYMENT_NOT_BUILT and (r.get("detail") or {}).get("reason") == T.BITCOIN_COIN_INSUFFICIENT_REASON)]
+                short = next((r for r in refusals if r not in others), None)
+                fee = self.bitcoin_fee_words(payload)
+                bitcoin["review"] = {"acceptable": payload.get("acceptable"), "short": short, "fee": fee}
+                if others or (short is None and (payload.get("acceptable") is not True or not fee)) or (short is not None and not matches_sentence(T.BITCOIN_COIN_INSUFFICIENT_SENTENCE, str(short.get("message")))):
+                    heard = "; ".join("%s — \"%s\"" % (r.get("code"), r.get("message")) for r in refusals) or (review.sentence() if not review.ok else "acceptable %s, with no sentence of the fee" % json.dumps(payload.get("acceptable")))
+                    self.finding("S7b-1", "%s of a payment to the whitelisted Bitcoin payee" % door, row, review, expected, heard)
+                said.append("a payment of %s to the whitelisted payee: %s" % (T.btc_words(satoshis), "; ".join("%s — \"%s\"" % (r.get("code"), r.get("message")) for r in refusals) or (
+                    "acceptable; the estate says: \"%s\"" % fee if fee else "acceptable %s" % json.dumps(payload.get("acceptable")))))
+            else:
+                said.append("no Bitcoin payee stands on the whitelist, so no payment to one was reviewed")
+        register, carrying = self.runs_carrying("S7b-1", clerk, (A.BITCOIN_SET_INVOICE, A.BITCOIN_REVIEW_INVOICE))
+        if carrying:
+            self.finding("S7b-1", "a run stands with a reviewed Bitcoin row", None, register, "no run carrying %s or %s: a review creates nothing" % (A.BITCOIN_SET_INVOICE, A.BITCOIN_REVIEW_INVOICE),
+                         "the register holds %s" % ", ".join(carrying))
+        said.append("nothing created" if not carrying else "a run stands: %s" % ", ".join(carrying))
+        return Outcome("S7b-1", PASS if len(self.findings) == before else FAIL, "; ".join(said))
 
+    # -- S7b-2 A row of an imported file ------------------------------------------------------------------------------------------------------------------------
+    def station_s7b_2(self) -> Outcome:
+        """
+        A file of one row in bitcoin, imported as the Import page sends it (POST /v1/imports/csv, {filename, content}). The file is read and its row refused
+        BITCOIN_HELD_NOT_PAID, whatever the charter says: an imported file takes no bitcoin. What stands afterwards is the import with no payment in it.
+        """
+        clerk = self.clerk()
+        before = len(self.findings)
+        skipped = self.bitcoin_prologue("S7b-2")
+        if skipped is not None:
+            return skipped
+        content = "payee,chain,address,asset,amount,invoice_ref,one_off\r\n%s,%s,%s,%s,%s,%s,yes\r\n" % (
+            A.BITCOIN_ONE_OFF_NAME, T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS, T.BTC, T.btc_words(T.BITCOIN_PROBE_SATOSHIS).split(" ")[0], A.BITCOIN_SET_INVOICE)
+        body = {"filename": A.BITCOIN_IMPORT_FILENAME, "content": content}
+        answer = self.request(clerk, "POST", T.BITCOIN_IMPORT_ROUTE, body, "S7b-2")
+        sentence = "Row 1: %s %s" % (T.BITCOIN_HELD_NOT_PAID_JUDGMENT, T.BITCOIN_DOOR_SAYS["import"])
+        expected = "the file read and its one row refused %s — \"%s\" — whatever the charter says of bitcoin: no valid row, nothing parsed" % (T.BITCOIN_HELD_NOT_PAID, sentence)
+        payload = answer.json if answer.ok and isinstance(answer.json, dict) else {}
+        rows = [r for r in (payload.get("rows") or []) if isinstance(r, dict)]
+        refusals = [r for r in (rows[0].get("refusals") or []) if isinstance(r, dict)] if len(rows) == 1 else []
+        right = (answer.ok and len(rows) == 1 and rows[0].get("parsed") is None and payload.get("validRows") == 0 and payload.get("invalidRows") == 1 and len(refusals) == 1
+                 and refusals[0].get("code") == T.BITCOIN_HELD_NOT_PAID and refusals[0].get("message") == sentence)
+        heard = ("%d row(s), %s valid; %s" % (len(rows), payload.get("validRows"), "; ".join("%s — \"%s\"" % (r.get("code"), r.get("message")) for r in refusals) or "no refusal")) if answer.ok else answer.sentence()
+        self.step("S7b-2", answer, expected, "the row refused as expected" if right else heard, body, clerk.name)
+        if not right:
+            self.finding("S7b-2", "an imported file's row in bitcoin", body, answer, expected, heard)
+        return Outcome("S7b-2", PASS if len(self.findings) == before else FAIL, "a file of one row in bitcoin (%s): %s; the import stands with no payment in it" % (A.BITCOIN_IMPORT_FILENAME, heard))
+
+    # -- S7b-3 A payment run in bitcoin ---------------------------------------------------------------------------------------------------------------------------
     def station_s7b_3(self) -> Outcome:
+        """
+        A run in bitcoin. A company that holds none is refused at the creation, BITCOIN_NOT_HELD, and no run stands. One that holds bitcoin makes one payment of THE
+        OWNER'S OWN FIGURE to his own whitelisted address, where he has written one: the payment and its network fee are counted into the run's one dollar and
+        held to the estate's limit for one transaction before anything is created; then it is approved, sent and followed (`judge_bitcoin_payment`).
+        """
         clerk = self.clerk()
         before = len(self.findings)
         skipped = self.bitcoin_prologue("S7b-3")
         if skipped is not None:
             return skipped
-        chain, address, offered = self.bitcoin_offer()
-        body = {"pays": [self.bitcoin_row(chain, address, A.BITCOIN_RUN_INVOICE)], "duplicatesAcknowledged": False,
-                "idempotencyKey": "aer360-harness-%s-%s" % (self.run_stamp, A.BITCOIN_RUN_KEY), "reference": "Harness bitcoin probe %s" % A.BITCOIN_RUN_KEY}
-        created = self.request(clerk, "POST", "/v1/sets", body, "S7b-3")
-        right, verdict = self.judge_held_not_paid("S7b-3", "the run road (POST /v1/sets)", body, created, clerk)
-        register, carrying = self.runs_carrying("S7b-3", clerk, A.BITCOIN_RUN_INVOICE)
-        if carrying:
-            self.finding("S7b-3", "a run stands with a Bitcoin row", body, register,
-                         "no run carrying %s: the creation refuses a Bitcoin row (%s, section 2)" % (A.BITCOIN_RUN_INVOICE, T.BITCOIN_SPEC),
-                         "the register holds %s — left as the estate made it, never submitted, approved or executed by the harness" % ", ".join(carrying))
-        words = "a run of one payment of %s on %s to %s — %s — offered at its creation: %s; %s" % (
-            T.btc_words(T.BITCOIN_PROBE_SATOSHIS), chain, address, offered, verdict,
-            "no run was created" if not carrying else "a run stands, left as the estate made it and never submitted: %s" % ", ".join(carrying))
-        return Outcome("S7b-3", PASS if right and len(self.findings) == before else FAIL, words)
+        bitcoin = self.facts["bitcoin"]
+        if bitcoin["held"] is not True:
+            row = self.bitcoin_row(T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS, A.BITCOIN_RUN_INVOICE)
+            body = {"pays": [row], "duplicatesAcknowledged": False, "idempotencyKey": "aer360-harness-%s-%s" % (self.run_stamp, A.BITCOIN_RUN_KEY),
+                    "reference": "Harness bitcoin probe %s" % A.BITCOIN_RUN_KEY}
+            created = self.request(clerk, "POST", "/v1/sets", body, "S7b-3")
+            _, verdict = self.judge_bitcoin_door("S7b-3", "the run road (POST /v1/sets)", body, created, clerk, T.BITCOIN_NOT_HELD, "Payment 1: %s %s" % (T.BITCOIN_NOT_HELD_JUDGMENT, T.BITCOIN_DOOR_SAYS["creation"]))
+            register, carrying = self.runs_carrying("S7b-3", clerk, (A.BITCOIN_RUN_INVOICE,))
+            if carrying:
+                self.finding("S7b-3", "a run stands with a Bitcoin row that was refused", body, register, "no run carrying %s" % A.BITCOIN_RUN_INVOICE,
+                             "the register holds %s — left as the estate made it, never submitted, approved or executed by the harness" % ", ".join(carrying))
+            return Outcome("S7b-3", PASS if len(self.findings) == before else FAIL, "a run of one payment of %s on %s offered at its creation: %s; %s" % (
+                T.btc_words(T.BITCOIN_PROBE_SATOSHIS), T.BITCOIN_CHAIN, verdict, "no run was created" if not carrying else "a run stands, left as the estate made it: %s" % ", ".join(carrying)))
+        satoshis = A.BITCOIN_PAYMENT_SATOSHIS
+        if satoshis is None:
+            return Outcome("S7b-3", SKIPPED, T.BITCOIN_AMOUNT_NOT_WRITTEN_SENTENCE)
+        if bitcoin.get("gate_closed"):
+            return Outcome("S7b-3", SKIPPED, "skipped by name: the estate says that its signing gate has closed the Bitcoin road for everybody, so no payment was made: \"%s\"" % bitcoin["gate_closed"])
+        if not self.bitcoin_payee_stands():
+            raise StationStop("no Bitcoin payee of the harness's stands on the whitelist (S6b makes it, at the owner's own address), so there is nobody to pay; nothing was sent", prerequisite=NO_BITCOIN_PAYEE)
+        if satoshis < T.BITCOIN_SMALLEST_OUTPUT_SATOSHIS:
+            raise StationStop("the owner's figure, %d satoshi, is below %d, the smallest the Bitcoin network carries to such an address; nothing was sent" % (satoshis, T.BITCOIN_SMALLEST_OUTPUT_SATOSHIS), prerequisite=BITCOIN_AMOUNT_TOO_SMALL)
+        payee = bitcoin["payee"]
+        row = self.bitcoin_payment_row(satoshis, A.BITCOIN_PAYMENT_INVOICE)
+        limit, limit_words = self.estate_limit()
+        said: List[str] = ["the owner's figure: %s to his own address %s" % (T.btc_words(satoshis), payee["address"]), limit_words]
+        spent = A.payments_total_minor() // (10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2)) + int((self.facts.get("solana") or {}).get("payment_usd_cents") or 0)
+        dollar = T.ONE_DOLLAR_MINOR // (10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2))
 
+        def judge_review(review: Answer) -> Optional[str]:
+            payload = review.json if review.ok and isinstance(review.json, dict) else {}
+            short = next((r for r in self.review_refusals(payload) if (r.get("detail") or {}).get("reason") == T.BITCOIN_COIN_INSUFFICIENT_REASON), None)
+            if short is not None:
+                raise StationStop("the wallet the payment leaves holds too little bitcoin, so nothing was created: \"%s\"" % short.get("message"), prerequisite=NO_BITCOIN)
+            if not review.ok or payload.get("acceptable") is not True:
+                return None  # pay() records the estate's own words, and creates nothing the estate would refuse
+            if T.BITCOIN_FEE_ABOVE_SCALE_WORDS in (self.bitcoin_fee_words(payload) or ""):
+                raise StationStop("the network's fee today is above what the company's own scale admits for the owner's figure, and the estate says that its signing gate is expected to refuse it, "
+                                  "so nothing was created: \"%s\"" % self.bitcoin_fee_words(payload), prerequisite=BITCOIN_FEE_ABOVE_THE_SCALE)
+            rows = [r for r in (payload.get("rows") or []) if isinstance(r, dict)]
+            value = rows[0].get("value") if rows and isinstance(rows[0].get("value"), dict) else {}
+            cents_text, fee_match = str((value or {}).get("amountUsdMinor") or ""), re.search(r"pays a network fee of ([\d,]+) satoshi", self.bitcoin_fee_words(payload) or "")
+            rate = (value or {}).get("rate") if isinstance((value or {}).get("rate"), dict) else {}
+            if not INTEGER_TEXT.match(cents_text) or fee_match is None or not INTEGER_TEXT.match(str(rate.get("rateE8") or "")):
+                raise StationStop("the review priced the Bitcoin payment, or its network fee, at no figure the harness can read, so the one-dollar total cannot be counted; nothing was sent", prerequisite=NO_ROOM_UNDER_THE_DOLLAR)
+            fee_sats = int(fee_match.group(1).replace(",", ""))
+            cents = int(cents_text)
+            fee_cents = -(-fee_sats * int(rate["rateE8"]) // 10 ** 14)  # satoshi (1e-8) at US dollars times 1e8 per bitcoin, in cents, rounded up
+            if spent + cents + fee_cents > dollar:
+                raise StationStop(T.BITCOIN_NO_ROOM_SENTENCE % (usd(spent), usd(cents), usd(fee_cents), usd(spent + cents + fee_cents)), prerequisite=NO_ROOM_UNDER_THE_DOLLAR)
+            if limit is not None and self.workspace_realm() != A.LIVE_REALM and cents > limit:
+                raise StationStop(T.ABOVE_THE_ESTATE_LIMIT_SENTENCE % (usd(cents), usd(limit)), prerequisite=ABOVE_THE_ESTATE_LIMIT)
+            said.append("the estate values the payment at %s and its network fee is %d satoshi, %s; with what this run pays elsewhere that is %s of the one dollar" % (usd(cents), fee_sats, usd(fee_cents), usd(spent + cents + fee_cents)))
+            return None
+
+        def payee_balance() -> Tuple[Optional[int], str]:
+            return None, "the owner's own wallet, which the harness does not read"
+
+        record = self.pay(self, clerk, A.BITCOIN_RUN_KEY, row, satoshis, str(payee["address"]), [self.people[k] for k in SIGNERS_IN_ORDER],
+                          "one payment of %s in bitcoin to the owner's own whitelisted address, the network's fee held to the client's own scale; each input signed through BIS 100 and broadcast by the estate" % T.btc_words(satoshis),
+                          payee_balance, station="S7b-3", confirm_repeats=True, asset=T.BTC, judge_review=judge_review)
+        bitcoin["payment"] = record
+        if record.get("executed") is not None and record.get("set_id"):
+            self.read_the_bitcoin_payment_again(clerk, record)
+        trail = self.read_trail(self, self.founder() if self.people[A.FOUNDER].signed_in else clerk, "S7b-3",
+                                "the trail: %s with road bitcoin, then the broadcast with the transaction's own id, and %s once it is %d blocks deep" % (T.INSTRUCTION_SIGNING, T.INSTRUCTION_CONFIRMED, T.BITCOIN_PAID_AT_BLOCKS)) if record.get("set_id") else None
+        words = self.judge_bitcoin_payment(record, trail)
+        said.append(words)
+        return Outcome("S7b-3", PASS if record.get("sent") and len(self.findings) == before else FAIL, "; ".join(s for s in said if s))
+
+    @staticmethod
+    def stands_on_bitcoin(instruction: Dict[str, Any]) -> bool:
+        """A Bitcoin payment that is sent and stands on the network: broadcasting, with its transaction's own id (services/execution.ts, driveBitcoinPayment)."""
+        return str(instruction.get("status")) == T.INSTRUCTION_BROADCASTING_STATE and bool(T.BITCOIN_TXID.match(str(instruction.get("txHash") or "")))
+
+    def read_the_bitcoin_payment_again(self, who: Person, record: Dict[str, Any]) -> None:
+        """
+        A payment that is sent, read again as the run's own page reads it — the run pressed again, "it is read again when this run is pressed again" — a few times
+        and no more. Nothing is signed twice and nothing is sent twice: its transaction stays the one it had, and another is a finding.
+        """
+        first = str(record.get("tx_hash") or "")
+        for _ in range(BITCOIN_READS_AGAIN):
+            if record.get("status") != T.INSTRUCTION_BROADCASTING_STATE:
+                return
+            self.sleep(LANDING_WAIT_SECONDS)
+            again = self.request(who, "POST", T.SET_EXECUTE_ROUTE % record["set_id"], {}, "S7b-3", retry=False)
+            self.step("S7b-3", again, "the run pressed again: the payment read again on the network and nothing sent twice — sent, so many blocks deep, or paid at %d" % T.BITCOIN_PAID_AT_BLOCKS,
+                      "answered" if again.ok else again.sentence(), {}, who.name)
+            view = self.read_until_terminal(self, who, str(record["set_id"]), "S7b-3", again.ok, self.stands_on_bitcoin) or {}
+            set_row = view.get("set") if isinstance(view.get("set"), dict) else {}
+            row = next((i for i in (set_row.get("instructions") or []) if isinstance(i, dict)), None)
+            if row is None:
+                return
+            record.update(set_status=set_row.get("status"), status=row.get("status"), tx_hash=row.get("txHash"), failure_reason=row.get("failureReason"))
+            if first and str(row.get("txHash") or "") != first:
+                self.finding("S7b-3", "a Bitcoin payment read again carries another transaction", {}, again, "the transaction it had, %s" % first, "the run shows %s" % row.get("txHash"))
+                return
+
+    def judge_bitcoin_payment(self, record: Dict[str, Any], trail: Optional[List[Dict[str, Any]]]) -> str:
+        """
+        What became of the payment, as the estate lands one (services/execution.ts, driveBitcoinPayment): signed on the road `bitcoin`; handed to the network with
+        its transaction's own id on the trail; and standing there — sent and not yet in a block, or so many blocks deep — until it is six blocks deep, when it is
+        called paid and the row is confirmed. On the real network that takes about an hour, so a payment that is sent and stands is a pass, said as sent and never
+        as paid; a later run reads it paid. Anything else fails, in the estate's words. Sets record["sent"] and record["paid"].
+        """
+        record.update(sent=False, paid=False)
+        if record.get("executed") is None:
+            record["said"] = record.get("said") or ("refused at creation — %s" % record["refusal"] if record.get("refusal") else record.get("failure") or "not executed")
+            return "not paid — %s" % record["said"]
+        mine = [r for r in (trail or []) if record.get("instruction_id") and str(r.get("subject_id")) == str(record["instruction_id"])]
+
+        def row_of(action: str) -> Dict[str, Any]:
+            row = next((r for r in reversed(mine) if r.get("action") == action), None) or {}
+            return row.get("detail") if isinstance(row.get("detail"), dict) else {}
+
+        signing, sent, confirmed = row_of(T.INSTRUCTION_SIGNING), row_of(T.INSTRUCTION_BROADCASTING), row_of(T.INSTRUCTION_CONFIRMED)
+        txid = str(sent.get("txid") or confirmed.get("txHash") or record.get("tx_hash") or "")
+        missing: List[str] = []
+        if signing.get("road") != T.BITCOIN_ROAD_WORD:
+            missing.append("no %s row with road %s on the trail%s" % (T.INSTRUCTION_SIGNING, T.BITCOIN_ROAD_WORD, "" if trail is not None else " (the trail could not be read)"))
+        if not T.BITCOIN_TXID.match(txid) or sent.get("road") != T.BITCOIN_ROAD_WORD:
+            missing.append("no %s row that names the transaction it handed to the network" % T.INSTRUCTION_BROADCASTING)
+        status, standing = record.get("status"), str(record.get("failure_reason") or "")
+        if status == T.INSTRUCTION_CONFIRMED_STATE:
+            depth = str(confirmed.get("depth") or "")
+            if not INTEGER_TEXT.match(depth) or int(depth) < T.BITCOIN_PAID_AT_BLOCKS or not confirmed.get("blockHeight"):
+                missing.append("it is called paid with no block on the trail at %d blocks deep or more (depth %s, block %s)" % (T.BITCOIN_PAID_AT_BLOCKS, depth or "not said", confirmed.get("blockHeight")))
+        elif status != T.INSTRUCTION_BROADCASTING_STATE or not txid or txid not in standing:
+            missing.append("the payment is %s%s" % (status, (" (%s)" % standing) if standing else ""))
+        record["sent"], record["paid"] = not missing, not missing and status == T.INSTRUCTION_CONFIRMED_STATE
+        spoken = list(record.get("spoken") or [])
+        if missing:
+            spoken.append("not sent as the estate's own code says — %s" % "; ".join(missing))
+            record["failure"] = "; ".join(missing)
+        elif record["paid"]:
+            spoken.append("paid: transaction %s, in block %s, %s blocks deep, %s satoshi of network fee" % (txid, confirmed.get("blockHeight"), confirmed.get("depth"), confirmed.get("feeSats")))
+        else:
+            spoken.append("sent, and not yet called paid: the estate says \"%s\"" % standing)
+        record["said"] = "; ".join(spoken)
+        return record["said"]
+
+    # -- S7b-4 A deposit in bitcoin -------------------------------------------------------------------------------------------------------------------------------------
     def station_s7b_4(self) -> Outcome:
         """The deposit door, which the harness does not walk and says so by name; where the Bitcoin stations are skipped, that sentence stands first."""
         bitcoin = self.facts["bitcoin"]
@@ -6610,24 +6853,23 @@ class Runner:
         return Outcome("S7b-4", SKIPPED, T.BITCOIN_DEPOSIT_NOT_WALKED_SENTENCE)
 
     def bitcoin_summary_lines(self) -> List[str]:
-        """
-        Spec T32: the report's summary for the Bitcoin holding — the address the estate shows, printed for a person, as Series G is printed for one;
-        or the estate's sentence where it shows none; or why the Bitcoin stations were skipped. The stations skipped are counted as skipped here,
-        by name, and never as passed.
-        """
+        """The report's summary for bitcoin: the addresses the estate shows, printed for a person; or that the company holds none; what was paid; and any station skipped, by name and never as passed."""
         bitcoin = self.facts.get("bitcoin") or {}
         skipped = [o.station for o in self.outcomes if o.station in self.BITCOIN_STATION_IDS and o.outcome == SKIPPED]
         counted = (" Bitcoin stations skipped, counted as skipped and never as passed: %d (%s)." % (len(skipped), ", ".join(skipped))) if skipped else ""
         if bitcoin.get("skipped"):
-            return ["Bitcoin (Spec T32): at %s %s.%s" % (bitcoin.get("skipped_at"), bitcoin["skipped"], counted)]
+            return ["Bitcoin: at %s %s.%s" % (bitcoin.get("skipped_at"), bitcoin["skipped"], counted)]
         if not bitcoin.get("read"):
-            return ["Bitcoin (Spec T32): the estate's Bitcoin standing was not read in this run.%s" % counted] if counted else []
+            return ["Bitcoin: the estate's Bitcoin standing was not read in this run.%s" % counted] if counted else []
+        if bitcoin.get("held") is False:
+            return ["Bitcoin: this company's charter says that it holds none, and every door it was offered at refused it by name; nothing was written and nothing moved.%s" % counted]
         shown = [w for w in bitcoin.get("wallets") or [] if w.get("address") and not w.get("fault")]
-        if shown:
-            said = "; ".join("wallet %s — %s" % (w.get("label"), w.get("address")) for w in shown)
-            return ["Bitcoin (Spec T32): the address the estate shows for the holding on %s, for a person: %s. The harness invents no address, asks no faucet and "
-                    "sends nothing to it; bitcoin is held and read on this estate, never paid.%s" % (bitcoin.get("network"), said, counted)]
-        return ["Bitcoin (Spec T32): no address to print for a person — %s.%s" % (bitcoin.get("said") or "the estate showed none", counted)]
+        paid = bitcoin.get("payment") or {}
+        lines = ["Bitcoin: %s.%s" % ("the addresses the estate shows, for a person: %s" % "; ".join("wallet %s — %s" % (w.get("label"), w.get("address")) for w in shown) if shown else
+                                     "no address to print for a person — %s" % (bitcoin.get("said") or "the estate showed none"), counted)]
+        if paid.get("said"):
+            lines.append("Bitcoin, the payment of the owner's figure: %s" % paid["said"])
+        return lines
 
     # -- Spec T35 group 5 (13 December 2026): what the estate has gained since the harness last learned it, walked at no cost ---------------------
     # Five stations beside S7, each with its own letter, as Spec T29's and Spec T32's stand beside it. Each reads or is refused; none creates a
@@ -8278,7 +8520,7 @@ class Runner:
         after = self.request(founder, "GET", T.EXTERNAL_WALLETS_ROUTE, None, station)
         still = self.external_row(after.json, str(row.get("address"))) if after.ok and isinstance(after.json, dict) else None
         return {"answer": answer, "after": after, "unproven": still is not None and still.get("proof") is None and still.get("control") == T.EXTERNAL_WALLET_CONTROL_NOT_PROVEN,
-                "sent": {"signature": "<the signature of another key of the run's own over the message>"}}
+                "address": str(row.get("address")), "signer": other.address, "sent": {"signature": "<the signature of another key of the run's own over the message>"}}
 
     def station_s7x_2(self) -> Outcome:
         founder = self.founder()
@@ -8289,11 +8531,12 @@ class Runner:
             return Outcome("S7x-2", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % "S7x-1 registered no external wallet with a message waiting to be signed in this run, so no proof by another key could be brought")
         answer: Answer = probe["answer"]
         refusal = answer.refusal or {}
-        sentence = T.refusal_sentence(T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS)
+        # the sentence names both addresses, each in the letters' case the estate keeps it in; the words are held to the letter and the case of the letters is not
+        sentence = T.external_wallet_other_address_sentence(str(probe.get("address")), str(probe.get("signer")))
         coded = (not answer.ok) and refusal.get("code") == T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS
-        worded = coded and (sentence is None or refusal.get("message") == sentence)
-        expected = "refused %s in the estate's sentence, \"%s\" (refusals.ts at %s), and nothing of the wallet changed: no proof stands on its row" % (
-            T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS, sentence or "<the record of refusals.ts could not be read: printed and not matched>", T.DECEMBER_ESTATE_COMMIT)
+        worded = coded and str(refusal.get("message") or "").lower() == sentence.lower()
+        expected = "refused %s in the estate's sentence, \"%s\" (externalwalletproof.ts otherAddressSentence), and nothing of the wallet changed: no proof stands on its row" % (
+            T.EXTERNAL_WALLET_PROOF_OTHER_ADDRESS, sentence)
         verdict = ("refused as expected — %s" % answer.sentence()) if worded and probe.get("unproven") else ("accepted (HTTP %d)" % answer.status if answer.ok else answer.sentence())
         self.step("S7x-2", answer, expected, verdict, probe.get("sent"), founder.name)
         self.step("S7x-2", probe["after"], "the register after the refusal: the wallet still unproven", "unproven" if probe.get("unproven") else "NOT unproven", None, founder.name)
@@ -8550,6 +8793,9 @@ class Runner:
             if charter:
                 # Spec T12 §0: the charter's expectation comes from the book for every question the read-back carries
                 covered = {qid: book[qid] for qid in line_ids if qid in book}
+                if interview_type == "policy" and A.HOLD_BITCOIN_QUESTION_ID in covered:
+                    # Spec HRW-3: a carried answer about bitcoin is the company's own, given when it was born (with --holds-bitcoin or without), and not the book's
+                    covered[A.HOLD_BITCOIN_QUESTION_ID] = {"choice": bitcoin_spoken(lines)}
                 covered.update({q: v for q, v, _, _ in answers})
                 for f in audit_charter(interview_type, charter, covered):
                     self.finding("S10", f["probe"], f["sent"], None, f["expected"], f["said"])
@@ -8728,6 +8974,17 @@ class Runner:
             unread.append("Harness Holdings' %s (%s before, %s after)" % (T.PAYMENT_ASSET, dollars(hb), dollars(ha)))
         gb, ga = holdings.get("gas_before"), holdings.get("gas_after")
         credited = int(holdings.get("credited") or 0)
+        # Spec HRW-3: where this run's quote was the wallet's first on a network, the review names the delegation and its transaction and no figure for it, and no
+        # row of the trail states one, so its charge is known only by what is left once every debit the trail does state is taken. It is said as that, and only where
+        # it is above nothing and no more than the platform reserved for one payment of this run; anything else left is a finding, as any gap is
+        given = self.facts.get("delegated") if isinstance(self.facts.get("delegated"), dict) else {}
+        given_words = ""
+        if given and isinstance(gb, int) and isinstance(ga, int) and len(known_debits) == len(debits):
+            rest = gb + credited - gas_debits - ga
+            if 0 < rest <= len(given) * max([int(p.get("reserved_cents") or 0) for p in landed] or [0]):
+                gas_debits += rest
+                given_words = ", %s of it what is left once each payment's own debit is taken: the wallet was delegated in this run on %s, for which the estate states no figure" % (
+                    cents(rest), ", ".join("%s (transaction %s)" % (given[tx], tx) for tx in sorted(given)))
         if isinstance(gb, int) and isinstance(ga, int) and len(known_debits) == len(debits):
             pairs.append(("Harness Holdings' gas account", "%s before, plus %s credited, less %s of gas debits: %s" % (
                 cents(gb), cents(credited), cents(gas_debits), cents(gb + credited - gas_debits)), cents(ga), gb + credited - gas_debits == ga))
@@ -8771,9 +9028,9 @@ class Runner:
             if solana.get("landed") and total is not None and total > T.ONE_DOLLAR_MINOR // 10 ** (T.ASSET_DECIMALS[T.PAYMENT_ASSET] - 2):
                 self.finding(station, "money moved: the one-dollar total was exceeded", None, None, "the book's payments and the Solana payment at most US$1.00 in a run (Spec T24; Spec T29 §3.3)", "%s in all" % usd(total))
         self.note(station, "money moved (Spec T14 §5): Harness Treasury's %s %s → %s (paid %s);%s Harness Holdings' %s %s → %s (received %s; the three payments %s, of which %s landed); "
-                  "Harness Holdings' gas account %s → %s (credited %s; gas debits %s over %d of %d payments that landed)%s%s: %s" % (
+                  "Harness Holdings' gas account %s → %s (credited %s; gas debits %s over %d of %d payments that landed%s)%s%s: %s" % (
                       T.PAYMENT_ASSET, dollars(tb), dollars(ta), dollars(paid), treasury_gas, T.PAYMENT_ASSET, dollars(hb), dollars(ha), dollars(received), dollars(payments_sum), dollars(landed_sum),
-                      cents(gb), cents(ga), cents(credited), cents(gas_debits), len(known_debits), len(landed), solana_words, difference, verdict))
+                      cents(gb), cents(ga), cents(credited), cents(gas_debits), len(known_debits), len(landed), given_words, solana_words, difference, verdict))
 
     def seat_binding_notes(self) -> List[str]:
         """
@@ -9562,7 +9819,9 @@ def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[s
                      For the census that reads name — role — email
       money          'US$<whole, grouped> and <cents, two digits> cents.'; left empty: the no-limit sentence
       percent        '<figure> per cent.'; left empty: T4's own sentence, otherwise 'Left empty — no share is set.'
-      count          '<figure, grouped> payment(s) in a day.'; left empty: 'Left empty — no limit on how many.'
+      count          '<figure, grouped> payment(s) in a day.'; left empty: 'Left empty — no limit on how many.' The number of departments
+                     (DP1) is a number of departments: '1 department.', '3 departments.' (Spec HRW-3; the estate at 9d347790 still says
+                     '1 payment in a day.' of it, which is its fault and a finding until its Spec AER360-WALK-1 is merged)
       roster_*       the people joined by ', ', or 'No one chosen.'
       person_or_none '<name> — <email>.' where a person is named (the email alone where the name is blank); otherwise
                      the option's own sentence with a full stop, or 'No one chosen.' (Spec 92, WO1; read at cf3be4a)
@@ -9624,6 +9883,8 @@ def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[s
         count = value.get("count")
         if count is None:
             return "Left empty — no limit on how many."
+        if question_id == A.DEPARTMENT_COUNT_QUESTION_ID:
+            return "%s %s." % ("{:,}".format(count), "department" if count == 1 else "departments")
         return "%s %s in a day." % ("{:,}".format(count), "payment" if count == 1 else "payments")
     if kind in ("roster_single", "roster_multi"):
         return ", ".join(str(p) for p in value.get("people") or []) or "No one chosen."
@@ -9883,6 +10144,13 @@ def audit_readback(interview_type: str, answers: Sequence[Tuple[str, Dict[str, A
             findings.append({"probe": probe, "sent": None, "expected": "no line for a question the book does not know",
                              "said": "the read-back carries a line for %s, which the harness did not answer and the book does not know: %r" % (qid, said)})
             continue
+        if interview_type == "policy" and qid in (A.HOLD_BITCOIN_QUESTION_ID, A.BITCOIN_FEE_SCALE_QUESTION_ID) and qid not in run_answered:
+            continue  # Spec HRW-3: what a company holds is its own charter's to say, whatever this run would answer; S3b reads it and holds the charter to it
+        if interview_type == "policy" and qid == A.PRINCIPAL_QUESTION_ID and qid not in run_answered:
+            # Spec HRW-3: carried, not asked in this run (a change of the charter that owes nothing at PS1): the estate speaks its wallets as they stand now, and
+            # the book, which was asked before a wallet stood, cannot know them
+            findings.extend(principal_chapter_carried(probe, said))
+            continue
         if interview_type == "policy" and qid == A.PRINCIPAL_QUESTION_ID:
             # Spec T35: the principals' chapter is read back as what it records, wallet by wallet (spokenAnswer's own arm for it)
             findings.extend(principal_chapter_readback(probe, value, said))
@@ -9935,6 +10203,26 @@ def audit_readback(interview_type: str, answers: Sequence[Tuple[str, Dict[str, A
 
 PERSON_LIMITS_READBACK_QUESTION_ID = "PN_UNENFORCED"  # services/onboarding.ts PRINCIPAL_GAP_READBACK_QUESTION_ID: the reserved id of the line beside PN2 (the id is older than what it now says)
 PERSON_LIMITS_READBACK_PROMPT = "What these limits do today"  # services/onboarding.ts readback at 096ae1c9
+
+
+def principal_chapter_carried(probe: str, said: str) -> List[Dict[str, Any]]:
+    """
+    Spec HRW-3: the principals' chapter where this run was not asked it. Its rows are the estate's own wallets as they stand, so they are printed; what is held is
+    their form, a row a wallet ("<wallet>: principal <principal>, successor <successor>"), and that each principal is a person of the harness, by their work
+    email: no wallet of the harness's is anybody else's to answer for.
+    """
+    if said == "No wallet yet; nothing to name.":
+        return []
+    people = {p.email.lower() for p in A.PEOPLE.values()}
+    findings: List[Dict[str, Any]] = []
+    for index, line in enumerate(said.split("; "), 1):
+        read = re.match(r"^(.+): principal (\S+), successor (.+)$", line)
+        if not read or read.group(2).lower() not in people:
+            findings.append({"probe": "%s, row %d" % (probe, index), "sent": None, "expected": "\"<wallet>: principal <a person of the harness>, successor <successor>\"",
+                             "said": "the read-back says %r for this row" % line})
+    findings.append({"probe": probe, "sent": None, "expected": None, "not_compared": True,
+                     "said": "printed, not matched — carried from an earlier run, the estate's own wallets as they stand: %s" % said})
+    return findings
 
 
 def principal_chapter_readback(probe: str, value: Dict[str, Any], said: str) -> List[Dict[str, Any]]:
@@ -10048,19 +10336,11 @@ def audit_charter(interview_type: str, charter: Dict[str, Any], answers: Dict[st
         if "C2" in answers or "C3" in answers:
             expect("the company ceiling (C2) and the daily total (C3), in cents", {"denyCeiling": cents("C2"), "dailyTotal": cents("C3")},
                    {"denyCeiling": amounts.get("denyCeiling"), "dailyTotal": amounts.get("dailyTotal")}, {"C2": cents("C2"), "C3": cents("C3")})
-        # Spec T32 — the Bitcoin holding (C9B; catalog version 20), as the estate's Spec AER360-BTC-1 §1 says the compiler writes it: Yes writes
-        # heldNetworks ['bitcoin'], and ['bitcoin-testnet'] where the charter is compiled for a sandbox estate; No writes no such field. Held to
-        # nothing where the Policy Interview never asked C9B. A charter that states no realm is admitted either row.
+        # Spec T32 — the Bitcoin holding (C9B; catalog version 20): Yes writes heldNetworks ['bitcoin'], whatever the realm since the estate's Spec
+        # AER360-BTC-2; No writes no such field. Held to nothing where the Policy Interview never asked C9B.
         c9b = choice(A.HOLD_BITCOIN_QUESTION_ID)
         if c9b is not None:
-            held_got = charter.get(T.HELD_NETWORKS_FIELD)
-            if c9b != A.HOLD_BITCOIN_YES:
-                held_want: Any = None
-            elif isinstance(charter.get("realm"), str) and charter.get("realm"):
-                held_want = [T.bitcoin_network_for_realm(charter.get("realm"))]
-            else:
-                held_want = held_got if held_got in ([T.BITCOIN_CHAIN], [T.BITCOIN_TESTNET_CHAIN]) else [T.BITCOIN_CHAIN]
-            expect("the networks held (C9B)", held_want, held_got, c9b)
+            expect("the networks held (C9B)", [T.BITCOIN_CHAIN] if c9b == A.HOLD_BITCOIN_YES else None, charter.get(T.HELD_NETWORKS_FIELD), c9b)
         # Spec T38 — the floor for arriving transfers (C20; catalog version 25), as questioncatalog.ts says the compiler writes it at f4201382: "the
         # charter records the answer (incomingFloor.usdCents): the amount in US cents, or null where the field was left empty, which is no floor.
         # Never asked, the charter carries no such key." Held to nothing where the Policy Interview never asked C20.
@@ -10129,98 +10409,81 @@ def audit_charter(interview_type: str, charter: Dict[str, Any], answers: Dict[st
     return findings
 
 
-def audit_bitcoin_named(lines: Sequence[Dict[str, Any]], charter: Optional[Dict[str, Any]], sandbox: bool,
-                        question: Optional[Dict[str, Any]] = None) -> Tuple[List[Dict[str, Any]], List[str], Optional[bool]]:
-    """
-    Spec T32 item 2 (S3b): bitcoin named in the charter as the estate's Spec AER360-BTC-1 words it, held on what S3 read.
+def bitcoin_spoken(lines: Sequence[Dict[str, Any]]) -> Optional[str]:
+    """The answer to C9B as the read-back speaks it, "Yes" or "No": what the company's own charter says of holding bitcoin; None where the read-back carries no line for it."""
+    line = next((l for l in lines if str(l.get("questionId")) == A.HOLD_BITCOIN_QUESTION_ID and not l.get("synthetic")), None)
+    return str(line.get("spoken")) if line is not None else None
 
-    The question (§1; Finding 8 for the note; §7 says the manual's chapter 4 and Reference A carry the same words): where the page that served
-    C9B was recorded, its prompt, its options where it lists them and its note where it carries one are the specification's, byte for byte. The
-    read-back: a line for C9B headed by the specification's prompt and answered as the book answers it; and, beside a Yes, a line saying what the
-    answer does — the specification gives that sentence's sense (holdBitcoinReadbackSentence: a sandbox estate is told of its test network address,
-    a live one that its answer is kept and its address opens later) and not its words, so it is quoted for a person and held only to what the
-    specification says no sentence says (BITCOIN_NEVER_SAID). The compiled charter, where this run holds one: heldNetworks ['bitcoin-testnet'] for a
-    sandbox estate and ['bitcoin'] for a live one, recordedHeldNetworks ['bitcoin'] beside it (judged on a live charter only where it is
-    present), and neither row among allowedChains or recordedChains. Returns the findings ({probe, sent, expected, said}), the words for the
-    station's line, and whether the charter names bitcoin (None where no charter was compared).
+
+def audit_bitcoin_charter(lines: Sequence[Dict[str, Any]], charter: Optional[Dict[str, Any]], answer: str,
+                          question: Optional[Dict[str, Any]] = None) -> Tuple[List[Dict[str, Any]], List[str], Optional[bool]]:
+    """
+    What the charter says of bitcoin, held to `answer`, what the company answered C9B with (S3b; Spec AER360-BTC-2 at 9d347790). The question, where the page
+    that served it was recorded: its prompt, its two options and the words beside it. The read-back: the line for C9B, headed by the prompt and answered so;
+    behind a Yes the line that says what holding bitcoin means here and the fee scale's own line (C9C), each in the estate's sentence; behind a No neither. The
+    compiled charter, where this run holds one: behind a Yes heldNetworks and recordedHeldNetworks ['bitcoin'], whatever the realm, and bitcoinPayment on that
+    network with the scale; behind a No none of the three; and no Bitcoin row among allowedChains or recordedChains either way. Returns the findings ({probe,
+    sent, expected, said}), the words for the station's line, and whether the charter names bitcoin (None where no charter was compared).
     """
     findings: List[Dict[str, Any]] = []
     said: List[str] = []
     qid = A.HOLD_BITCOIN_QUESTION_ID
-    yes = A.POLICY_ANSWERS[qid]["choice"]
+    holds = answer == A.HOLD_BITCOIN_YES
 
-    def differ(probe: str, expected: str, got: str, sent: Any = None) -> None:
-        findings.append({"probe": "the charter names bitcoin: %s" % probe, "sent": sent, "expected": expected, "said": got})
+    def differ(probe: str, expected: str, got: str) -> None:
+        findings.append({"probe": "the charter and bitcoin: %s" % probe, "sent": None, "expected": expected, "said": got})
 
     if isinstance(question, dict):
         before = len(findings)
-        if str(question.get("prompt")) != A.HOLD_BITCOIN_PROMPT:
-            differ("the question's words", "the specification's (section 1): %r" % A.HOLD_BITCOIN_PROMPT, "the estate asks %r" % (question.get("prompt"),))
-        options = question.get("options")
-        if isinstance(options, list) and [str(o) for o in options] != list(A.HOLD_BITCOIN_OPTIONS):
-            differ("the question's options", "the specification's (section 1): %s" % " and ".join(A.HOLD_BITCOIN_OPTIONS), "the estate offers %s" % json.dumps(options, ensure_ascii=False))
-        note = question.get("note")
-        noted = isinstance(note, str) and bool(note.strip())
-        if noted and note.strip() != A.HOLD_BITCOIN_NOTE:
-            differ("the question's note", "the specification's (Finding 8): %r" % A.HOLD_BITCOIN_NOTE, "the estate's note says %r" % (note,))
-        if len(findings) == before:
-            said.append("the estate asked %s in the specification's words%s" % (qid, ", its note among them" if noted else "; the page carries no note the harness can read"))
-        else:
-            said.append("the estate's page for %s differs from the specification's words" % qid)
+        beside_it = question.get("note") or question.get("help")
+        for probe, want, got in (("the question's words", A.HOLD_BITCOIN_PROMPT, question.get("prompt")), ("the question's options", list(A.HOLD_BITCOIN_OPTIONS), question.get("options")),
+                                 ("the words beside the question", A.HOLD_BITCOIN_NOTE, beside_it)):
+            if got != want:
+                differ(probe, "%r" % (want,), "the estate serves %r" % (got,))
+        said.append("the estate asked %s in %s words" % (qid, "its own code's" if len(findings) == before else "other"))
     at = next((i for i, l in enumerate(lines) if str(l.get("questionId")) == qid and not l.get("synthetic")), None)
+    scale = next((l for l in lines if str(l.get("questionId")) == A.BITCOIN_FEE_SCALE_QUESTION_ID and not l.get("synthetic")), None)
     if at is None:
-        differ("the read-back's line for %s" % qid, "a line for %s, which the book answers %r" % (qid, yes), "the read-back carries no line for %s" % qid)
+        differ("the read-back's line for %s" % qid, "a line for %s, answered %r" % (qid, answer), "the read-back carries no line for %s" % qid)
         said.append("the read-back carries no line for %s" % qid)
     else:
-        line = lines[at]
-        if str(line.get("prompt")) != A.HOLD_BITCOIN_PROMPT:
-            differ("the question's words on the read-back", "the specification's (section 1): %r" % A.HOLD_BITCOIN_PROMPT, "the read-back heads the line %r" % (line.get("prompt"),))
-        spoken = str(line.get("spoken"))
-        if spoken != yes:
-            differ("the answer read back", "%r, as the book answers %s" % (yes, qid), "the read-back says %r" % spoken, A.POLICY_ANSWERS[qid])
-        beside: List[Dict[str, Any]] = []
-        for l in lines[at + 1:]:
-            if not l.get("synthetic"):
-                break
-            beside.append(l)
-        if spoken == yes and not beside:
-            differ("what the read-back says beside a Yes",
-                   "the specification (section 1; Finding 8, holdBitcoinReadbackSentence): beside a Yes the read-back says what the answer does",
-                   "the read-back carries no line beside %s's" % qid)
-        for l in beside:
-            words = str(l.get("spoken"))
-            for never in T.BITCOIN_NEVER_SAID:
-                if never in words.lower():
-                    differ("what the read-back says beside a Yes", "the specification (Finding 8): no sentence says %r" % never,
-                           "the read-back's %s line says %r" % (l.get("questionId"), words))
-        said.append("the read-back says %s: %r%s" % (qid, spoken, ("; beside it, quoted for a person because the specification gives this sentence's sense and not its "
-                                                                   "words: %s" % " | ".join("\"%s\"" % str(l.get("spoken")) for l in beside)) if beside else "; and nothing beside it"))
-    named: Optional[bool] = None
+        if str(lines[at].get("prompt")) != A.HOLD_BITCOIN_PROMPT:
+            differ("the question's words on the read-back", "%r" % A.HOLD_BITCOIN_PROMPT, "the read-back heads the line %r" % (lines[at].get("prompt"),))
+        if str(lines[at].get("spoken")) != answer:
+            differ("the answer read back", "%r, as it was answered" % answer, "the read-back says %r" % (lines[at].get("spoken"),))
+        beside = [l for l in lines if str(l.get("questionId")) == A.HOLD_BITCOIN_READBACK_QUESTION_ID]
+        if holds and [(l.get("prompt"), l.get("spoken")) for l in beside] != [(A.HOLD_BITCOIN_READBACK_PROMPT, A.HOLD_BITCOIN_READBACK_SENTENCE)]:
+            differ("what the read-back says beside a Yes", "one line headed %r saying \"%s\"" % (A.HOLD_BITCOIN_READBACK_PROMPT, A.HOLD_BITCOIN_READBACK_SENTENCE),
+                   " | ".join("%s: \"%s\"" % (l.get("prompt"), l.get("spoken")) for l in beside) or "nothing beside it")
+        if holds and (scale is None or str(scale.get("spoken")) != A.BITCOIN_FEE_SCALE_SPOKEN):
+            differ("the fee scale read back", "\"%s\"" % A.BITCOIN_FEE_SCALE_SPOKEN, "the read-back says %r" % (scale.get("spoken"),) if scale is not None else "no line for %s" % A.BITCOIN_FEE_SCALE_QUESTION_ID)
+        if not holds and (beside or scale is not None):
+            differ("what stands beside a No", "nothing: no fee scale is asked of a company that holds no bitcoin", " | ".join(str(l.get("spoken")) for l in beside + ([scale] if scale is not None else [])))
+        said.append("the read-back says %s: %r%s" % (qid, lines[at].get("spoken"), ", what holding it means here, and the company's own fee scale" if holds else ", and nothing beside it"))
     if charter is None:
-        said.append("this run holds no compiled charter (the compile answered none), so %s was not compared here" % T.HELD_NETWORKS_FIELD)
+        said.append("this run holds no compiled charter (the compile answered none), so its fields were not compared here")
+        return findings, said, None
+    held, recorded, payment = charter.get(T.HELD_NETWORKS_FIELD), charter.get(T.RECORDED_HELD_NETWORKS_FIELD), charter.get(T.BITCOIN_PAYMENT_FIELD)
+    named = T.BITCOIN_CHAIN in [str(n) for n in (held or [])]
+    if holds:
+        if held != [T.BITCOIN_CHAIN] or recorded != [T.BITCOIN_CHAIN]:
+            differ("%s and %s in the compiled charter" % (T.HELD_NETWORKS_FIELD, T.RECORDED_HELD_NETWORKS_FIELD), "%s each, whatever the realm" % json.dumps([T.BITCOIN_CHAIN]),
+                   "the charter carries %s and %s" % (json.dumps(held, ensure_ascii=False), json.dumps(recorded, ensure_ascii=False)))
+        paying = payment if isinstance(payment, dict) else {}
+        if paying.get("chain") != T.BITCOIN_CHAIN or paying.get("feeScale") != A.BITCOIN_FEE_SCALE_COMPILED:
+            differ("%s in the compiled charter" % T.BITCOIN_PAYMENT_FIELD, "the chain %s and the company's own fee scale %s" % (T.BITCOIN_CHAIN, json.dumps(A.BITCOIN_FEE_SCALE_COMPILED)),
+                   "the charter carries %s" % json.dumps(payment, ensure_ascii=False)[:400])
+        said.append("the compiled charter names %s and carries the fee scale" % ", ".join(str(n) for n in held or []) if named else "the compiled charter names no bitcoin")
     else:
-        row = T.BITCOIN_TESTNET_CHAIN if sandbox else T.BITCOIN_CHAIN
-        held = charter.get(T.HELD_NETWORKS_FIELD)
-        recorded = charter.get(T.RECORDED_HELD_NETWORKS_FIELD)
-        named = held == [row]
-        if not named:
-            differ("%s in the compiled charter" % T.HELD_NETWORKS_FIELD,
-                   "the specification (section 1): %s on the charter of a %s estate that answered Yes" % (json.dumps([row]), "sandbox" if sandbox else "live"),
-                   "the charter carries %s %s" % (T.HELD_NETWORKS_FIELD, json.dumps(held, ensure_ascii=False)))
-        if (sandbox or recorded is not None) and recorded != [T.BITCOIN_CHAIN]:
-            differ("%s in the compiled charter" % T.RECORDED_HELD_NETWORKS_FIELD,
-                   "the specification (section 1): %s beside it, the live-day intent" % json.dumps([T.BITCOIN_CHAIN]),
-                   "the charter carries %s %s" % (T.RECORDED_HELD_NETWORKS_FIELD, json.dumps(recorded, ensure_ascii=False)))
-        among: List[str] = []
-        for field in ("allowedChains", "recordedChains"):
-            crossed = [str(c) for c in (charter.get(field) or []) if T.is_bitcoin_chain(c)]
-            if crossed:
-                among.append("%s among %s" % (", ".join(crossed), field))
-                differ("a Bitcoin row among %s" % field, "the specification (section 1): nothing is added to allowedChains or recordedChains — bitcoin is held, not paid",
-                       "the charter's %s carries %s" % (field, ", ".join(crossed)))
-        said.append("the compiled charter of this %s estate carries %s %s and %s %s, and %s" % (
-            "sandbox" if sandbox else "live", T.HELD_NETWORKS_FIELD, json.dumps(held, ensure_ascii=False), T.RECORDED_HELD_NETWORKS_FIELD,
-            json.dumps(recorded, ensure_ascii=False), ("a Bitcoin row where none belongs: %s" % "; ".join(among)) if among else "no Bitcoin row among allowedChains or recordedChains"))
+        if held or recorded or payment:
+            differ("a holding in the compiled charter of a company that answered No", "none of %s, %s and %s" % (T.HELD_NETWORKS_FIELD, T.RECORDED_HELD_NETWORKS_FIELD, T.BITCOIN_PAYMENT_FIELD),
+                   "the charter carries %s, %s and %s" % (json.dumps(held, ensure_ascii=False), json.dumps(recorded, ensure_ascii=False), json.dumps(payment, ensure_ascii=False)[:200]))
+        said.append("the compiled charter carries none of %s, %s and %s" % (T.HELD_NETWORKS_FIELD, T.RECORDED_HELD_NETWORKS_FIELD, T.BITCOIN_PAYMENT_FIELD) if not (held or recorded or payment) else "the compiled charter names a holding all the same")
+    for field in ("allowedChains", "recordedChains"):
+        crossed = [str(c) for c in (charter.get(field) or []) if T.is_bitcoin_chain(c)]
+        if crossed:
+            differ("a Bitcoin row among %s" % field, "nothing added to allowedChains or recordedChains: bitcoin is held by its own question", "the charter's %s carries %s" % (field, ", ".join(crossed)))
+            said.append("%s among %s" % (", ".join(crossed), field))
     return findings, said, named
 
 
@@ -11388,14 +11651,10 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
                "(Spec T31 §1.1)" % (expected_recorded_networks(), A.POLICY_ANSWERS["C2"]["cents"], A.POLICY_ANSWERS["C3"]["cents"], INTERVIEW_AWAITING_CHANGE_APPROVALS))
     line("S3", "GET /v1/onboarding/charter → expect standsWritten true")
     line("S3", "GET /v1/journey → expect currentStage 2 of %d" % JOURNEY_STAGE_COUNT)
-    # S3b — Spec T32 item 2: the charter read back, and bitcoin found named as the estate's specification words it; the station makes no call of its own
-    # Spec T35, the foreman's decision of 13 December 2026: the book answers C9B No, so the station is skipped by name and says why; what follows the
-    # sentence is what the station holds where the harness answers Yes (a double of an estate at Spec AER360-BTC-1)
-    answered_no = ("" if A.POLICY_ANSWERS[A.HOLD_BITCOIN_QUESTION_ID]["choice"] == A.HOLD_BITCOIN_YES else
-                   "%s; where the harness answers %s Yes: " % (T.BITCOIN_ANSWERED_NO_SENTENCE % (A.HOLD_BITCOIN_QUESTION_ID, A.POLICY_ANSWERS[A.HOLD_BITCOIN_QUESTION_ID]["choice"]), A.HOLD_BITCOIN_QUESTION_ID))
-    line("S3b", "[compare] the read-back and the compiled charter S3 read, for bitcoin named as the specification words it (Spec AER360-BTC-1 §1, §7) → %sexpect the read-back's line for %s headed \"%s\" and answered Yes, with a line beside it saying what the answer does (the specification gives that sentence's sense and not its words: it is quoted for a person, and held to never saying %s); the compiled charter's %s %s in the sandbox and %s live, %s %s beside it, and nothing added to allowedChains or recordedChains; a Policy Interview that does not ask %s stands before catalog version 20, and the station is skipped by name" % (
-        answered_no, A.HOLD_BITCOIN_QUESTION_ID, A.HOLD_BITCOIN_PROMPT, " or ".join("\"%s\"" % words for words in T.BITCOIN_NEVER_SAID),
-        T.HELD_NETWORKS_FIELD, _j([T.BITCOIN_TESTNET_CHAIN]), _j([T.BITCOIN_CHAIN]), T.RECORDED_HELD_NETWORKS_FIELD, _j([T.BITCOIN_CHAIN]), A.HOLD_BITCOIN_QUESTION_ID))
+    # S3b — what the charter says of bitcoin, held to what this company answers (Spec HRW-3); the station makes no call of its own
+    holds_words = "a company that holds bitcoin (--holds-bitcoin at its birth)"
+    line("S3b", "[compare] the read-back and the compiled charter S3 read, held to the company's own answer at %s (\"%s\"; the book answers %s) → expect that answer read back; for %s, one line beside it saying what holding bitcoin means here, the fee scale it gave at %s, and %s, %s and %s in the compiled charter; for a company that answers No, nothing beside it and none of the three; and no Bitcoin row among allowedChains or recordedChains either way" % (
+        A.HOLD_BITCOIN_QUESTION_ID, A.HOLD_BITCOIN_PROMPT, A.POLICY_ANSWERS[A.HOLD_BITCOIN_QUESTION_ID]["choice"], holds_words, A.BITCOIN_FEE_SCALE_QUESTION_ID, T.HELD_NETWORKS_FIELD, T.RECORDED_HELD_NETWORKS_FIELD, T.BITCOIN_PAYMENT_FIELD))
     # S4 — Spec T10: every person is brought in on their own credential
     approver = A.PEOPLE[A.PAYMENT_APPROVER]
     line("S4", "GET /v1/approver-seats (as %s) → expect the charter's seats as this run finds them: which credential %s's seat names before anybody is brought in again" % (founder.name, approver.name))
@@ -11482,15 +11741,12 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
             T.WALLETS_REGISTER_ROUTE, founder.name))
     line("S5s", "[file] ~/.aer360-harness/%s/%s → the two wallets written down (walletId, walletNumber, address, bornAt; no key), mode 0600, so a later run takes them on; the first wallet's address printed on one line for the owner to fund with the book's SOL amount plus the %s reserve (Spec T29 §0a.3)" % (
         A.ESTATE["client_id"], T.SOLANA_WALLETS_FILE, T.sol_words(T.FEE_RESERVE_LAMPORTS)))
-    # S5b-1, S5b-2 — Spec T32 items 3 and 4: the address the estate shows for the holding, and the reading, as the founder's Wallets screen asks them
-    line("S5b-1", "GET %s (as %s) → expect whether the estate holds bitcoin and, where it does, each wallet in the founder's sight with its address or the sentence for its absence (Spec AER360-BTC-1 §6; it reads no chain): each address of the form of the network the deployment serves — %s… on %s for a sandbox estate, %s… on %s for a live one — or, where the main network's row is closed, held true, open false, no wallets and the one sentence \"%s\" (Finding 8); held false, or no such road, and the Bitcoin stations after this one are skipped by name; %s (503) and they are skipped as well" % (
-        T.BITCOIN_LIST_ROUTE, founder.name, T.BITCOIN_ADDRESS_PREFIXES[T.BITCOIN_TESTNET_CHAIN], T.BITCOIN_TESTNET_CHAIN, T.BITCOIN_ADDRESS_PREFIXES[T.BITCOIN_CHAIN], T.BITCOIN_CHAIN,
-        T.BITCOIN_ADDRESS_OPENS_LATER_SENTENCE, T.BITCOIN_ROAD_CLOSED))
-    line("S5b-1", "[print] the address the estate shows for the holding, for a person → one note for each wallet that shows one, as Series G is printed for a person: the harness invents no address, asks no faucet and sends nothing to it; where no wallet shows one, the estate's sentence for its absence (Spec T32 item 3)")
-    line("S5b-2", "GET %s (as %s) — only where S5b-1 did not read it (a run resumed here) → expect the same answer, read for the wallets a reading is asked of" % (T.BITCOIN_LIST_ROUTE, founder.name))
-    line("S5b-2", "GET %s (as %s) — for each wallet that shows an address, %d at most; where none shows one, the first wallet listed, once → expect the wallet's reading, as the founder's \"Read this wallet's bitcoin\" asks it (Spec AER360-BTC-1 §4 to §6): %s true or false and the reading of the address the list showed, with two sources or more where the answer names them; or %s (503, naming %s — the Bitcoin stations after this one are skipped by name), %s (503, the latched sentence with its four-key detail, or the met stop's own) or %s (429), each the estate's refusal as expected; or a silence (%s, with \"%s\" where the cause is %s), reported as a silence, FAILED — prerequisite, and never as a pass; skipped where the row is closed and no reading is offered" % (
-        T.BITCOIN_WALLET_ROUTE % "<walletId>", founder.name, T.BITCOIN_READINGS_AT_MOST, T.BITCOIN_HISTORY_WHOLE_FIELD, T.BITCOIN_ROAD_CLOSED, T.BITCOIN_SOURCES_SETTING,
-        T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED, T.BITCOIN_STATE_SILENT, T.BITCOIN_TIPS_APART_SENTENCE, T.BITCOIN_CAUSE_TIPS_APART))
+    # S5b-1, S5b-2 — whether the estate holds bitcoin, and the reading of a wallet (Spec T32; Spec HRW-3)
+    line("S5b-1", "GET %s (as %s) → expect held false and nothing else said, for a company whose charter answers No; for %s held true, open, on %s, what bitcoin is for here, whether it can be sent, and each wallet's own address (%s…) or the sentence for its absence, each address printed for a person" % (
+        T.BITCOIN_LIST_ROUTE, founder.name, holds_words, T.BITCOIN_CHAIN, T.BITCOIN_ADDRESS_PREFIXES[T.BITCOIN_CHAIN]))
+    line("S5b-2", "GET %s (as %s) — for one wallet of the register where the company holds none → expect %s and \"%s\"; for %s, each wallet that shows an address, %d at most → expect the reading: the address the list showed, as of one block both sources hold, the balance in both columns, %s true or false; or %s, %s (503) or %s (429), each a refusal as expected; or a silence, reported as a silence and never as a pass" % (
+        T.BITCOIN_WALLET_ROUTE % "<walletId>", founder.name, T.BITCOIN_STATE_NOT_HELD, T.BITCOIN_NOT_HELD_READING_SENTENCE, holds_words, T.BITCOIN_READINGS_AT_MOST, T.BITCOIN_HISTORY_WHOLE_FIELD, T.BITCOIN_ROAD_CLOSED,
+        T.BITCOIN_SOURCES_DISAGREE, T.BITCOIN_READS_LIMITED))
     # S6 — Spec T12: since AER 360 Spec 95 the whitelist door admits any active roster signer; the harness presses the roster
     # people it holds a passkey for, in order (the founder last), until the estate answers whitelisted or nobody is left. A press
     # refused SIGNATURE_NOT_COUNTED (its seat bound to a retired credential, Spec 95/99) is recorded and the next person presses.
@@ -11533,15 +11789,15 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
             _j({"displayName": "Solana slip: %s" % words, "defaultAsset": T.PAYMENT_ASSET, "defaultChain": T.SOLANA_CHAIN, "addresses": [{"chain": T.SOLANA_CHAIN, "address": slip}]}),
             founder.name, T.ADDRESS_MALFORMED, T.solana_address_malformed_sentence(fault), fault))
     line("S6s", "GET /v1/payees → expect none of the three slips on any row; the payee written down beside the wallets at ~/.aer360-harness/%s/%s" % (A.ESTATE["client_id"], T.SOLANA_WALLETS_FILE))
-    # S6b — Spec T32 item 5: held, not paid — a payee offered on the estate's Bitcoin row, at the address the estate itself shows, refused in the estate's sentence
-    bitcoin_row_words = "<the estate's Bitcoin row: %s in the sandbox, %s live>" % (T.BITCOIN_TESTNET_CHAIN, T.BITCOIN_CHAIN)
-    bitcoin_address_words = "<the address the estate shows at S5b-1, else the specification's own example address on %s>" % T.BITCOIN_CHAIN
-    held_not_paid = "%d %s: \"%s\" followed by what the door did not do, matched with the harness's sentence matcher (Spec AER360-BTC-1 §2 and Finding 8)" % (
-        T.BITCOIN_REFUSAL_STATUSES[T.BITCOIN_HELD_NOT_PAID], T.BITCOIN_HELD_NOT_PAID, T.BITCOIN_HELD_NOT_PAID_SENTENCE)
-    line("S6b", "POST /v1/payees %s (as %s) → expect %s; an acceptance, another code or another sentence is a finding that names both" % (
-        _j({"displayName": A.BITCOIN_PAYEE_PROBE_NAME, "defaultAsset": T.BTC, "defaultChain": bitcoin_row_words, "addresses": [{"chain": bitcoin_row_words, "address": bitcoin_address_words}]}),
-        founder.name, held_not_paid))
-    line("S6b", "GET /v1/payees (as %s) → expect no payee on a Bitcoin row and none at the address offered: nothing was written" % founder.name)
+    # S6b — the payee door and bitcoin (Spec T32; Spec HRW-3)
+    probe_payee = lambda chain, address: _j({"displayName": A.BITCOIN_PAYEE_PROBE_NAME, "defaultAsset": T.BTC, "defaultChain": chain, "addresses": [{"chain": chain, "address": address}]})  # noqa: E731
+    line("S6b", "GET %s (as %s) → expect Bitcoin offered, carrying %s alone, exactly where the company holds it" % (T.OFFERED_NETWORKS_ROUTE, founder.name, T.BTC))
+    line("S6b", "POST /v1/payees %s (as %s) → expect %d %s, of every company: \"%s %s\"" % (
+        probe_payee(T.BITCOIN_TESTNET_CHAIN, T.BITCOIN_TESTNET_EXAMPLE_ADDRESS), founder.name, T.BITCOIN_REFUSAL_STATUSES[T.BITCOIN_TEST_NETWORK_NOT_OFFERED], T.BITCOIN_TEST_NETWORK_NOT_OFFERED, T.BITCOIN_TEST_NETWORK_JUDGMENT, T.BITCOIN_DOOR_SAYS["payee"]))
+    line("S6b", "POST /v1/payees %s (as %s) — of a company that holds none → expect %d %s: \"%s %s\"" % (
+        probe_payee(T.BITCOIN_CHAIN, T.BITCOIN_SPEC_EXAMPLE_ADDRESS), founder.name, T.BITCOIN_REFUSAL_STATUSES[T.BITCOIN_NOT_HELD], T.BITCOIN_NOT_HELD, T.BITCOIN_NOT_HELD_JUDGMENT, T.BITCOIN_DOOR_SAYS["payee"]))
+    line("S6b", "GET /v1/payees (as %s) → expect nothing written by a refusal" % founder.name)
+    line("S6b", "[only %s] POST /v1/payees, then promote and approve, as S6 → expect %s whitelisted on %s at the owner's own address (%s in payee.env), and at no other" % (holds_words, A.BITCOIN_PAYEE_NAME, T.BITCOIN_CHAIN, T.OWNER_BITCOIN_FIELD))
     # S7 — Spec T14: the Treasury, the money before, the shortfall paid, S7a, the gas credits, the three payments judged on money that moved, the money after
     clerk = A.PEOPLE[A.PAYMENT_CLERK]
     treasurer = "%s at %s" % (founder.name, T.TREASURY["short"])
@@ -11680,18 +11936,20 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
     line("S7s-3", "%s (as %s) → the Solana wallets' holdings after S7s-1 through the estate's own road: each wallet's SOL and its USDC (zero where no token account stands), from the two-source reader (services/holdings.ts); on a closed road the refresh skips the wallet with %s and the overview shows its row with no figure" % (
         holdings_road, clerk.name, T.SOLANA_ROAD_CLOSED))
     line("S7s-3", "GET /v1/payees (as %s) → expect the Solana payee's solanaUsdcAccount unchanged since S6s" % clerk.name)
-    # S7b-1 to S7b-4 — Spec T32 item 5: held, not paid — a set's review and a run each offered one satoshi on the estate's Bitcoin row and refused in the
-    # estate's sentence; the imported file's door and the deposit door are not walked, and say so by name
-    bitcoin_probe_row = lambda invoice: {"oneOff": {"chain": bitcoin_row_words, "address": bitcoin_address_words, "declared": True, "payeeName": A.BITCOIN_ONE_OFF_NAME},  # noqa: E731
-                                         "asset": T.BTC, "chain": bitcoin_row_words, "amountMinor": str(T.BITCOIN_PROBE_SATOSHIS), "invoiceRef": invoice}
-    line("S7b-1", "POST /v1/sets/review %s (as %s) → expect %s — on the answer itself, or on the review's gate row with the review not acceptable (the gate row in setgates.ts); nothing created" % (
-        _j({"pays": [bitcoin_probe_row(A.BITCOIN_SET_INVOICE)], "duplicatesAcknowledged": False}), clerk.name, held_not_paid))
+    # S7b-1 to S7b-4 — a review, an imported file, a run and a deposit, in bitcoin (Spec T32; Spec HRW-3)
+    bitcoin_probe_row = lambda invoice: {"oneOff": {"chain": T.BITCOIN_CHAIN, "address": T.BITCOIN_SPEC_EXAMPLE_ADDRESS, "declared": True, "payeeName": A.BITCOIN_ONE_OFF_NAME},  # noqa: E731
+                                         "asset": T.BTC, "chain": T.BITCOIN_CHAIN, "amountMinor": str(T.BITCOIN_PROBE_SATOSHIS), "invoiceRef": invoice}
+    not_held_said = lambda door: "%d %s: \"Payment 1: %s %s\"" % (T.BITCOIN_REFUSAL_STATUSES[T.BITCOIN_NOT_HELD], T.BITCOIN_NOT_HELD, T.BITCOIN_NOT_HELD_JUDGMENT, T.BITCOIN_DOOR_SAYS[door])  # noqa: E731
+    line("S7b-1", "POST /v1/sets/review %s (as %s) → expect, of a company that holds none, %s; of %s, the payment refused %s because the address is on no whitelist; and then its payment to the whitelisted payee reviewed: acceptable with the network's fee said, or refused because the wallet holds too little" % (
+        _j({"pays": [bitcoin_probe_row(A.BITCOIN_SET_INVOICE)], "duplicatesAcknowledged": False}), clerk.name, not_held_said("review"), holds_words, T.BITCOIN_PAYMENT_NOT_BUILT))
     line("S7b-1", "GET /v1/sets (as %s) → expect no run carrying %s: a review creates nothing" % (clerk.name, A.BITCOIN_SET_INVOICE))
-    line("S7b-2", "[not walked] POST /v1/imports/:importId/review → %s" % T.BITCOIN_IMPORT_NOT_WALKED_SENTENCE)
-    line("S7b-3", "POST /v1/sets %s (as %s) → expect %s; a run created is a finding, left as the estate made it and never submitted, approved or executed" % (
+    line("S7b-2", "POST %s {\"filename\": \"%s\", \"content\": <a file of one row in bitcoin>} (as %s) → expect the row refused %s, of every company: \"Row 1: %s %s\"" % (
+        T.BITCOIN_IMPORT_ROUTE, A.BITCOIN_IMPORT_FILENAME, clerk.name, T.BITCOIN_HELD_NOT_PAID, T.BITCOIN_HELD_NOT_PAID_JUDGMENT, T.BITCOIN_DOOR_SAYS["import"]))
+    line("S7b-3", "POST /v1/sets %s (as %s) — of a company that holds none → expect %s; and GET /v1/sets with no run carrying %s" % (
         _j({"pays": [bitcoin_probe_row(A.BITCOIN_RUN_INVOICE)], "duplicatesAcknowledged": False, "idempotencyKey": "aer360-harness-<run>-%s" % A.BITCOIN_RUN_KEY,
-            "reference": "Harness bitcoin probe %s" % A.BITCOIN_RUN_KEY}), clerk.name, held_not_paid))
-    line("S7b-3", "GET /v1/sets (as %s) → expect no run carrying %s: nothing was created" % (clerk.name, A.BITCOIN_RUN_INVOICE))
+            "reference": "Harness bitcoin probe %s" % A.BITCOIN_RUN_KEY}), clerk.name, not_held_said("creation"), A.BITCOIN_RUN_INVOICE))
+    line("S7b-3", "[only %s, and only where the owner has written a figure: %s] one payment to the owner's own address, reviewed, created, approved and executed as S7's are, inside the run's one dollar with its network fee → expect it signed on the road %s, handed to the network under its transaction's own id, and standing there: sent, then paid at %d blocks deep, about an hour on the real network" % (
+        holds_words, "%d satoshi" % A.BITCOIN_PAYMENT_SATOSHIS if A.BITCOIN_PAYMENT_SATOSHIS is not None else "none is written", T.BITCOIN_ROAD_WORD, T.BITCOIN_PAID_AT_BLOCKS))
     line("S7b-4", "[not walked] POST /v1/deposits → %s" % T.BITCOIN_DEPOSIT_NOT_WALKED_SENTENCE)
     # S7p-1, S7p-2, S7h, S7t-1, S7t-2 — Spec T35 group 5: what the estate has gained, walked at no cost; each reads or is refused, none pays and none moves anything
     limited = A.PEOPLE[A.PERSON_LIMIT["person"]]
@@ -11834,7 +12092,7 @@ def dry_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None, with_inv
 # ---------------------------------------------------------------------------
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="The Estate Harness: walks AER 360 end to end as a founder (Spec T7).")
-    parser.add_argument("--base", default=DEFAULT_BASE, help="the estate's base URL (default %s; %s for the demo estate)" % (DEFAULT_BASE, DEMO_BASE))
+    parser.add_argument("--base", default=DEFAULT_BASE, help="the estate's base URL (default %s)" % DEFAULT_BASE)
     parser.add_argument("--invite", help="the founder's one-time invitation link, first run only; never paste it into a chat")
     parser.add_argument("--treasury-invite", dest="treasury_invite", help="Harness Treasury's founder invitation link, the birth run only (Spec T14); never paste it into a chat")
     parser.add_argument("--from", dest="start_at", help="resume at a station, for example S5, signing in with the stored passkeys")
@@ -11842,6 +12100,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--fresh", action="store_true", help="set the stored passkeys aside and enrol a new estate; refuses without --invite")
     parser.add_argument("--out", default=".", help="the folder the report is written to (default the working folder)")
     parser.add_argument("--store", default=STORE_DIR, help="where the passkeys are kept (default ~/.aer360-harness)")
+    parser.add_argument("--holds-bitcoin", dest="holds_bitcoin", action="store_true",
+                        help="a company born by this run answers Yes at C9B, whether it holds bitcoin, with the fee scale the page itself puts forward (Spec HRW-3); without it the book's No. "
+                             "A company whose charter already stands is walked as its charter says")
     parser.add_argument("--funds-wait", dest="funds_wait", type=float, default=FUNDS_WAIT_SECONDS, metavar="SECONDS",
                         help="how long S7s-1 waits for the owner's SOL to reach the first Solana wallet, read through the estate's holdings road (default %d; Spec T29 §0a.3)" % int(FUNDS_WAIT_SECONDS))
     args = parser.parse_args(argv)
@@ -11858,6 +12119,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("--fresh refuses to run without a new --invite <link>: a second estate is a deliberate act.")
         return 2
     runner = Runner(args.base, args.store, args.invite, args.fresh, args.start_at, args.out, treasury_invite=args.treasury_invite, funds_wait=args.funds_wait)
+    runner.answer_overrides.setdefault("policy", {}).update(A.bitcoin_answers(args.holds_bitcoin))
     try:
         runner.run()
     except KeyboardInterrupt:

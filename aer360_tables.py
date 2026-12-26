@@ -71,6 +71,12 @@ def chain_id_for_name(name: Any) -> str:
     return REGISTRY_IDS_BY_NAME.get(wanted, wanted)
 
 
+def network_name(chain: Any) -> str:
+    """The name a person reads for a network the book chose, by the registry's id of it (Spec HRW-3): "arbitrum" → "Arbitrum One"; the id itself for any other."""
+    wanted = str(chain).strip().lower()
+    return next((name for name in C9_NETWORK_CHOICES if chain_id_for_name(name) == wanted), wanted)
+
+
 class Derived(NamedTuple):
     """One test address: the bytes, what it stands for, and the label it was derived from."""
 
@@ -381,6 +387,7 @@ INSTRUCTION_TERMINAL_STATES = ("confirmed", "failed", "rejected")          # pac
 SET_TERMINAL_STATES = ("settled", "partially_settled", "cancelled")        # states.ts TERMINAL_SET_STATES
 PLATFORM_LANDED = "landed"                   # the platform's word for an operation whose receipt the sponsor read (GET /v1/gas/operations/{hash}); the estate's is `confirmed`
 SET_SETTLED = "settled"                      # states.ts resolveSetOutcome: every instruction confirmed
+INSTRUCTION_BROADCASTING_STATE = "broadcasting"  # states.ts: handed to the network and not yet called landed
 INSTRUCTION_CONFIRMED_STATE = "confirmed"    # states.ts: the instruction landed and its receipt was read
 # The sandbox chain's names as the estate speaks them: the compiled charter's `allowedChains` word (onboardingcompiler.ts) and the
 # registry's short name (packages/shared/src/chains.ts). Either names the AEREDIUM testnet whose RPC Spec T13 pinned above.
@@ -654,7 +661,8 @@ WALLET_PRESS_OPTIONS_ROUTE = "/v1/workspace/wallets/options"   # step one of the
 WALLET_PRESS_ROUTE = "/v1/workspace/wallets"                   # step two: the same answers, the assertion, issuedAtMs, walletId → born, wallet, signingGroup
 WALLETS_REGISTER_ROUTE = "/v1/aer360/wallets"                  # the register: wallets [{walletId, walletNumber, name, address, chains, keyed, level, …}]
 PLAN_ROUTE = "/v1/aer360/plan"                                 # the plan, and signingGroup {accountId, assigned, standing, sentence}, read live from the platform
-SANDBOX_ALLOWANCE_ROUTE = "/v1/workspace/sandbox-allowance"    # {realm, allowance: {allowanceUsdCents, spentUsdCents, leftUsdCents, said} | null} — NO LONGER ASKED (Spec T35): the estate holds no allowance in all since its Spec AER360-PLAIN-2 (item 2), and removed the read with its line; kept as the record of the road Spec T29 §0a.6 read, for a double of that estate
+# The road that answered an allowance in all, gone from the estate since its Spec AER360-PLAIN-2 (item 2). Neither leg asks it, and the tests hold that: it is no road here.
+ALLOWANCE_ROAD_GONE = "/v1/workspace/sandbox-allowance"
 REFRESH_ROUTE = "/v1/aer360/refresh"                           # POST (author): every wallet's holdings read live; {holdings: {taken, skipped: [{holder, wallet, asset, reason}], source}, …}
 OVERVIEW_ROUTE = "/v1/aer360/overview"                         # {holders: [{name, wallets: [{id, walletNumber, name, holdingBaseMinor, absence, holdings: [{asset, chain, amountMinor, …}]}]}]}
 READINESS_ROUTE = "/v1/workspace/readiness"                    # {transactable, reason, workspace}
@@ -884,7 +892,6 @@ WAITING_FOR_SOL_SENTENCE = ("waiting for the owner's SOL: the Solana wallet %s h
                             "holdings road; the owner sends it once, at his amount, from his own wallet; the wait of %d s under --funds-wait ran out and nothing was sent")
 NO_ROOM_UNDER_THE_DOLLAR_SENTENCE = ("no room under the one-dollar total (Spec T24): the book's payments on %s come to %s and the Solana payment is worth %s at the estate's "
                                      "own valuation, %s in all; the harness refuses to exceed one dollar in a run, and nothing was sent")
-ALLOWANCE_SHORT_SENTENCE = "the sandbox allowance is short: the estate says \"%s\", and the Solana payment is worth %s at the estate's valuation; nothing was sent (Spec T29 §0a.6)"  # said by no station of the estate harness since Spec T35; kept for Harness Real World's R7s-1, which that spec does not touch
 ABOVE_THE_ESTATE_LIMIT_SENTENCE = ("the Solana payment is worth %s at the estate's own valuation, above the estate's limit of %s for one transaction, which its own row carries "
                                    "while it is in limited mode; the estate would refuse it at its review, so nothing was sent (Spec T35; the allowance in all that Spec T29 "
                                    "§0a.6 read here is gone from the estate, Spec AER360-PLAIN-2 item 2)")
@@ -897,90 +904,110 @@ CLOSED_ROAD_TRUTH_TOLD = "the road is closed, and the estate said so by name: %s
 
 
 # ---------------------------------------------------------------------------
-# BITCOIN, HELD AND NOT PAID (Spec T32, 14 November 2026): the estate harness learns that an estate holds bitcoin. Every code, route, word and
-# sentence below is taken from the estate's own specification — Spec AER360-BTC-1 (aeredium/AERAccounts), with its security reading of 12 November
-# 2026 (brief AER360-BTC-1b) and its second reading and the owner's ruling of 13 November 2026 (brief AER360-BTC-1c) — as the builder brief of Spec
-# T32 carries it whole, and the section each came from is named beside it. NOT ONE IS READ FROM THE ESTATE'S CODE: aeredium/AERAccounts stands
-# outside this harness's working folder. So where the specification names a thing and gives neither its words nor its field — the read-back's
-# sentence beside a Yes, the closed road's whole sentence, the met stop's, the limit's, the field names of the two reads, the road that creates an
-# import, the body of the deposit door — no word is written here for it: the station reads the estate's answer at the run, prints it, and holds it
-# only to what the specification does say.
-#   §1  the question C9B of catalog version 20, compulsory, Yes or No, in Part C straight after C9 (the book carries its words, aer360_answers.py);
-#       Yes compiles heldNetworks ['bitcoin'] on a live charter and ['bitcoin-testnet'] on a sandbox one, with recordedHeldNetworks ['bitcoin']
-#       beside it; No, or never asked, writes neither; nothing is added to allowedChains or recordedChains; the read-back says, beside a Yes, what
-#       the answer does.
-#   §2  two rows of a third family, `bitcoin`: `bitcoin` (asset BTC) and `bitcoin-testnet` (test network 4, sandbox only), both payouts false; BTC
-#       is eight decimals; every payment door refuses a Bitcoin row BITCOIN_HELD_NOT_PAID (422) in a sentence of its own, before
-#       CHAIN_RECEIVABLE_ONLY and NETWORK_NOT_OFFERED — the payee door, the counterparty door, a run's review and its creation, the run road, the
-#       import.
-#   §3  the address: the native SegWit address (P2WPKH) of the wallet key's own public point, bech32 (BIP-173), `bc1q…` on bitcoin and `tb1q…` on
-#       bitcoin-testnet; derived at each read, never typed, stored or editable; shown only where the charter says the company holds bitcoin.
-#   §4  the road, read only, through two sources that must agree: closed (BITCOIN_ROAD_CLOSED, 503, naming BITCOIN_SOURCES), stopped
-#       (BITCOIN_SOURCES_DISAGREE, 503) or open; a source that does not answer is silence, never a refusal.
-#   §5, §6  the holding under the two-column law, and the two reads: GET /v1/aer360/bitcoin (whether the estate holds bitcoin and, where it does,
-#       each wallet in the reader's sight with its address or the sentence for its absence; it reads no chain) and GET
-#       /v1/aer360/bitcoin/wallets/:walletId (one wallet's reading, on demand).
-#   The reading of 12 November: Finding 1 (a stop told two ways, `met` and `latched`), Finding 3 (BITCOIN_READS_LIMITED, 429), Finding 8 (the main
-#       network's row closed by the constant BITCOIN_MAIN_NETWORK_OPEN until brief AER360-BTC-2: held true, open false, no wallets, one sentence).
-#   The reading of 13 November: historyWhole on the wallet's reading; the silence of tips that stood a block apart (cause 'tips_apart').
+# BITCOIN, HELD AND SENT (Spec T32, 14 November 2026, taught the harness that an estate holds bitcoin; Spec HRW-3, 26 December 2026, teaches it the
+# estate that stands today). Spec T32 was written from Spec AER360-BTC-1 as its brief carried it, before the estate could send bitcoin: every payment
+# door refused it. Spec AER360-BTC-2 (17 November 2026) reversed that, and from 13 December the eight Bitcoin stations were left skipped by name. EVERY
+# CODE, ROAD, FIELD AND SENTENCE BELOW IS READ NOW FROM THE ESTATE'S OWN CODE, aeredium/AERAccounts main 9d347790 (version 0.203), and its file is named
+# beside it; the sentences were taken by running that code, letter for letter, and each was met on a stand of it, by a company that holds bitcoin and by
+# one that holds none. WHAT IS SO SINCE SPEC AER360-BTC-2:
+#   the charter      C9B, compulsory, Yes or No; behind a Yes, C9C, the client's own fee scale. Yes compiles heldNetworks ['bitcoin'] and
+#                    recordedHeldNetworks ['bitcoin'] WHATEVER THE REALM, and bitcoinPayment with the scale beside them; No writes none of the three.
+#   the holding      on the Bitcoin network itself for every estate, in limited mode or in production mode: the test network is offered to nobody.
+#   the doors        a payee, a run's review and its creation admit a Bitcoin row for a company whose charter says it holds bitcoin and refuse any other
+#                    BITCOIN_NOT_HELD, naming C9B; an imported file refuses the row BITCOIN_HELD_NOT_PAID for everybody.
+#   the payment      only to a payee on the whitelist (no one-off payment in bitcoin); the fee held to the client's own scale; called paid at six blocks.
 # ---------------------------------------------------------------------------
-BITCOIN_SPEC = ("Spec AER360-BTC-1 with its security reading of 12 November 2026 and its second reading of 13 November 2026, as the builder brief "
-                "of Spec T32 carries it whole")
-BITCOIN_CHAIN = "bitcoin"                    # §2: the row a live estate holds on — Bitcoin, asset BTC, payouts false
-BITCOIN_TESTNET_CHAIN = "bitcoin-testnet"    # §2: the row a sandbox estate holds on — test network 4, sandbox only, payouts false
+BITCOIN_SPEC = "Spec AER360-BTC-2 as aeredium/AERAccounts main 9d347790 carries it out"
+BITCOIN_CHAIN = "bitcoin"                    # shared/chains.ts: the row every estate that holds bitcoin holds on
+BITCOIN_TESTNET_CHAIN = "bitcoin-testnet"    # shared/chains.ts: in the registry, and offered to nobody since Spec AER360-BTC-2
 BITCOIN_CHAINS = (BITCOIN_CHAIN, BITCOIN_TESTNET_CHAIN)
-BTC = "BTC"                                  # §2: the rows' asset
-BTC_DECIMALS = 8                             # §2: "BTC is eight decimals in money.ts"
+BTC = "BTC"
+BTC_DECIMALS = 8                             # shared/money.ts
 ASSET_DECIMALS[BTC] = BTC_DECIMALS
-BITCOIN_ADDRESS_PREFIXES = {BITCOIN_CHAIN: "bc1q", BITCOIN_TESTNET_CHAIN: "tb1q"}  # §3: bc1q… on bitcoin and tb1q… on bitcoin-testnet
-BECH32_ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"  # BIP-173, which §3 names: the thirty-two characters an address is spelled in after its separator
-# §3: witness version 0 over the HASH160 (twenty bytes) of the key's point — the prefix's two letters, the separator 1, the version's q, the
-# thirty-two characters that carry twenty bytes five bits at a time, and the checksum's six
+BITCOIN_ADDRESS_PREFIXES = {BITCOIN_CHAIN: "bc1q", BITCOIN_TESTNET_CHAIN: "tb1q"}
+BECH32_ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"  # BIP-173: the thirty-two characters an address is spelled in after its separator
+# witness version 0 over the HASH160 (twenty bytes) of the key's point — the prefix's two letters, the separator 1, the version's q, the thirty-two
+# characters that carry twenty bytes five bits at a time, and the checksum's six
 BITCOIN_P2WPKH_LENGTH = 42
-BITCOIN_SPEC_EXAMPLE_ADDRESS = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"  # §4: "BIP-173's own example address", the one address the specification writes out
-HELD_NETWORKS_FIELD = "heldNetworks"                    # §1: the compiled charter's field for a Yes
-RECORDED_HELD_NETWORKS_FIELD = "recordedHeldNetworks"   # §1: the live-day intent beside it, as recordedChains stands to allowedChains
-BITCOIN_LIST_ROUTE = "/v1/aer360/bitcoin"               # §6: whether the estate holds bitcoin, and each wallet in the reader's sight
-BITCOIN_WALLET_ROUTE = "/v1/aer360/bitcoin/wallets/%s"  # §6: one wallet's reading — the founder's "Read this wallet's bitcoin"
-BITCOIN_HELD_NOT_PAID = "BITCOIN_HELD_NOT_PAID"         # "The refusals": 422, a judgment, the same on retry
-BITCOIN_ROAD_CLOSED = "BITCOIN_ROAD_CLOSED"             # "The refusals": 503, a deployment fault, naming BITCOIN_SOURCES
-BITCOIN_SOURCES_DISAGREE = "BITCOIN_SOURCES_DISAGREE"   # "The refusals": 503, a stop
-BITCOIN_READS_LIMITED = "BITCOIN_READS_LIMITED"         # Finding 3: 429, saying the figure and how long to wait
-BITCOIN_WALLET_NOT_FOUND = "WALLET_NOT_FOUND"           # §6: a wallet outside the reader's sight
-BITCOIN_REFUSAL_STATUSES = {BITCOIN_HELD_NOT_PAID: 422, BITCOIN_ROAD_CLOSED: 503, BITCOIN_SOURCES_DISAGREE: 503, BITCOIN_READS_LIMITED: 429}
-BITCOIN_SOURCES_SETTING = "BITCOIN_SOURCES"             # §4: the setting a closed road's refusal names
-# Finding 8 (which reworded §2's "held and moved"): the judgment every payment door says of a Bitcoin row, "followed by what the door did not do"
-BITCOIN_HELD_NOT_PAID_SENTENCE = ("Bitcoin is held on this estate as a store of value and is not a method of payment, because a Bitcoin payment takes "
-                                  "about an hour to be final.")
-# Finding 8: what no sentence of the estate says of bitcoin while nothing can sign a Bitcoin spend, compared in lower case
-BITCOIN_NEVER_SAID = ("can be moved from here", "held and moved")
-# Finding 1: the latched stop — every read after the one that met the difference, whoever asks. The specification gives it with the figures of one
-# stop ("the movements of an address", tips 1,002 and 1,002, a bound of 1 block); the read, the tips and the bound are the stop's own, so they are
-# the matcher's wildcards here. Its detail holds these four keys and no other.
+BITCOIN_SPEC_EXAMPLE_ADDRESS = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"  # BIP-173's own published example: offered only where the door is to refuse it
+BITCOIN_TESTNET_EXAMPLE_ADDRESS = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"  # BIP-173's own published example of the test network
+HELD_NETWORKS_FIELD = "heldNetworks"                    # server/services/onboardingcompiler.ts, CompiledCharter
+RECORDED_HELD_NETWORKS_FIELD = "recordedHeldNetworks"   # the same
+BITCOIN_PAYMENT_FIELD = "bitcoinPayment"                # the same: the chain, and the client's fee scale
+BITCOIN_LIST_ROUTE = "/v1/aer360/bitcoin"               # server/routes/aer360.ts: whether the estate holds bitcoin, and each wallet in the reader's sight
+BITCOIN_WALLET_ROUTE = "/v1/aer360/bitcoin/wallets/%s"  # server/routes/aer360.ts: one wallet's reading — the founder's "Read this wallet's bitcoin"
+OFFERED_NETWORKS_ROUTE = "/v1/workspace/networks"       # server/routes/workspace.ts: the networks the payee and payment pages offer, {chains: [{id, assets, …}], absence}
+BITCOIN_IMPORT_ROUTE = "/v1/imports/csv"                # server/routes/sets.ts: an imported file, {filename, content}
+BITCOIN_NOT_HELD = "BITCOIN_NOT_HELD"                                # 422, a judgment: the charter does not say that the company holds bitcoin
+BITCOIN_TEST_NETWORK_NOT_OFFERED = "BITCOIN_TEST_NETWORK_NOT_OFFERED"  # 422, a judgment: the test network's row, refused of everybody
+BITCOIN_HELD_NOT_PAID = "BITCOIN_HELD_NOT_PAID"         # 422, a judgment: a door that takes no bitcoin, of anybody's
+BITCOIN_PAYMENT_NOT_BUILT = "BITCOIN_PAYMENT_NOT_BUILT"  # 422, a judgment with its reason in detail.reason: nothing was built, signed or sent
+BITCOIN_FEE_RATE_UNSETTLED = "BITCOIN_FEE_RATE_UNSETTLED"  # 503: the sources state no one fee rate
+BITCOIN_ROAD_CLOSED = "BITCOIN_ROAD_CLOSED"             # 503, a deployment fault, naming BITCOIN_SOURCES
+BITCOIN_SOURCES_DISAGREE = "BITCOIN_SOURCES_DISAGREE"   # 503, a stop
+BITCOIN_READS_LIMITED = "BITCOIN_READS_LIMITED"         # 429, saying the figure and how long to wait
+BITCOIN_REFUSAL_STATUSES = {BITCOIN_NOT_HELD: 422, BITCOIN_TEST_NETWORK_NOT_OFFERED: 422, BITCOIN_HELD_NOT_PAID: 422, BITCOIN_PAYMENT_NOT_BUILT: 422,
+                            BITCOIN_FEE_RATE_UNSETTLED: 503, BITCOIN_ROAD_CLOSED: 503, BITCOIN_SOURCES_DISAGREE: 503, BITCOIN_READS_LIMITED: 429}
+BITCOIN_SOURCES_SETTING = "BITCOIN_SOURCES"             # the setting a closed road's refusal names
+# shared/bitcoinpay.ts bitcoinNotHeldRefusal: said by the payee door, a run's review and its creation, each ending with what it did not do
+BITCOIN_NOT_HELD_JUDGMENT = ("This estate’s charter does not say that the company holds bitcoin, so it neither holds nor pays bitcoin here. A company holds bitcoin "
+                             "by answering Yes to question C9B of the Policy Interview, through a charter change.")
+BITCOIN_DOOR_SAYS = {"payee": "Nothing was saved.", "review": "The run was not checked.", "creation": "No run was created.", "import": "The row was not imported."}
+# shared/bitcoinpay.ts bitcoinTestNetworkNotOfferedRefusal
+BITCOIN_TEST_NETWORK_JUDGMENT = ("The Bitcoin test network is not offered on this estate: bitcoin is held and paid on the Bitcoin network alone, and test coin is not "
+                                 "bitcoin.")
+# shared/bitcoinheld.ts BITCOIN_HELD_NOT_PAID_JUDGMENT: the import's row, "Row 1: " before it and what was not done after it
+BITCOIN_HELD_NOT_PAID_JUDGMENT = ("Bitcoin is held on this estate as a store of value and is not taken at this door: it is sent from a payment run, to a Bitcoin payee "
+                                  "on the whitelist.")
+# shared/bitcoinheld.ts BITCOIN_NOT_HELD_SENTENCE: the wallet's reading asked of an estate that holds none
+BITCOIN_NOT_HELD_READING_SENTENCE = ("This estate’s charter does not say that the company holds bitcoin, so no Bitcoin address is shown and nothing is read. A company "
+                                     "holds bitcoin by answering Yes to question C9B of the Policy Interview, through a charter change.")
+# shared/bitcoinheld.ts BITCOIN_HELD_PURPOSE_SENTENCE; shared/bitcoinpay.ts bitcoinPayingOutSentence, of a gate that has closed the road to nobody
+BITCOIN_PURPOSE_SENTENCE = ("Your company holds bitcoin here as a store of value, and may send it from here. Bitcoin is not a method of frequent payment, because a "
+                            "Bitcoin payment takes about an hour to be final.")
+BITCOIN_MOVING_SENTENCE = ("Bitcoin received here can be sent from here to a Bitcoin payee on your whitelist, in a payment run, within your charter’s limits and the fee "
+                           "scale you set; a Bitcoin payment is called paid once it is 6 blocks deep, which takes about an hour.")
+BITCOIN_NOT_YET_PAID_OUT_LEAD = "Bitcoin received here cannot yet be paid out, because the signing gate"  # the two forms of a road the gate itself has closed
+# shared/bitcoinheld.ts ABSENCE_SAYS.other_curve: the row of a wallet with a Solana key
+BITCOIN_SOLANA_KEY_SENTENCE = ("This wallet shows no Bitcoin address: its key is a Solana key, which is of another curve than Bitcoin’s, so a wallet with a Solana key "
+                               "cannot hold bitcoin. The bitcoin this estate holds is bitcoin itself, on the Bitcoin network, at an address derived from the key of a "
+                               "wallet of the Ethereum-family networks; it is not a token on those networks.")
+# shared/bitcoinpay.ts bitcoinPaymentNotBuiltRefusal: the two reasons the stations bring about, as the review says them of its first payment
+BITCOIN_NO_ONE_OFF_REASON = "payee_not_whitelisted"
+BITCOIN_NO_PAYEE_REASON = "no_whitelisted_payee"
+BITCOIN_COIN_INSUFFICIENT_REASON = "coin_insufficient"
+BITCOIN_NO_ONE_OFF_WORDS = "there is no one-off payment in bitcoin"
+BITCOIN_NO_PAYEE_WORDS = "This estate has no Bitcoin payee on its whitelist, and a Bitcoin payment is signed only to a whitelisted address."
+BITCOIN_COIN_INSUFFICIENT_SENTENCE = ("Payment 1: This wallet holds <figure> satoshi of confirmed bitcoin, and this payment needs <figure> satoshi: <figure> satoshi to the "
+                                      "payee and <figure> satoshi of network fee. Bitcoin that is arriving and not yet in a block is not spent. Nothing was built, nothing was "
+                                      "signed and nothing was sent.")
+BITCOIN_FEE_ABOVE_SCALE_WORDS = "The fee the network asks stands above that"  # shared/bitcoinpay.ts bitcoinFeeReviewSentence, where the fee is above the client's scale
+# the latched stop — every read after the one that met the difference, whoever asks; the read, the tips and the bound are the stop's own, so they are
+# the matcher's wildcards here. Its detail holds these four keys and no other (server/services/bitcoin/sources.ts).
 BITCOIN_SOURCES_LATCHED_SENTENCE = ("The sources this service reads Bitcoin through did not answer alike on <the read>. Their tips stood at <tip> and "
                                     "<tip>, and the bound between them is <bound>. The Bitcoin road is stopped: nothing is read on it, and it opens by "
                                     "itself once the sources answer alike again.")
 BITCOIN_LATCHED_DETAIL_KEYS = ("network", "read", "tips", "lagBlocks")
-# Finding 8: BITCOIN_ADDRESS_OPENS_LATER_SENTENCE, the one sentence a live estate that said Yes is answered while the main network's row is closed
-BITCOIN_ADDRESS_OPENS_LATER_SENTENCE = ("Your charter says that your company will hold bitcoin, and that answer is kept. No Bitcoin address is shown yet: "
-                                        "your company's Bitcoin address opens when moving bitcoin out is built, so that no bitcoin is sent to an address "
-                                        "this estate cannot yet move it from. Nothing is asked of you until then.")
-# The reading of 13 November, Finding 1: bitcoinTipsApartSentence, the silence of sources that stood a block apart (cause 'tips_apart'), never a stop
+# shared/bitcoinheld.ts bitcoinTipsApartSentence: the silence of sources that stood a block apart, never a stop
 BITCOIN_TIPS_APART_SENTENCE = ("The sources this service reads Bitcoin through stood a block apart while this address was read, so what each says the "
                                "address holds is said of a different block. The balance is not stated on one source alone, so nothing is shown. Nothing "
                                "is wrong with the wallet; ask again in a moment.")
-BITCOIN_STATE_SILENT = "silent"              # §4: "the read answers `silent`" — a source that did not answer; told as silence, never as a refusal
-BITCOIN_STATE_ROW_CLOSED = "row_closed"      # Finding 8: a reading asked of a closed row
-BITCOIN_CAUSE_TIPS_APART = "tips_apart"      # the reading of 13 November: the silence's cause where the tips were not one block
-BITCOIN_HISTORY_WHOLE_FIELD = "historyWhole"  # the reading of 13 November: the one field of a wallet's reading the specification names
-BITCOIN_READINGS_AT_MOST = 3                 # the harness's own bound: how many wallets S5b-2 asks a reading of, each one press of the founder's (the limit is 20 a minute, Finding 3)
-BITCOIN_PROBE_SATOSHIS = 1                   # what a Bitcoin row offered to a payment door names: one satoshi, which no door may take
+# shared/bitcoinheld.ts BitcoinWalletReadingView: the states of a reading
+BITCOIN_STATE_READ = "read"
+BITCOIN_STATE_SILENT = "silent"              # a source that did not answer; told as silence, never as a refusal
+BITCOIN_STATE_NO_ADDRESS = "no_address"
+BITCOIN_STATE_NOT_HELD = "not_held"
+BITCOIN_CAUSE_TIPS_APART = "tips_apart"
+BITCOIN_HISTORY_WHOLE_FIELD = "historyWhole"
+BITCOIN_AS_OF_SENTENCE = "As of block <height> of Bitcoin, the newest block both sources hold."  # shared/bitcoinheld.ts bitcoinAsOfSentence, of two sources
+BITCOIN_READINGS_AT_MOST = 3                 # the harness's own bound: how many wallets S5b-2 asks a reading of, each one press of the founder's (the limit is 20 a minute)
+BITCOIN_PROBE_SATOSHIS = 1000                # what a Bitcoin row offered to a door that is to refuse it names: above the network's smallest output, so the door's own reason is met
+BITCOIN_SMALLEST_OUTPUT_SATOSHIS = 294       # shared/bitcointx.ts: the network carries no output below it to a bc1q address
+BITCOIN_PAID_AT_BLOCKS = 6                   # shared/bitcoinpay.ts BITCOIN_PAID_DEPTH_BLOCKS
+BITCOIN_ROAD_WORD = "bitcoin"                # server/services/execution.ts: the road on instruction.signing, instruction.broadcast and instruction.confirmed
+BITCOIN_TXID = re.compile(r"^[0-9a-f]{64}$")
 BITCOIN_ADDRESS_LOOK = re.compile(r"^(bc|tb)1[0-9a-z]{6,90}$", re.IGNORECASE)  # a string that sets out to be a bech32 address of either network
-
-
-def bitcoin_network_for_realm(realm: Any) -> str:
-    """§1, "The one reader": `bitcoin-testnet` for a sandbox estate, `bitcoin` for a live one — the workspace row's realm at the moment of reading."""
-    return BITCOIN_TESTNET_CHAIN if str(realm or "").strip().lower() == "sandbox" else BITCOIN_CHAIN
+OWNER_BITCOIN_FIELD = "OWNER_BITCOIN_ADDRESS"  # payee.env: the owner's own Bitcoin address, the one address the harness pays bitcoin to
 
 
 def is_bitcoin_chain(chain: Any) -> bool:
@@ -988,12 +1015,25 @@ def is_bitcoin_chain(chain: Any) -> bool:
     return str(chain or "").strip().lower() in BITCOIN_CHAINS
 
 
+def bech32_checksum_holds(address: str) -> bool:
+    """BIP-173: whether the last six characters of a lower-case bech32 address agree with the rest of it. Of one that a hand mistyped they do not."""
+    human, _, data = address.rpartition("1")
+    if not human or any(ch not in BECH32_ALPHABET for ch in data):
+        return False
+    check = 1
+    for value in [ord(ch) >> 5 for ch in human] + [0] + [ord(ch) & 31 for ch in human] + [BECH32_ALPHABET.index(ch) for ch in data]:
+        top, check = check >> 25, ((check & 0x1FFFFFF) << 5) ^ value
+        for bit, generator in enumerate((0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)):
+            if (top >> bit) & 1:
+                check ^= generator
+    return check == 1
+
+
 def bitcoin_address_fault(address: Any, network: Any) -> Optional[str]:
     """
     The address the estate shows for a holding, held to the form §3 gives an address of `network`: None where it has that form, else the fault in
-    words. The form is the prefix (`bc1q` on bitcoin, `tb1q` on bitcoin-testnet), lower case, the length of a P2WPKH address and bech32's alphabet.
-    The checksum is not recomputed here: the harness carries no bech32 of its own, and this judgment is of the form the deployment serves, which
-    is what tells a test network's address from the real network's.
+    words. The form is the prefix (`bc1q` on bitcoin, `tb1q` on bitcoin-testnet), lower case, the length of a P2WPKH address and bech32's alphabet;
+    and the checksum is held (Spec HRW-3), since the harness pays the address the owner files by hand and a payment in bitcoin is not called back.
     """
     if not isinstance(address, str) or not address:
         return "it is no address at all"
@@ -1012,6 +1052,8 @@ def bitcoin_address_fault(address: Any, network: Any) -> Optional[str]:
     outside = sorted({ch for ch in address[len(prefix) - 1:] if ch not in BECH32_ALPHABET})
     if outside:
         return "it carries %s, which bech32's alphabet does not hold" % ", ".join(repr(ch) for ch in outside)
+    if not bech32_checksum_holds(address):
+        return "its last six characters do not agree with the rest of it, so a character of it is mistyped"
     return None
 
 
@@ -1036,26 +1078,6 @@ def bitcoin_addresses_in(value: Any) -> List[str]:
     return found
 
 
-_NOT_FOUND = object()
-
-
-def deep_find(value: Any, key: str, default: Any = None) -> Any:
-    """The first value an answer carries under `key`, at any depth, a dict's own key before its children's; `default` where it carries none."""
-    if isinstance(value, dict):
-        if key in value:
-            return value[key]
-        children: List[Any] = list(value.values())
-    elif isinstance(value, list):
-        children = list(value)
-    else:
-        return default
-    for child in children:
-        found = deep_find(child, key, _NOT_FOUND)
-        if found is not _NOT_FOUND:
-            return found
-    return default
-
-
 def deep_strings(value: Any) -> List[str]:
     """Every string an answer carries, at any depth, in the order found."""
     if isinstance(value, str):
@@ -1072,35 +1094,6 @@ def sentences_in(value: Any) -> List[str]:
     return [text.strip() for text in deep_strings(value) if " " in text.strip() and len(text.strip()) >= 20 and text.strip()[-1] in ".!?"]
 
 
-def bitcoin_sources_named(value: Any) -> Optional[int]:
-    """
-    How many sources a reading says answered: the first value found under a key whose name carries the word `source` — a whole number as it
-    stands, a list by its length — or None where the answer names none the harness can read. §6 gives the screen's words for the "as of" (the
-    block the sources agreed at, how many sources, and the moment) and not the wire's field, so the key is found by its word.
-    """
-    if isinstance(value, dict):
-        for key, inner in value.items():
-            if "source" in str(key).lower():
-                if isinstance(inner, bool):
-                    continue
-                if isinstance(inner, int):
-                    return inner
-                if isinstance(inner, list):
-                    return len(inner)
-                if isinstance(inner, str) and inner.isdigit():
-                    return int(inner)
-        children: List[Any] = list(value.values())
-    elif isinstance(value, list):
-        children = list(value)
-    else:
-        return None
-    for child in children:
-        found = bitcoin_sources_named(child)
-        if found is not None:
-            return found
-    return None
-
-
 def btc_words(satoshis: Any) -> str:
     """Satoshis as a plain decimal of BTC with the coin's name, by string arithmetic: 1 → "0.00000001 BTC", 150000000 → "1.5 BTC", 0 → "0 BTC"."""
     n = int(satoshis)
@@ -1111,50 +1104,28 @@ def btc_words(satoshis: Any) -> str:
     return "%s%s BTC" % (whole, ("." + fraction) if fraction else "")
 
 
-# The sentences the Bitcoin stations say (Spec T32), word for word, so a test holds each.
-BITCOIN_STATIONS_SKIPPED_SENTENCE = "skipped by name: at %s %s"  # the station where the estate said so, then what it said (the three sentences below)
-BITCOIN_NOT_KNOWN_WORDS = "the estate answers no Bitcoin road (GET %s: %s), so it stands before Spec AER360-BTC-1 and holds no bitcoin"
-BITCOIN_NOT_HELD_WORDS = "the estate answers that it does not hold bitcoin (GET %s: held false)"
-BITCOIN_ROAD_CLOSED_WORDS = "the estate answers that the Bitcoin road is closed on this deployment (%s)"
-BITCOIN_ROW_CLOSED_WORDS = ("the main network's row is closed until moving bitcoin out is built (Spec AER360-BTC-1, Finding 8), so the estate shows no "
-                            "address and offers no reading, and the founder's screen asks none")
-BITCOIN_CHARTER_NOT_READ_SENTENCE = ("skipped: S3 left no read-back of the Policy Interview in this run, so the charter's naming of bitcoin was not "
+# The sentences the Bitcoin stations say, word for word, so a test holds each.
+BITCOIN_STATIONS_SKIPPED_SENTENCE = "skipped by name: at %s %s"  # the station where the estate's answer could not be walked on, then what it said
+BITCOIN_NOT_HELD_WORDS = "the estate answers that it does not hold bitcoin (GET %s: held false), and shows no address"
+BITCOIN_CHARTER_NOT_READ_SENTENCE = ("skipped: S3 left no read-back of the Policy Interview in this run, so what the charter says of bitcoin was not "
                                      "read here; whether the estate holds bitcoin is the estate's own answer at S5b-1")
-BITCOIN_QUESTION_NOT_ASKED_SENTENCE = ("skipped: this Policy Interview did not ask %s (\"%s\"), which catalog version 20 added (Spec AER360-BTC-1 §1), "
-                                       "so it stands at a catalog version before 20 and its charter names no bitcoin; the book answers the question "
-                                       "%s where an estate asks it")
-BITCOIN_ADDRESS_FOR_A_PERSON_LINE = ("the Bitcoin address the estate shows for wallet %s, for a person: %s (%s) — derived by the estate from the "
-                                     "wallet's own key at this read; the harness invents no address and asks no faucet, and nothing is sent to it "
-                                     "by the harness (Spec T32)")
-BITCOIN_NO_ADDRESS_FOR_A_PERSON_LINE = "no Bitcoin address to print for a person: %s (Spec T32)"
-BITCOIN_SPEC_ADDRESS_WORDS = ("the specification's own example address (BIP-173's, Spec AER360-BTC-1 §4) on %s, since the estate shows this run no "
-                              "address of its own; never an address of the harness's invention")
-BITCOIN_OWN_ADDRESS_WORDS = "the address the estate itself shows for wallet %s on %s"
+BITCOIN_QUESTION_NOT_ASKED_SENTENCE = ("skipped: this Policy Interview did not ask %s (\"%s\"), which catalog version 20 added, so it stands at a catalog version before "
+                                       "20 and its charter names no bitcoin")
+BITCOIN_STANDS_OTHERWISE_SENTENCE = ("the company's charter was written before this run and answers %s \"%s\", where this run would answer \"%s\": a charter that stands is changed "
+                                     "by a charter change, which is the owner's to ask, so nothing was changed and the stations after walk the company as its charter says it is")
+BITCOIN_ADDRESS_FOR_A_PERSON_LINE = ("the Bitcoin address the estate shows for wallet %s, for a person: %s — derived by the estate from the wallet's own key at this read; the harness "
+                                     "asks no faucet and sends nothing to it")
+BITCOIN_NO_ADDRESS_FOR_A_PERSON_LINE = "no Bitcoin address to print for a person: %s"
 BITCOIN_SILENCE_WORDS = "a silence, reported as a silence and never as a pass: %s"
-BITCOIN_IMPORT_NOT_WALKED_SENTENCE = (
-    "skipped by name: the imported file's door is not walked. The specification names the import's review (POST /v1/imports/:importId/review) and "
-    "the import's own row-numbered words, and gives neither the road that creates an import nor its body nor its CSV header; none of them is in "
-    "this repository, and the harness sends the estate no shape from memory. Nothing was offered and nothing is claimed of this door (Spec T32, "
-    "CONTESTED; the owner was asked on 14 November 2026)")
+BITCOIN_NO_OWNER_ADDRESS_SENTENCE = ("a company that holds bitcoin pays only an address on its whitelist, and the only Bitcoin address the harness pays is the owner's own, filed by hand "
+                                     "as " + OWNER_BITCOIN_FIELD + " in payee.env; no payee was made")
+BITCOIN_AMOUNT_NOT_WRITTEN_SENTENCE = ("skipped by name: the owner has written no Bitcoin figure in the book (aer360_answers.BITCOIN_PAYMENT_SATOSHIS), so no run was created; the review at S7b-1, "
+                                       "which signs and sends nothing, is as far as the harness goes without one")
+BITCOIN_NO_ROOM_SENTENCE = ("what this run pays elsewhere is %s, the estate values the Bitcoin payment at %s and its network fee is %s: %s together, above the one dollar a run may move (Spec T24); "
+                            "nothing was created")
 BITCOIN_DEPOSIT_NOT_WALKED_SENTENCE = (
-    "skipped by name: the deposit door is not walked. The specification says under its judgment calls \"The deposit door is untouched\" — POST "
-    "/v1/deposits records money that has already arrived and is not one of the doors Spec AER360-BTC-1 changed — and names no code, no sentence "
-    "and no body for a deposit in bitcoin; a door that records rather than refuses would write down a deposit that never arrived, so the harness "
-    "types none. Nothing was offered and nothing is claimed of this door (Spec T32, CONTESTED: the brief asks a refusal and the specification "
-    "names none; the owner's to rule)")
-# Spec T35 (13 December 2026), the foreman's decision of that day on the builder's question, which the owner may overrule: the book answers C9B
-# No, and the Bitcoin stations wait for a spec of their own. They were taught to the estate's Spec AER360-BTC-1; its Spec AER360-BTC-2 has since
-# reversed what they expect, and that specification is not among the reference files of Spec T35 (reference/estate-at-096ae1c9/).
-BITCOIN_ANSWERED_NO_SENTENCE = (
-    "skipped by name: the harness answers %s \"%s\" since Spec T35 (the foreman's decision of 13 December 2026, which the owner may overrule), so this charter "
-    "names no bitcoin and there is nothing of Spec AER360-BTC-1's naming to read here. The estate's Spec AER360-BTC-2 has since reversed what the "
-    "harness's Bitcoin stations expect — the payee door, a run's review and its creation now admit a Bitcoin row for an estate that holds bitcoin — "
-    "and that specification is not among the reference files, so the stations wait for a spec of their own and Harness Holdings holds no bitcoin "
-    "meanwhile; S10 still holds the compiled charter to carrying no held network")
-BITCOIN_HELD_NOT_WALKED_WORDS = (
-    "the estate answers that it holds bitcoin (GET %s: held true) though the harness answers C9B No since Spec T35; the harness's Bitcoin stations were "
-    "taught to the estate's Spec AER360-BTC-1 and the estate's Spec AER360-BTC-2, which reversed what they expect, is not among the reference files, so "
-    "nothing of the holding was judged and no Bitcoin row was offered to any door")
+    "skipped by name: the deposit door is not walked. POST /v1/deposits records money that has already arrived; no page of AER 360 offers it, and a deposit typed by the "
+    "harness would be written down as an arrival that never was. Bitcoin that truly arrives is read from the network at S5b-2")
 
 
 # ---------------------------------------------------------------------------
@@ -1387,6 +1358,16 @@ def refusal_sentence(code: str, root: Optional[str] = None) -> Optional[str]:
     said = "".join(_LITERAL.findall(found.group(1)))
     said = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), said)
     return said.replace("\\'", "'").replace("\\\\", "\\")
+
+
+def external_wallet_other_address_sentence(address: str, signer: str) -> str:
+    """
+    `otherAddressSentence` (server/services/externalwalletproof.ts at 9d347790; Spec HRW-3): what the estate says of a proof signed by another key, naming the
+    wallet's address and the address the signature is of. The code's own entry in refusals.ts, which names neither, is what a caller reads who is handed no
+    sentence, and is not what this road says.
+    """
+    return ("This is not the signature of this wallet’s address, %s, over the message asked. Checked against the message asked, it is the signature of the address %s. "
+            "If this wallet’s own key did sign, then what it signed was not the message asked, to the letter. Nothing of the wallet was changed." % (address, signer))
 
 
 def marked_sentence(mark: str) -> str:

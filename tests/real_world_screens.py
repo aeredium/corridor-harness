@@ -1,9 +1,13 @@
 """
 THE SCREENS THE BROWSER LEG WALKS, AS THE SCREENS' DOUBLE RENDERS THEM (Spec HRW-1's tests): App.tsx's shell and routes, Invite.tsx, SignIn.tsx,
-Onboarding.tsx, People.tsx, Wallets.tsx, PayeeRegistry.tsx, PaymentEntry.tsx, Runs.tsx and ApproverInbox.tsx, at aeredium/AERAccounts b523cbf —
-each rendered from its own state as an accessibility tree, each press making the calls its TSX makes, in the order it makes them. The words are
-the screens' own, restated here (never read from aer360_screens.py): a control or a sentence the harness pinned wrongly is one it cannot find here.
-Only what the browser leg meets is rendered; a room it never opens is the shell's Consolidation heading and nothing more.
+Onboarding.tsx, People.tsx, Wallets.tsx, PayeeRegistry.tsx, PaymentEntry.tsx, Runs.tsx and ApproverInbox.tsx, at aeredium/AERAccounts 9d347790
+(25 December 2026, version 0.203; Spec HRW-3) — each rendered from its own state as an accessibility tree, each press making the calls its TSX makes,
+in the order it makes them. The words are the screens' own, restated here (never read from aer360_screens.py): a control or a sentence the harness
+pinned wrongly is one it cannot find here. Only what the browser leg meets is rendered; a room it never opens is the shell's Consolidation heading and
+nothing more.
+
+These were October's pages until 26 December 2026, and the browser leg passed over them while it could not walk the estate's own: the double is held to
+the pages by the walks of that day over the estate's own code, and no longer to the leg's memory of them.
 """
 from __future__ import annotations
 
@@ -13,7 +17,7 @@ import urllib.parse
 import uuid
 from typing import Any, Dict, List, Optional
 
-from tests.real_world_double import ApiError, El, NotAllowed, h, label_of
+from tests.real_world_double import ApiError, El, NotAllowed, h, label_for, label_of
 
 DEFAULT_LIST_FIELDS = [{"key": "label", "label": "Name"}, {"key": "address", "label": "Email or address"}]
 ENROLMENT_KEY_EXISTS = "Your key exists, and you are signed in."
@@ -33,6 +37,7 @@ REGISTER_STATE_SENTENCE = {"pending": "not used yet", "redeemed": "used; this pe
 STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Whitelisted", "rejected": "Rejected", "redeemed": "Redeemed",
                 "pending": "Pending", "revoked": "Revoked", "expired": "Expired", "pending_approval": "Pending approval"}
 GATE_LABELS = {"whitelist_or_one_off": "Approved payee, or a capped one-off", "pricing": "Priced in your currency from fresh rates",
+               "sandbox_bound": "Within your estate’s limit for one transaction", "person_limit": "Within the limits your charter set for you",
                "quota": "Monthly signature allowance", "gas_preflight": "Network fees covered", "duplicate_screen": "Not a repeat of a recent payment"}
 LEVEL_ONE = ("Level 1 — head office", "This estate’s own wallets — everything internal to the company, its divisions included — approved by the estate’s people under the charter.")
 ASSET_DECIMALS = {"ETH": 18, "WETH": 18, "DAI": 18, "POL": 18, "MATIC": 18, "AVAX": 18, "BNB": 18, "AERX": 18, "USDC": 6, "USDT": 6, "WBTC": 8, "SOL": 9}
@@ -49,6 +54,21 @@ NETWORK_LEGEND = "Which network does the wallet stand on?"
 EVM_NETWORK = "The Ethereum-family networks (EVM)"
 SOLANA_NETWORK = "Solana"
 WALLET_NOT_READ_YET = "This wallet has not been read yet, so it shows no figure rather than a zero."  # server/services/consolidation.ts, the row's absence
+# shared/networkchoice.ts (Specs AER360-CHAIN-SELECT-1 and 1b): the network is chosen from the estate's own list and never typed, and the asset follows it
+CHOOSE_A_NETWORK = "Choose a network"
+CHOOSE_THE_NETWORK_FIRST = "choose the network first"
+NETWORK_NOT_CHOSEN = "Choose a network from the list before continuing. Nothing was sent."
+NETWORK_NO_LONGER_OFFERED = "This network is no longer offered to this estate, so a payment on it cannot be sent. Choose a network from the list. Nothing was sent."
+NETWORK_LIST_HINT = ("The networks this estate may use. A network not on the list is not available to this estate; the founder adds networks through the Policy "
+                     "Interview (question C9).")
+# shared/principals.ts and web/screens/WalletPrincipal.tsx (Spec AER360-PRINCIPAL-1): a wallet is born with its principal
+SUCCESSOR_NOT_YET_DECIDED = "not yet decided"
+PRINCIPAL_LEGEND = "Who is the principal of this wallet?"
+SUCCESSOR_LABEL = "Who would replace the principal if something happened to them (optional)"
+SUCCESSOR_QUESTION = "PS1"
+NO_WALLET_YET = ("This estate holds no wallet yet, so there is no principal to name a successor for. Press Next; this chapter is offered again once a wallet exists.")
+CHOOSE = "Choose…"   # shared/choices.ts CHOOSE, the first line of every pull-down of the interview
+ROSTER_MOST = 5      # web/screens/Onboarding.tsx: the platform's own bound on signatories
 
 
 def run_trail_words(action: str, sequence: Any) -> str:
@@ -119,6 +139,37 @@ def pill(word: str) -> El:
     return h("span", word, cls="pill")
 
 
+def person_choice(name: Any, email: str) -> str:
+    """shared/choices.ts personChoiceLabel, the interview's pull-downs of people: "Ada Lovelace — ada@x", or the address alone where no name stands."""
+    said = str(name or "").strip()
+    return email if not said or said.lower() == email.lower() else "%s — %s" % (said, email)
+
+
+def person_label(name: Any, email: str) -> str:
+    """web/screens/WalletPrincipal.tsx personLabel, the wallet's pull-downs of people: "Ada Lovelace (ada@x)"."""
+    return "%s (%s)" % (name, email) if str(name or "").strip() and name != email else email
+
+
+def pull_down(lines: List[Any], value: str, choose: Any, first: Optional[str] = None, disabled: bool = False) -> El:
+    """A native select: `lines` are the options, each its own value or a pair of value and words; `first` is the line that chooses nothing."""
+    pairs = ([("", first)] if first is not None else []) + [x if isinstance(x, tuple) else (x, x) for x in lines]
+    return h("select", *[h("option", words, attrs={"value": val}) for val, words in pairs], value=value, select=choose, disabled=disabled)
+
+
+def network_pull_down(offered: Optional[Dict[str, Any]], value: str, choose: Any, refused: Optional[str] = None) -> El:
+    """
+    web/components/ChainSelect.tsx: the networks this estate may use, by the registry's display names, the registry id behind each; a network the row
+    carries and the list does not is shown marked; the refusal at the field, and the hint that says where the list comes from — or why there is none.
+    """
+    chains = (offered or {}).get("chains") or []
+    lines = [(c["id"], c["displayName"]) for c in chains]
+    if value and not any(c["id"] == value for c in chains):
+        lines.append((value, "%s (no longer offered)" % CHAIN_NAMES.get(value, value)))
+    return label_for("Chain", pull_down(lines, value, choose, first=CHOOSE_A_NETWORK),
+                     h("p", refused, cls="hint field-refusal", attrs={"role": "alert"}) if refused else None,
+                     h("p", (offered or {}).get("absence") or NETWORK_LIST_HINT, cls="hint"))
+
+
 # ======================================================================================================================
 # The shell (web/App.tsx).
 # ======================================================================================================================
@@ -155,7 +206,7 @@ class App:
         if self.session is None:
             self.screen = SignIn(self)
             return
-        self.open_route(self.path, self.query)
+        self.open_route(self.path, self.query, landing=True)
 
     def hold(self, session: Dict[str, Any]) -> None:
         self.session = session
@@ -173,7 +224,8 @@ class App:
         except ApiError:
             self.journey = None
         if landing and path == "/" and self.journey and self.journey.get("landingRoute") not in (None, "/"):
-            # THE LANDING LAW (components/Journey.tsx): a session entered on bare `/` is sent to the journey's landing route, once
+            # THE LANDING LAW (components/Journey.tsx useLandingLaw): a shell entered on bare `/`, by a load of the page or by signing in, is sent to the
+            # journey's landing route, once; the sidebar opens the Consolidation all the same
             path = str(self.journey["landingRoute"])
             self.page.url = self.page.world.estate.origin + path
         self.path, self.query = path, query
@@ -193,6 +245,8 @@ class App:
             self.screen = RunPage(self, m.group(1), state)
         elif path == "/inbox":
             self.screen = Inbox(self)
+        elif path == "/identity":
+            self.screen = Identity(self)
         else:
             self.path = "/"
             self.screen = Consolidation(self)
@@ -454,6 +508,7 @@ class Onboarding:
         self.text = v.get("text") if isinstance(v.get("text"), str) else ""
         self.amount = ("%s" % (int(v["cents"]) / 100)) if isinstance(v.get("cents"), str) else ""
         self.percent = str(v["percent"]) if isinstance(v.get("percent"), (int, float)) else ""
+        self.count = str(v["count"]) if isinstance(v.get("count"), int) and not isinstance(v.get("count"), bool) else ""
         self.people = ", ".join(v.get("people") or []) if isinstance(v.get("people"), list) else ""
         self.entries: List[Dict[str, str]] = [dict(e) for e in v.get("entries") or []] if isinstance(v.get("entries"), list) and v.get("entries") else (
             [dict(v["person"])] if isinstance(v.get("person"), dict) else [])
@@ -507,6 +562,8 @@ class Onboarding:
             return {"cents": str(int((units or "0") + (frac + "00")[:2]))}
         if kind == "percent":
             return {"percent": float(self.percent) if self.percent.strip() else None}
+        if kind == "count":
+            return {"count": int(self.count) if re.match(r"^\d+$", self.count.strip()) else None}
         if kind in ("roster_single", "roster_multi"):
             return {"people": [p.strip() for p in self.people.split(",") if p.strip()]}
         if kind == "person_or_none":
@@ -570,23 +627,24 @@ class Onboarding:
             receipt = self.result.get("receipt") or {}
             return h("main", h("h1", "Onboarding"),
                      plain_card(h("h2", "The charter is written"),
-                                h("p", "%s is live. Its policy travels the networks %s — Aeredium first, always." % (charter.get("name"), ", ".join(charter.get("allowedChains") or []))),
+                                h("p", "%s is in force. Its policy travels the networks %s — Aeredium first, always." % (charter.get("name"), ", ".join(charter.get("allowedChains") or []))),
                                 h("p", "The account was opened on the platform as the last step. Account id %s%s." % (
                                     receipt.get("aapAccountId"), (", policy entry %s" % receipt["policyEntryId"]) if receipt.get("policyEntryId") else "")) if receipt.get("aapAccountId")
                                 else h("p", "The charter is recorded; this interview opened no new account."),
-                                h("p", "Every question, every answer, every revision, who confirmed and when, and this write receipt now live together in the answer record.", cls="muted"),
                                 h("p", h("strong", "Next: Create the first wallet account."), " The estate’s first wallet account is born from the Account Creation Interview.",
                                   attrs={"role": "status"})))
         if self.page is None:
             written = bool(self.charter and self.charter.get("standsWritten"))
             return h("main", h("h1", "Onboarding"),
-                     h("p", "This estate is established on four things, and the interviews below are where you author all of them."),
+                     h("p", "This estate is established on four things, and the interviews below are where you author all of them: your ", h("strong", "policy"), ", your ",
+                       h("strong", "governance"), ", your ", h("strong", "payments"), " and your ", h("strong", "recovery"), "."),
                      refusal_notice(self.error) if self.error else None,
                      plain_card(h("h2", "The Policy Interview"),
                                 h("p", ("Your charter is written and in force since %s. A charter is amended by running a new interview — it is never repeated; a new interview "
                                         "replaces the standing answers when it is confirmed." % (self.charter or {}).get("inForceSince")) if written else
-                                  "The estate’s general charter: the census, your standing, the company ceiling, the agents, the levels beneath. Run once; amended by interview thereafter."),
-                                h("button", "Amend the charter with a new interview" if written else "Begin the Policy Interview", click=lambda: self.begin("policy"))),
+                                  "The estate’s general charter: the census, your standing, the company ceiling, the agents, the levels beneath."),
+                                h("button", "Change the charter" if written else "Begin the Policy Interview", click=lambda: self.begin("policy")),
+                                h("p", "Your answers are carried over; change only what you want to.", cls="muted") if written else None),
                      plain_card(h("h2", "Create a wallet account"), h("button", "Create a wallet account", click=lambda: self.begin("wallet_account"))))
         q = self.page.get("question")
         if q is None and self.page.get("state") in ("at_read_back", "in_progress"):
@@ -626,17 +684,30 @@ class Onboarding:
         elif kind == "multi_choice":
             for opt in q.get("options") or []:
                 out.append(label_of(" ", h("input", kind="checkbox", checked=opt in self.choices, check=lambda on, opt=opt: self.toggle(opt, on)), opt))
+        elif kind == "text" and q.get("options"):
+            # A CHOICE WHERE THE ANSWERS ARE KNOWN (Spec AER360-PLAIN-2, item 5): the countries, for the country the company is in
+            kept = [self.text] if self.text and self.text not in q["options"] else []
+            out.append(label_of("Your answer", pull_down(kept + list(q["options"]), self.text, lambda v: setattr(self, "text", v), first=CHOOSE)))
         elif kind == "text":
             out.append(label_of("Your answer", h("input", value=self.text, fill=lambda t: setattr(self, "text", t))))
         elif kind == "money":
-            out.append(label_of("Amount in US dollars%s" % (" (required)" if q.get("required") else " — leave empty for no limit"),
+            # the server's one instruction beside the figure (from version 23), and in limited mode the estate's own limit once the typed figure is above it
+            out.append(label_of("Amount in US dollars%s" % ("" if q.get("instruction") else (" (required)" if q.get("required") else " — leave empty for no limit")),
                                 h("input", value=self.amount, fill=lambda t: setattr(self, "amount", t)),
-                                hidden("A blank field. No amounts are suggested; you enter the amount yourself."), h("span", "")))
+                                h("span", q["instruction"], cls="muted") if q.get("instruction") else hidden("A blank field. No amounts are suggested; you enter the amount yourself."),
+                                h("span", ""), h("span", self.above_the_limit(), cls="muted") if self.above_the_limit() else None))
+        elif kind == "count":
+            # HOW MANY (spec 35): a field named by the question itself
+            field = h("input", value=self.count, fill=lambda t: setattr(self, "count", t))
+            field.label = field.label_text = q.get("prompt")
+            out.append(h("div", field, h("span", "A whole number of one or more. %s" % ("Required." if q.get("required") else "Leave it empty for no limit — an empty field sets no rule."),
+                                         cls="muted")))
         elif kind == "currency":
-            options = [h("option", "Choose…", attrs={"value": ""})] + [h("option", c, attrs={"value": c}) for c in q.get("options") or []]
-            out.append(label_of("Currency", h("select", *options, value=self.choice, select=lambda v: setattr(self, "choice", v))))
+            out.append(label_of("Currency", pull_down(list(q.get("options") or []), self.choice, lambda v: setattr(self, "choice", v), first=CHOOSE)))
         elif kind == "percent":
             out.append(label_of("Percentage%s" % (" (required)" if q.get("required") else " — leave empty for never"), h("input", value=self.percent, fill=lambda t: setattr(self, "percent", t))))
+        elif kind in ("roster_single", "roster_multi") and q.get("people"):
+            out.extend(self.people_pull_downs(q))
         elif kind in ("roster_single", "roster_multi"):
             words = "One email address, from the people you named" if kind == "roster_single" else "Email addresses, comma separated, from the people you named"
             out.append(label_of(words, h("input", value=self.people, fill=lambda t: setattr(self, "people", t))))
@@ -647,20 +718,84 @@ class Onboarding:
                     for field in q.get("listFields") or DEFAULT_LIST_FIELDS:
                         out.append(label_of(field["label"], h("input", value=(self.entries[0] if self.entries else {}).get(field["key"], ""),
                                                               fill=lambda t, key=field["key"]: self.set_entry(0, key, t))))
+        elif kind == "list" and q.get("questionId") == SUCCESSOR_QUESTION:
+            out.append(self.successors(q))
         elif kind == "list":
             fields = q.get("listFields") or DEFAULT_LIST_FIELDS
             for i, entry in enumerate(self.entries):
                 row = []
                 for field in fields:
+                    key = field["key"]
                     text = "%s (entry %d)" % (field["label"], i + 1)
-                    if field.get("kind") == "choice" and field.get("options"):
-                        options = [h("option", "Choose…", attrs={"value": ""})] + [h("option", o, attrs={"value": o}) for o in field["options"]]
-                        row.append(label_of(text, h("select", *options, value=entry.get(field["key"], ""), select=lambda v, i=i, key=field["key"]: self.set_entry(i, key, v))))
+                    if q.get("people") and q.get("peopleField") == key:
+                        # THE PERSON OF AN ENTRY IS CHOSEN FROM THE PEOPLE NAMED, and one already chosen in another entry is not offered again
+                        held = [e.get(key) for j, e in enumerate(self.entries) if j != i]
+                        lines = [(p["email"], person_choice(p.get("name"), p["email"])) for p in q["people"] if p["email"] == entry.get(key) or p["email"] not in held]
+                        row.append(label_of(text, pull_down(lines, entry.get(key) or "", lambda v, i=i, key=key: self.set_entry(i, key, v), first=CHOOSE)))
+                    elif field.get("kind") == "choice" and field.get("options"):
+                        row.append(label_of(text, pull_down(list(field["options"]), entry.get(key) or "", lambda v, i=i, key=key: self.set_entry(i, key, v), first=CHOOSE)))
                     else:
-                        row.append(label_of(text, h("input", value=entry.get(field["key"], ""), fill=lambda t, i=i, key=field["key"]: self.set_entry(i, key, t))))
+                        row.append(label_of(text, h("input", value=entry.get(key) or "", fill=lambda t, i=i, key=key: self.set_entry(i, key, t))))
                 out.append(h("div", *row))
             out.append(h("button", "Add another entry", click=lambda: self.entries.append({})))
         return out
+
+    def above_the_limit(self) -> str:
+        """Onboarding.tsx sandboxReplacedBeside: the server's sentence, once the figure typed is above the estate's own limit for one transaction."""
+        note = (self.page or {}).get("sandbox")
+        typed = self.amount.strip().replace(",", "").replace(" ", "")
+        if not note or not re.match(r"^\d+(\.\d{0,2})?$", typed):
+            return ""
+        units, _, frac = typed.partition(".")
+        return note["recordedSentence"] if int(units + (frac + "00")[:2]) > int(note["limitUsdCents"]) else ""
+
+    def people_pull_downs(self, q: Dict[str, Any]) -> List[El]:
+        """
+        THE PEOPLE ALREADY NAMED ARE CHOSEN, NOT TYPED (Spec AER360-PLAIN-2, item 5): one person is one pull-down; several are one each and one more to add
+        another, up to the five the platform takes; a person chosen is not offered again; a pull-down put back to its first line takes that person out.
+        """
+        chosen = [p.strip() for p in self.people.split(",") if p.strip()]
+        known = {p["email"]: p.get("name") for p in q["people"]}
+
+        def set_at(i: int, email: str) -> None:
+            following = list(chosen)
+            if email == "":
+                del following[i:i + 1]
+            elif i < len(following):
+                following[i] = email
+            else:
+                following.append(email)
+            self.people = ", ".join(following)
+
+        rows = [chosen[0] if chosen else ""] if q["kind"] == "roster_single" else chosen + ([""] if len(chosen) < ROSTER_MOST and len(chosen) < len(known) else [])
+        out = []
+        for i, current in enumerate(rows):
+            words = ("One person, from the people you named" if q["kind"] == "roster_single" else
+                     "Add a person, from the people you named" if current == "" and i > 0 else "Person %d, from the people you named" % (i + 1))
+            lines = [(current, current)] if current and current not in known else []
+            lines += [(email, person_choice(name, email)) for email, name in known.items() if email == current or email not in chosen]
+            out.append(label_of(words, pull_down(lines, current, lambda v, i=i: set_at(i, v), first=CHOOSE)))
+        return out
+
+    def successors(self, q: Dict[str, Any]) -> El:
+        """
+        THE CHAPTER "IF SOMETHING HAPPENS TO A PRINCIPAL" (Spec AER360-PRINCIPAL-1): one row a wallet, served by the estate and never added here; its principal
+        said where its birth recorded one and chosen where it did not; its successor chosen, or not yet decided. An estate with no wallet is told so.
+        """
+        if not any(e.get("walletId") for e in self.entries):
+            return h("div", h("p", NO_WALLET_YET, cls="muted", attrs={"role": "note"}))
+        fields = {f["key"]: list(f.get("options") or []) for f in q.get("listFields") or []}
+        rows = []
+        for i, entry in enumerate(self.entries):
+            wallet = entry.get("wallet")
+            principal = (h("p", "Principal: %s" % entry.get("principal")) if entry.get("principalRecorded") == "yes" else
+                         label_of("Principal of %s" % wallet, pull_down(fields.get("principal") or [], entry.get("principal") or "",
+                                                                        lambda v, i=i: self.set_entry(i, "principal", v), first=CHOOSE)))
+            offered = [o for o in fields.get("successor") or [] if o != entry.get("principal")]
+            rows.append(h("div", h("p", wallet), principal,
+                          label_of("Successor for %s" % wallet, pull_down(offered, entry.get("successor") or SUCCESSOR_NOT_YET_DECIDED,
+                                                                          lambda v, i=i: self.set_entry(i, "successor", v)))))
+        return h("div", *rows)
 
 
 # ======================================================================================================================
@@ -844,6 +979,8 @@ class Wallets:
         self.chain = "evm"  # Spec AER360-SOL-114 §3.3: pre-selected to the road every wallet here was born on; the answer is on the wire either way
         self.born: Optional[Dict[str, Any]] = None
         self.refusal: Optional[Dict[str, Any]] = None
+        self.people: List[Dict[str, Any]] = []       # the seated Level 1 people a principal is chosen from (Spec AER360-PRINCIPAL-1)
+        self.principal, self.successor = "", ""
 
     def mount(self) -> None:
         self.load()
@@ -851,6 +988,27 @@ class Wallets:
         roles = self.app.get("/v1/auth/session").get("roles") or []
         standing = (self.app.get("/v1/visibility").get("standing") or {}).get("kind")
         self.offer = "author" in roles and standing == "root"
+        if self.offer:
+            try:
+                self.people = [p for p in self.app.get("/v1/workspace/wallets/people").get("people") or [] if isinstance(p.get("email"), str)]
+            except ApiError:
+                self.people = []
+
+    def principal_on_the_wire(self) -> Dict[str, Any]:
+        """WalletPrincipal.tsx principalOnTheWire: who the principal is, and who would replace them, or null where that is not yet decided."""
+        return {"principalEmail": self.principal, "successorEmail": self.successor or None}
+
+    def choose_principal(self, email: str) -> None:
+        self.principal = email
+        self.successor = "" if self.successor == email else self.successor
+
+    def principal_choice(self) -> El:
+        """WalletPrincipal.tsx PrincipalChoice: a wallet is born with its principal, one seated Level 1 person, chosen and never typed; the successor optional."""
+        lines = [(p["email"], person_label(p.get("name"), p["email"])) for p in self.people]
+        return h("fieldset", h("legend", PRINCIPAL_LEGEND),
+                 label_of("Principal", pull_down(lines, self.principal, self.choose_principal, first="Choose one person…")),
+                 label_of(SUCCESSOR_LABEL, pull_down([x for x in lines if x[0] != self.principal], self.successor, lambda v: setattr(self, "successor", v),
+                                                     first=SUCCESSOR_NOT_YET_DECIDED)))
 
     def load(self) -> None:
         self.payload = self.app.get("/v1/aer360/wallets?")
@@ -862,9 +1020,11 @@ class Wallets:
     def press_funding(self) -> None:
         self.refusal = None
         try:
-            start = self.app.post("/v1/workspace/funding-wallet/options", {})
+            who = self.principal_on_the_wire()
+            start = self.app.post("/v1/workspace/funding-wallet/options", dict(who))
             response = self.assert_with(start)
-            self.app.post("/v1/workspace/funding-wallet", {"issuedAtMs": start["issuedAtMs"], "response": response})
+            self.app.post("/v1/workspace/funding-wallet", dict(who, issuedAtMs=start["issuedAtMs"], response=response))
+            self.principal, self.successor = "", ""
             self.funding = self.app.get("/v1/workspace")
         except NotAllowed:
             self.refusal = {"code": "STEP_UP_INVALID", "message": "The passkey signature did not complete; nothing was recorded."}
@@ -876,11 +1036,13 @@ class Wallets:
         self.refusal = None
         try:
             # the press carries the network on both of its steps (Wallets.tsx answersOnTheWire; createwallet.test.tsx:239-252)
-            start = self.app.post("/v1/workspace/wallets/options", {"whose": self.whose, "chain": self.chain})
+            answers = dict(self.principal_on_the_wire(), whose=self.whose, chain=self.chain)
+            start = self.app.post("/v1/workspace/wallets/options", dict(answers))
             response = self.assert_with(start)
-            born = self.app.post("/v1/workspace/wallets", {"whose": self.whose, "chain": self.chain, "issuedAtMs": start["issuedAtMs"], "response": response, "walletId": start["walletId"]})
+            born = self.app.post("/v1/workspace/wallets", dict(answers, issuedAtMs=start["issuedAtMs"], response=response, walletId=start["walletId"]))
             self.born = born["wallet"]
             self.chain = "evm"  # FRESH_ANSWERS: the next press starts from the standing answer
+            self.principal, self.successor = "", ""
             self.load()
         except NotAllowed:
             self.refusal = {"code": "STEP_UP_INVALID", "message": "The passkey signature did not complete; nothing was recorded."}
@@ -906,6 +1068,7 @@ class Wallets:
                     body.append(h("fieldset", h("legend", "Whose wallet is this?"),
                                   label_of(" ", h("input", kind="radio", checked=self.whose == "estate", check=lambda on: setattr(self, "whose", "estate")), "This estate"),
                                   label_of(" ", h("input", kind="radio", checked=self.whose == "client", check=lambda on: setattr(self, "whose", "client")), "A client’s")))
+                    body.append(self.principal_choice())
                     body.append(h("p", "%s: %s" % LEVEL_ONE, attrs={"role": "note", "aria-label": "Before this wallet is born"}))
                     body.append(h("button", "Create it", click=self.press_new_wallet))
                     body.append(h("button", "Not now", click=lambda: setattr(self, "stage", "idle")))
@@ -916,13 +1079,20 @@ class Wallets:
                                   attrs={"role": "status"}))
                 children.append(card("A new wallet", *body))
         elif self.funding is not None:
-            children.append(card("Funding wallet", h("p", self.funding.get("fundingWalletAbsence"), cls="empty"),
+            children.append(card("Funding wallet", h("p", self.funding.get("fundingWalletAbsence"), cls="empty"), self.principal_choice(),
                                  h("button", "Give this estate its funding wallet", click=self.press_funding), refusal_notice(self.refusal) if self.refusal else None))
         for w in ((self.payload or {}).get("register") or {}).get("wallets") or []:
             if w.get("funding"):
                 continue
+            facts = w.get("principal")
+            whose = None
+            if facts:  # WalletPrincipal.tsx WalletPrincipalLine: whose wallet it is, and who would replace them
+                held = facts.get("name") or facts.get("email") or "none on record — the Policy Interview’s chapter names one"
+                after = facts.get("successorName") or facts.get("successorEmail") or SUCCESSOR_NOT_YET_DECIDED
+                whose = h("div", h("p", "Principal: %s · successor: %s" % (held, after), attrs={"role": "note", "aria-label": "Principal of wallet %s" % w["walletNumber"]}),
+                          h("button", "Replace the principal", click=lambda: None) if self.offer and facts.get("email") else None)
             children.append(card(" · ".join([w["walletNumber"], w["name"]] + ([w["address"]] if w.get("address") else [])),
-                                 h("p", LEVEL_ONE[0], attrs={"role": "note", "aria-label": "Level of wallet %s" % w["walletNumber"]}),
+                                 h("p", LEVEL_ONE[0], attrs={"role": "note", "aria-label": "Level of wallet %s" % w["walletNumber"]}), whose,
                                  h("p", w["fundSentence"], attrs={"role": "note", "aria-label": "Fund wallet %s" % w["walletNumber"]}),
                                  h("p", "Its holdings are read at the next refresh and counted at the next close.", cls="hint"),
                                  h("p", h("a", "Pay from this wallet", attrs={"href": "/entry?wallet=%s" % w["walletId"]},
@@ -961,6 +1131,14 @@ def payee_address_refusal(chain: str, address: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def read_the_networks(app: App) -> Dict[str, Any]:
+    """web/components/ChainSelect.tsx useNetworksOffered: the estate's own list, read once a screen; a read that fails offers nothing and says why."""
+    try:
+        return app.get("/v1/workspace/networks")
+    except ApiError:
+        return {"chains": [], "absence": "The networks this estate may use could not be read just now."}
+
+
 class Payees:
     def __init__(self, app: App):
         self.app = app
@@ -969,11 +1147,18 @@ class Payees:
         self.address_refusal: Optional[Dict[str, Any]] = None
         self.pending_said: Dict[str, str] = {}
         self.name = ""
-        self.chain = "ethereum"
+        self.chain = ""  # born at "Choose a network" (Spec AER360-CHAIN-SELECT-1)
+        self.chain_refused = False
         self.address = ""
+        self.offered: Optional[Dict[str, Any]] = None
 
     def mount(self) -> None:
+        self.offered = read_the_networks(self.app)
         self.load()
+
+    def choose_chain(self, chain: str) -> None:
+        self.chain = chain
+        self.chain_refused = self.chain_refused and chain == ""
 
     def load(self) -> None:
         try:
@@ -1001,6 +1186,9 @@ class Payees:
         self.load()
 
     def add(self) -> None:
+        if self.chain == "":  # "CHOOSE A NETWORK" IS NOT A VALID SUBMISSION: nothing is sent, and the field says so
+            self.chain_refused = True
+            return
         refused = payee_address_refusal(self.chain, self.address) if self.chain in KNOWN_CHAINS else None
         self.address_refusal = refused
         if refused:
@@ -1029,9 +1217,9 @@ class Payees:
         return h("div", h("div", h("h1", "Payees and counterparties"), h("p", "Who you pay, and who pays you.")),
                  refusal_notice(self.error) if self.error else None,
                  card("Add a payee",
-                      h("div", label_of("Name", h("input", value=self.name, fill=lambda t: setattr(self, "name", t))),
-                        label_of("Chain", h("input", value=self.chain, fill=lambda t: setattr(self, "chain", t))),
-                        label_of("Address", h("input", value=self.address, fill=lambda t: setattr(self, "address", t)))),
+                      h("div", label_for("Name", h("input", value=self.name, fill=lambda t: setattr(self, "name", t))),
+                        network_pull_down(self.offered, self.chain, self.choose_chain, NETWORK_NOT_CHOSEN if self.chain_refused else None),
+                        label_for("Address", h("input", value=self.address, fill=lambda t: setattr(self, "address", t)))),
                       refusal_notice(self.address_refusal) if self.address_refusal else None,
                       h("div", h("button", "Add payee", disabled=not self.name or not self.address, click=self.add), cls="actions")),
                  card("Payees — who you pay", h("table", *rows) if self.payees else h("p", "No payees yet.", cls="empty")))
@@ -1063,12 +1251,58 @@ class PaymentEntry:
         self.acknowledged = False
         self.reference = ""
         self.attempt = str(uuid.uuid4())
+        self.offered: Optional[Dict[str, Any]] = None
+        self.network_refused: Dict[int, str] = {}
+        self.asset_refused: Dict[int, str] = {}
 
     @staticmethod
     def blank() -> Dict[str, Any]:
-        return {"payeeAddressId": "", "oneOffAddress": "", "oneOffName": "", "isOneOff": False, "asset": "ETH", "chain": "anvil", "amount": "", "invoiceRef": ""}
+        return {"payeeAddressId": "", "oneOffAddress": "", "oneOffName": "", "isOneOff": False, "asset": "", "chain": "", "amount": "", "invoiceRef": ""}
+
+    # -- the network is chosen from the estate's own list, and the asset follows it (Specs AER360-CHAIN-SELECT-1 and 1b) -----------------------------------
+    def row_of(self, chain: str) -> Optional[Dict[str, Any]]:
+        return next((c for c in (self.offered or {}).get("chains") or [] if c["id"] == chain), None)
+
+    def choose_chain(self, index: int, chain: str, saved_asset: str = "") -> None:
+        offered = self.row_of(chain)
+        asset = "" if chain == "" else saved_asset
+        if offered:
+            asset = self.rows[index]["asset"] if self.rows[index]["asset"] in offered["assets"] else (offered["assets"] or [""])[0]
+        self.rows[index] = dict(self.rows[index], chain=chain, asset=asset)
+        self.network_refused.pop(index, None)
+        self.asset_refused.pop(index, None)
+
+    def choose_payee(self, index: int, address_id: str) -> None:
+        """A payee's address is on one network: choosing it chooses the row's network."""
+        self.update(index, "payeeAddressId", address_id)
+        for payee in self.payees:
+            for a in payee["addresses"]:
+                if a["id"] == address_id:
+                    self.choose_chain(index, a["chain"], payee.get("defaultAsset") or "")
+
+    def every_row_may_be_sent(self) -> bool:
+        self.network_refused, self.asset_refused = {}, {}
+        for index, r in enumerate(self.rows):
+            offered = self.row_of(r["chain"])
+            if r["chain"] == "":
+                self.network_refused[index] = NETWORK_NOT_CHOSEN
+            elif offered is None:
+                self.network_refused[index] = NETWORK_NO_LONGER_OFFERED
+            elif not r["asset"] or r["asset"] not in offered["decimals"]:
+                self.asset_refused[index] = "Choose an asset before continuing. Nothing was sent."
+        return not self.network_refused and not self.asset_refused
+
+    def asset_field(self, index: int, row: Dict[str, Any]) -> El:
+        offered = self.row_of(row["chain"])
+        if row["chain"] == "":
+            return label_for("Asset", pull_down([], "", lambda v: None, first=CHOOSE_THE_NETWORK_FIRST, disabled=True), h("p", CHOOSE_THE_NETWORK_FIRST, cls="hint"))
+        if offered is None:
+            return label_for("Asset", pull_down([(row["asset"], "%s (no longer offered)" % row["asset"])], row["asset"], lambda v: None, disabled=True))
+        return label_for("Asset", pull_down(list(offered["assets"]), row["asset"], lambda v: self.update(index, "asset", v)),
+                         h("p", self.asset_refused[index], cls="hint field-refusal", attrs={"role": "alert"}) if index in self.asset_refused else None)
 
     def mount(self) -> None:
+        self.offered = read_the_networks(self.app)
         try:
             self.payees = self.app.get("/v1/payees")["payees"]
         except ApiError as err:
@@ -1082,18 +1316,21 @@ class PaymentEntry:
     def pays(self) -> List[Dict[str, Any]]:
         out = []
         for r in self.rows:
-            minor = to_minor(r["amount"], ASSET_DECIMALS.get(r["asset"], 18)) or "0"
+            decimals = int((self.row_of(r["chain"]) or {"decimals": {}})["decimals"][r["asset"]])  # the server's own decimals, said back to it, and never eighteen assumed
+            what = {"asset": r["asset"], "chain": r["chain"], "amountMinor": to_minor(r["amount"], decimals) or "0", "assetDecimals": decimals}
             if r["isOneOff"]:
-                pay: Dict[str, Any] = {"oneOff": dict({"chain": r["chain"], "address": r["oneOffAddress"], "declared": True}, **({"payeeName": r["oneOffName"]} if r["oneOffName"] else {})),
-                                       "asset": r["asset"], "chain": r["chain"], "amountMinor": minor}
+                pay: Dict[str, Any] = dict({"oneOff": dict({"chain": r["chain"], "address": r["oneOffAddress"], "declared": True},
+                                                           **({"payeeName": r["oneOffName"]} if r["oneOffName"] else {}))}, **what)
             else:
-                pay = {"payeeAddressId": r["payeeAddressId"], "asset": r["asset"], "chain": r["chain"], "amountMinor": minor}
+                pay = dict({"payeeAddressId": r["payeeAddressId"]}, **what)
             if r["invoiceRef"]:
                 pay["invoiceRef"] = r["invoiceRef"]
             out.append(pay)
         return out
 
     def run_review(self) -> None:
+        if not self.every_row_may_be_sent():
+            return
         self.error = None
         try:
             self.review = self.app.post("/v1/sets/review", {"pays": self.pays(), "duplicatesAcknowledged": self.acknowledged, "walletId": self.wallet_id or None})
@@ -1102,6 +1339,8 @@ class PaymentEntry:
             self.error = err.refusal
 
     def create(self) -> None:
+        if not self.every_row_may_be_sent():
+            return
         self.error = None
         try:
             created = self.app.post("/v1/sets", {"pays": self.pays(), "duplicatesAcknowledged": self.acknowledged, "walletId": self.wallet_id or None,
@@ -1130,33 +1369,32 @@ class PaymentEntry:
         return "%s · %s · %s%s" % (w["walletNumber"], w["name"], LEVEL_ONE[0], (" · held for %s" % w["beneficiary"]) if w.get("beneficiary") else "")
 
     def render(self) -> El:
-        children: List[Any] = [h("div", h("h1", "Enter payments"), h("p", "Every payment is checked before the run exists: the payee list, the price in your currency, your "
-                                                                         "monthly signature allowance, network fees, and anything that looks like a repeat."))]
+        children: List[Any] = [h("div", h("h1", "Enter payments"), h("p", "Every payment is checked before the run exists."))]
         if self.error:
             children.append(refusal_notice(self.error))
-        run_card = [h("div", label_of("Reference for this run", h("input", value=self.reference, attrs={"placeholder": "Weekly supplier run, 31 July"},
-                                                                   fill=lambda t: setattr(self, "reference", t))), h("p", "Shown everywhere this run appears.", cls="hint"))]
+        run_card = [label_for("Reference for this run", h("input", value=self.reference, attrs={"placeholder": "Weekly supplier run, 31 July"},
+                                                          fill=lambda t: setattr(self, "reference", t)))]
         if self.sources or self.wallet_id:
-            options = [h("option", "This estate’s funding wallet", attrs={"value": ""})] + [h("option", self.source_label(w), attrs={"value": w["walletId"]}) for w in self.sources]
-            run_card.append(h("div", label_of("Pay from", h("select", *options, value=self.wallet_id, select=lambda v: setattr(self, "wallet_id", v))),
-                              h("p", "A payment leaves the wallet it names, signed under that wallet’s own key.", cls="hint")))
+            run_card.append(label_for("Pay from", pull_down([(w["walletId"], self.source_label(w)) for w in self.sources], self.wallet_id,
+                                                            lambda v: setattr(self, "wallet_id", v), first="This estate’s funding wallet")))
         children.append(card("The run", *run_card))
         review_rows = {r["index"]: r for r in (self.review or {}).get("rows") or []}
         for index, row in enumerate(self.rows):
             body: List[Any] = [label_of(" ", h("input", kind="checkbox", checked=row["isOneOff"], check=lambda on, index=index: self.update(index, "isOneOff", on)),
                                         "This is a one-off payment to an address that is not on our approved list")]
             if row["isOneOff"]:
-                body.append(label_of("Who is being paid", h("input", value=row["oneOffName"], fill=lambda t, index=index: self.update(index, "oneOffName", t))))
-                body.append(label_of("Address", h("input", value=row["oneOffAddress"], fill=lambda t, index=index: self.update(index, "oneOffAddress", t))))
+                body.append(label_for("Who is being paid", h("input", value=row["oneOffName"], fill=lambda t, index=index: self.update(index, "oneOffName", t))))
+                body.append(label_for("Address", h("input", value=row["oneOffAddress"], fill=lambda t, index=index: self.update(index, "oneOffAddress", t))))
             else:
-                options = [h("option", "Choose a payee…", attrs={"value": ""})] + [
-                    h("option", "%s — %s — %s" % (p["displayName"], a["chain"], "approved" if a["whitelistStatus"] == "whitelisted" else a["whitelistStatus"].replace("_", " ")),
-                      attrs={"value": a["id"]}) for p in self.payees for a in p["addresses"]]
-                body.append(label_of("Payee", h("select", *options, value=row["payeeAddressId"], select=lambda v, index=index: self.update(index, "payeeAddressId", v))))
-            body.append(label_of("Chain", h("input", value=row["chain"], fill=lambda t, index=index: self.update(index, "chain", t))))
-            body.append(label_of("Asset", h("input", value=row["asset"], fill=lambda t, index=index: self.update(index, "asset", t.upper()))))
-            body.append(label_of("Amount", h("input", value=row["amount"], fill=lambda t, index=index: self.update(index, "amount", t))))
-            body.append(label_of("Reference (inv #, description)", h("input", value=row["invoiceRef"], fill=lambda t, index=index: self.update(index, "invoiceRef", t))))
+                lines = [(a["id"], "%s — %s — %s" % (p["displayName"], a["chain"], "approved" if a["whitelistStatus"] == "whitelisted" else a["whitelistStatus"].replace("_", " ")))
+                         for p in self.payees for a in p["addresses"]]
+                body.append(label_for("Payee", pull_down(lines, row["payeeAddressId"], lambda v, index=index: self.choose_payee(index, v), first="Choose a payee…")))
+            body.append(network_pull_down(self.offered, row["chain"], lambda v, index=index: self.choose_chain(index, v), self.network_refused.get(index)))
+            body.append(self.asset_field(index, row))
+            body.append(label_for("Amount", h("input", value=row["amount"], fill=lambda t, index=index: self.update(index, "amount", t))))
+            body.append(label_for("Reference (inv #, description)", h("input", value=row["invoiceRef"], fill=lambda t, index=index: self.update(index, "invoiceRef", t))))
+            body.append(label_for("GL code (optional)", h("input", value="", fill=lambda t: None)))
+            body.append(label_for("Memo (optional)", h("input", value="", fill=lambda t: None)))
             reviewed = review_rows.get(index)
             if reviewed:
                 body.extend(refusal_notice(r) for r in reviewed.get("refusals") or [])
@@ -1285,7 +1523,8 @@ class RunPage:
                    attrs={"href": "https://arbiscan.io/tx/%s" % i["txHash"]}, click=lambda: None) if i.get("txHash") else "—"
             reason = i.get("failureReason") or "—"
             rows.append(h("tr", h("th", i.get("payeeName"), pill("One-off" if i.get("isOneOff") else "Approved payee"), "%s…%s" % (i["address"][:6], i["address"][-4:])),
-                          h("td", format_asset(i["amountMinor"], str(i.get("asset")), ASSET_DECIMALS.get(str(i.get("asset")), 6))), h("td", i.get("asset")), h("td", chain),
+                          # Runs.tsx formatAssetQuantity: the amount alone, its asset in the column beside it
+                          h("td", format_asset(i["amountMinor"], "", ASSET_DECIMALS.get(str(i.get("asset")), 6)).strip()), h("td", i.get("asset")), h("td", chain),
                           h("td", pill(payment_status_words(i))), h("td", tx), h("td", reason)))
         submitted = (self.arrived or {}).get("submitted")
         # THE TRAIL (Runs.tsx:478-493 at d369926): the run's own page carries it, oldest first — "<when> — <words>: <said> · by <who> · <action>"
@@ -1311,6 +1550,19 @@ class RunPage:
 # ======================================================================================================================
 # web/screens/ApproverInbox.tsx.
 # ======================================================================================================================
+class Identity:
+    """The page an estate in limited mode is sent to from bare `/` while who the company is has not been established (IdentityGate.tsx); it carries no main heading."""
+
+    def __init__(self, app: App):
+        self.app = app
+
+    def mount(self) -> None:
+        pass
+
+    def render(self) -> El:
+        return h("section", h("h2", "Who this company is"))
+
+
 class Inbox:
     # Whether a card names its run. None: as ApproverInbox.tsx renders it at b523cbf — no id, no data attribute, no link: the card names no run.
     # "link": an estate whose card links to its run's page (/runs/<id>). "anchor": one whose card carries an anchor that the run's own page
@@ -1344,8 +1596,11 @@ class Inbox:
             self.error = err.refusal
 
     def render(self) -> El:
-        children: List[Any] = [h("div", h("h1", "Approver inbox"), h("p", "One passkey confirmation approves a whole run, over a digest of every payment in it.")),
-                               refusal_notice(self.error) if self.error else None, h("h2", "Payments waiting approval")]
+        children: List[Any] = [h("div", h("h1", "Approver inbox")),
+                               h("div", h("button", "Waiting", click=lambda: None, attrs={"aria-pressed": "true"}), h("button", "Completed", click=lambda: None, attrs={"aria-pressed": "false"}),
+                                 attrs={"role": "group", "aria-label": "Which requests are shown"}),
+                               refusal_notice(self.error) if self.error else None, h("h2", "Charter changes waiting approval"),
+                               plain_card(h("p", "No charter change is waiting for approval.", cls="empty")), h("h2", "Payments waiting approval")]
         if not self.sets:
             children.append(plain_card(h("p", "Nothing is waiting for your approval.", cls="empty")))
         for run in self.sets:

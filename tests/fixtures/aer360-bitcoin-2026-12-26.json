@@ -1,0 +1,177 @@
+{
+ "what": "What AER 360 says of bitcoin, taken by running its own code (packages/shared/src/bitcoinheld.ts, bitcoinfee.ts, bitcoinpay.ts): not one word is typed by hand. The stand-in estate speaks these, and aer360_tables.py and aer360_answers.py are held to them.",
+ "commit": "9d347790",
+ "version": "0.203",
+ "question": {
+  "prompt": "Will this company hold bitcoin as a store of value?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "help": "Some companies keep part of their value in bitcoin, as a store of value, and your charter records whether yours will. Bitcoin is held here and may be sent from here to a payee on your whitelist; it is not a method of frequent payment, because a Bitcoin payment takes about an hour to be final. This is bitcoin on the Bitcoin network; wrapped bitcoin is not offered."
+ },
+ "readback": {
+  "prompt": "What holding bitcoin means on this estate",
+  "spoken": "You answered Yes, and your answer is kept in your charter. What your company holds is bitcoin itself, on the Bitcoin network, and not a token on any other network. Each wallet of the Ethereum-family networks shows a Bitcoin address of its own, derived from that wallet’s key; a wallet with a Solana key cannot hold bitcoin and shows none. Bitcoin sent to such an address is read through two independent sources and shown in bitcoin and in your reporting currency, and what is unconfirmed is shown as arriving and not counted as held. Bitcoin is sent from here in a payment run, to a Bitcoin payee on your whitelist, within your charter’s limits and the fee scale you set at the next question; an imported file and a deposit take no bitcoin."
+ },
+ "feeScale": {
+  "prompt": "What is the highest network fee this company accepts on a Bitcoin payment, as a percentage of the amount the payment sends?",
+  "recommended": [
+   {
+    "below_usd": 10,
+    "max_fee_bps": 3000
+   },
+   {
+    "below_usd": 250,
+    "max_fee_bps": 2000
+   },
+   {
+    "below_usd": 5000,
+    "max_fee_bps": 500
+   },
+   {
+    "below_usd": 100000,
+    "max_fee_bps": 100
+   },
+   {
+    "max_fee_bps": 10
+   }
+  ],
+  "spoken": "Band 1, payments below 10 US dollars: at most 30 percent of the amount sent. Band 2, payments of 10 US dollars or more and below 250 US dollars: at most 20 percent of the amount sent. Band 3, payments of 250 US dollars or more and below 5,000 US dollars: at most 5 percent of the amount sent. Band 4, payments of 5,000 US dollars or more and below 100,000 US dollars: at most 1 percent of the amount sent. Band 5, payments of 100,000 US dollars or more: at most 0.1 percent of the amount sent. An amount equal to a band’s limit belongs to the next band.",
+  "notSet": "No fee scale is set, and until one is set no Bitcoin payment moves."
+ },
+ "purpose": "Your company holds bitcoin here as a store of value, and may send it from here. Bitcoin is not a method of frequent payment, because a Bitcoin payment takes about an hour to be final.",
+ "moving": "Bitcoin received here can be sent from here to a Bitcoin payee on your whitelist, in a payment run, within your charter’s limits and the fee scale you set; a Bitcoin payment is called paid once it is 6 blocks deep, which takes about an hour.",
+ "movingRoadsClosed": "Bitcoin received here cannot yet be paid out, because the signing gate’s Bitcoin roads are closed on this deployment; bitcoin can still be received here, and is held.",
+ "absence": {
+  "other_curve": "This wallet shows no Bitcoin address: its key is a Solana key, which is of another curve than Bitcoin’s, so a wallet with a Solana key cannot hold bitcoin. The bitcoin this estate holds is bitcoin itself, on the Bitcoin network, at an address derived from the key of a wallet of the Ethereum-family networks; it is not a token on those networks.",
+  "no_key": "This wallet shows no Bitcoin address: this estate holds no key for it, so there is no public point to derive one from."
+ },
+ "notHeldReading": "This estate’s charter does not say that the company holds bitcoin, so no Bitcoin address is shown and nothing is read. A company holds bitcoin by answering Yes to question C9B of the Policy Interview, through a charter change.",
+ "asOf": "As of block 975,000 of Bitcoin, the newest block both sources hold.",
+ "tipsApart": "The sources this service reads Bitcoin through stood a block apart while this address was read, so what each says the address holds is said of a different block. The balance is not stated on one source alone, so nothing is shown. Nothing is wrong with the wallet; ask again in a moment.",
+ "refusals": {
+  "BITCOIN_NOT_HELD": {
+   "payee": {
+    "code": "BITCOIN_NOT_HELD",
+    "message": "This estate’s charter does not say that the company holds bitcoin, so it neither holds nor pays bitcoin here. A company holds bitcoin by answering Yes to question C9B of the Policy Interview, through a charter change. Nothing was saved.",
+    "detail": {
+     "chain": "bitcoin",
+     "door": "payee",
+     "question": "C9B"
+    },
+    "provenance": {
+     "source": "charter",
+     "reference": "C9B"
+    }
+   },
+   "review": {
+    "code": "BITCOIN_NOT_HELD",
+    "message": "Payment 1: This estate’s charter does not say that the company holds bitcoin, so it neither holds nor pays bitcoin here. A company holds bitcoin by answering Yes to question C9B of the Policy Interview, through a charter change. The run was not checked.",
+    "detail": {
+     "chain": "bitcoin",
+     "door": "review",
+     "question": "C9B"
+    },
+    "provenance": {
+     "source": "charter",
+     "reference": "C9B"
+    },
+    "rowIndex": 0
+   },
+   "creation": {
+    "code": "BITCOIN_NOT_HELD",
+    "message": "Payment 1: This estate’s charter does not say that the company holds bitcoin, so it neither holds nor pays bitcoin here. A company holds bitcoin by answering Yes to question C9B of the Policy Interview, through a charter change. No run was created.",
+    "detail": {
+     "chain": "bitcoin",
+     "door": "creation",
+     "question": "C9B"
+    },
+    "provenance": {
+     "source": "charter",
+     "reference": "C9B"
+    },
+    "rowIndex": 0
+   }
+  },
+  "BITCOIN_TEST_NETWORK_NOT_OFFERED": {
+   "payee": {
+    "code": "BITCOIN_TEST_NETWORK_NOT_OFFERED",
+    "message": "The Bitcoin test network is not offered on this estate: bitcoin is held and paid on the Bitcoin network alone, and test coin is not bitcoin. Nothing was saved.",
+    "detail": {
+     "chain": "bitcoin-testnet",
+     "door": "payee"
+    },
+    "provenance": {
+     "source": "chain_registry",
+     "reference": "bitcoin-testnet"
+    }
+   }
+  },
+  "BITCOIN_HELD_NOT_PAID": {
+   "import": {
+    "code": "BITCOIN_HELD_NOT_PAID",
+    "message": "Row 1: Bitcoin is held on this estate as a store of value and is not taken at this door: it is sent from a payment run, to a Bitcoin payee on the whitelist. The row was not imported.",
+    "detail": {
+     "chain": "bitcoin",
+     "network": "Bitcoin",
+     "door": "import"
+    },
+    "provenance": {
+     "source": "chain_registry",
+     "reference": "bitcoin"
+    },
+    "rowIndex": 0
+   }
+  },
+  "BITCOIN_PAYMENT_NOT_BUILT": {
+   "payee_not_whitelisted": {
+    "code": "BITCOIN_PAYMENT_NOT_BUILT",
+    "message": "Payment 1: This payee’s Bitcoin address is not on your whitelist, and a Bitcoin payment is signed only to a whitelisted address: there is no one-off payment in bitcoin. A Bitcoin payee is added on the Payees page, on the network Bitcoin, and is paid once its address has been approved onto your whitelist. Nothing was built, nothing was signed and nothing was sent.",
+    "detail": {
+     "reason": "payee_not_whitelisted",
+     "chain": "bitcoin"
+    },
+    "provenance": {
+     "source": "bitcoin_road"
+    },
+    "rowIndex": 0
+   },
+   "no_whitelisted_payee": {
+    "code": "BITCOIN_PAYMENT_NOT_BUILT",
+    "message": "Payment 1: This estate has no Bitcoin payee on its whitelist, and a Bitcoin payment is signed only to a whitelisted address. A Bitcoin payee is added on the Payees page, on the network Bitcoin, and is paid once its address has been approved onto your whitelist. Nothing was built, nothing was signed and nothing was sent.",
+    "detail": {
+     "reason": "no_whitelisted_payee",
+     "chain": "bitcoin"
+    },
+    "provenance": {
+     "source": "bitcoin_road"
+    },
+    "rowIndex": 0
+   },
+   "coin_insufficient": {
+    "code": "BITCOIN_PAYMENT_NOT_BUILT",
+    "message": "Payment 1: This wallet holds 0 satoshi of confirmed bitcoin, and this payment needs 611 satoshi: 470 satoshi to the payee and 141 satoshi of network fee. Bitcoin that is arriving and not yet in a block is not spent. Nothing was built, nothing was signed and nothing was sent.",
+    "detail": {
+     "reason": "coin_insufficient",
+     "chain": "bitcoin",
+     "heldSats": "0",
+     "neededSats": "611",
+     "amountSats": "470",
+     "feeSats": "141"
+    },
+    "provenance": {
+     "source": "bitcoin_road"
+    },
+    "rowIndex": 0
+   }
+  }
+ },
+ "feeOf470": "Payment 1 sends 0.00000470 BTC (US$0.30) and pays a network fee of 141 satoshi, which is 30 percent of the amount sent; the fee is built from the rate the two sources state for inclusion within 6 blocks, 1 satoshi per virtual byte, on a transaction of 141 virtual bytes spending 1 piece of the wallet’s coin. By your fee scale this amount falls in band 1 (payments below 10 US dollars: at most 30 percent of the amount sent), which admits a fee of at most 141 satoshi for this payment. The band is shown by this estate’s own rate for bitcoin; the signing gate values the amount by its own price, and its valuation decides which band applies.",
+ "feeOf400AboveTheScale": "Payment 1 sends 0.00000400 BTC (US$0.25) and pays a network fee of 282 satoshi, which is 70.5 percent of the amount sent; the fee is built from the rate the two sources state for inclusion within 6 blocks, 2 satoshi per virtual byte, on a transaction of 141 virtual bytes spending 1 piece of the wallet’s coin. By your fee scale this amount falls in band 1 (payments below 10 US dollars: at most 30 percent of the amount sent), which admits a fee of at most 120 satoshi for this payment. The fee the network asks stands above that: the fee is not lowered to fit your scale, because a payment that cannot confirm is worse than one refused, so the signing gate is expected to refuse this payment until you pay a larger amount or raise the band’s 30 percent. The band is shown by this estate’s own rate for bitcoin; the signing gate values the amount by its own price, and its valuation decides which band applies.",
+ "standing": {
+  "unseen": "The Bitcoin transaction <txid> was handed to the Bitcoin network and neither source shows it yet. It is read again before anything is sent again; do not pay it a second time.",
+  "sent": "The Bitcoin transaction <txid> is sent and is not yet in a block. This estate calls a Bitcoin payment paid at 6 blocks deep.",
+  "three": "The Bitcoin transaction <txid> is in block 975,008, 3 blocks deep. This estate calls a Bitcoin payment paid at 6 blocks deep."
+ }
+}
