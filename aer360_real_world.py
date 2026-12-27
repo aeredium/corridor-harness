@@ -2578,7 +2578,7 @@ class RealWorld:
         A payee added at an address the signatories already approved for another payee on the same network (every payee of the book is at the owner's wallet, Spec
         T24): the access platform holds one entry for the address, so the register's own read shows the new payee approved and nobody is asked twice
         (server/services/payees.ts, the mirror's one write: "the access platform's whitelist carries this address as active"). Held here: that such another payee
-        does stand approved — an address approved that nobody approved is a finding — and that the page says Whitelisted. Answers the failures found.
+        does stand approved — an address approved that nobody approved is a finding — and that the page says Approved. Answers the failures found.
         """
         failures = 0
         others = [str(p.get("displayName")) for p in (((register.json or {}).get("payees") or []) if isinstance(register.json, dict) else [])
@@ -2595,7 +2595,7 @@ class RealWorld:
         if not shown:
             failures += 1
             self.finding("%s is whitelisted in the store and not on the page" % name, "the Payees room shows no %s row for %s on %s" % (S.STATUS_WORDS["whitelisted"], name, T.PAYEE_CHAIN),
-                         SCREEN, store=json.dumps(record, ensure_ascii=False), expected="the row, Whitelisted")
+                         SCREEN, store=json.dumps(record, ensure_ascii=False), expected="the row, Approved")
         said.append("%s, added at an address already approved for %s, stands approved at once and nobody is asked twice; its row reads %s" % (
             name, " and ".join(others) or "nobody", json.dumps(shown, ensure_ascii=False)))
         return failures
@@ -2619,7 +2619,7 @@ class RealWorld:
                 if not shown:
                     failures += 1
                     self.finding("%s is whitelisted in the store and not on the page" % name, "the Payees room shows no %s row for %s on %s" % (
-                        S.STATUS_WORDS["whitelisted"], name, T.PAYEE_CHAIN), SCREEN, store=json.dumps(standing, ensure_ascii=False), expected="the row, Whitelisted")
+                        S.STATUS_WORDS["whitelisted"], name, T.PAYEE_CHAIN), SCREEN, store=json.dumps(standing, ensure_ascii=False), expected="the row, Approved")
                 continue
             v.goto(S.PAYEES_ROUTE)
             status = (standing or {}).get("whitelistStatus")
@@ -2637,7 +2637,7 @@ class RealWorld:
             if status != "pending_promotion":
                 self.send_for_approval(v, name)
             words = [" | ".join(v.texts("status", within=self.payee_row(v, name)))]
-            # the row as each approver then reads it — its status, and the sentence the press left in it (one of two; then Whitelisted) — and any refusal
+            # the row as each approver then reads it — its status, and the sentence the press left in it (one of two; then Approved) — and any refusal
             more, refused = self.collect_approvals(name, approvers)
             words.extend(more)
             failures += refused
@@ -2730,7 +2730,7 @@ class RealWorld:
                 v.fill(S.ONE_OFF_ADDRESS_LABEL, owner, within=card)
             else:
                 options = v.options_of(S.PAYEE_LABEL, within=card)
-                wanted = S.payee_option(payment.payee_name, T.PAYEE_CHAIN)
+                wanted = S.payee_option(payment.payee_name, T.network_name(T.PAYEE_CHAIN), T.PAYEE_CHAIN, options)
                 if wanted not in options:
                     raise StationStop("the Payee list of %s offers no %r (it offers %s)" % (S.payment_card(index + 1), wanted, json.dumps(options, ensure_ascii=False)))
                 if options.count(wanted) > 1:
@@ -3444,7 +3444,7 @@ class RealWorld:
             if not shown:
                 failures += 1
                 self.finding("%s is whitelisted in the store and not on the page" % name, "the Payees room shows no %s row for %s on solana" % (S.STATUS_WORDS["whitelisted"], name), SCREEN,
-                             store=json.dumps(standing, ensure_ascii=False), expected="the row, Whitelisted")
+                             store=json.dumps(standing, ensure_ascii=False), expected="the row, Approved")
         else:
             if status in ("proposed", "pending_promotion"):
                 said.append("%s stands %s on solana (an earlier attempt's), taken on from there and not added again" % (name, status))
@@ -3654,7 +3654,7 @@ class RealWorld:
             v.select(S.PAY_FROM_LABEL, S.FUNDING_WALLET_OPTION)
         card = v.card(S.payment_card(1))
         options = v.options_of(S.PAYEE_LABEL, within=card)
-        wanted = S.payee_option(payee_name, T.SOLANA_CHAIN)
+        wanted = S.payee_option(payee_name, T.network_name(T.SOLANA_CHAIN), T.SOLANA_CHAIN, options)
         if wanted not in options:
             raise StationStop("the Payee list of %s offers no %r (it offers %s)" % (S.payment_card(1), wanted, json.dumps(options, ensure_ascii=False)))
         if options.count(wanted) > 1:

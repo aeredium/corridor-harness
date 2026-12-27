@@ -824,9 +824,9 @@ def tiers_need_three_people(figure: str, named: int) -> str:
 
 
 def usd_figure(cents: Any) -> str:
-    """`usdFigure`: a figure in cents spoken the way the read-back speaks one — US$50,000 and 00 cents."""
+    """`usdCentsSaid`: a figure in cents spoken the way the read-back speaks one — US$50,000, and US$2.50 where there are cents (Spec AER360-SEVEN-1 of AER 360; Spec HRW-5)."""
     whole, frac = divmod(int(cents), 100)
-    return "US$%s and %02d cents" % ("{:,}".format(whole), frac)
+    return "US$%s%s" % ("{:,}".format(whole), ".%02d" % frac if frac else "")
 
 
 def holder_title_for(purpose: Optional[str]) -> str:
@@ -5974,8 +5974,8 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         self.assertEqual(lines["WO1"]["spoken"], "Ben Signatory — %s." % A.PEOPLE["ben"].email)
         self.assertEqual(lines["WO1_TITLE"]["spoken"], "Ben Signatory is this wallet’s Officer: the one person who receives it and opens it on their own device.")
         self.assertEqual(lines["WO2"]["spoken"], "Harriet — %s — CEO — Founder" % A.PEOPLE["harriet"].email)
-        self.assertEqual(lines["WO3"]["spoken"], "US$2 and 00 cents.")
-        self.assertEqual(lines["WO4"]["spoken"], "US$10 and 00 cents.")
+        self.assertEqual(lines["WO3"]["spoken"], "US$2.")
+        self.assertEqual(lines["WO4"]["spoken"], "US$10.")
         self.assertEqual(lines["HOLD_NOT_WRITTEN"]["spoken"], TIER_HOLD_NOT_WRITTEN)
         self.assertEqual(lines["WQ_TIERS"]["spoken"], TIER_QUORUM_STANDS_ASIDE)
         compiled = self.runner.confirm_and_compile("test", "wallet_account", iv, self.founder, page)["charter"]
@@ -6027,10 +6027,10 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         iv, page = self.walk("wallet_account", {"WA1": {"entries": [{"name": A.PEOPLE["ada"].name, "email": A.PEOPLE["ada"].email}]}})
         readback = self.request(self.founder, "GET", "/v1/onboarding/interviews/%s/readback" % iv)
         self.assertEqual(readback.status, 409)
-        self.assertEqual(readback.refusal["message"], "Three signatures are asked above US$10 and 00 cents but only 2 people are named; name more or lower the tiers.")
+        self.assertEqual(readback.refusal["message"], "Three signatures are asked above US$10 but only 2 people are named; name more or lower the tiers.")
         self.assertEqual(readback.refusal["walkBackTo"], {"questionId": "WA1"})
         self.assertEqual(readback.refusal["detail"]["named"], "2")
-        self.assertEqual(tiers_need_three_people(usd_figure("1000"), 1), "Three signatures are asked above US$10 and 00 cents but only 1 person is named; name more or lower the tiers.")
+        self.assertEqual(tiers_need_three_people(usd_figure("1000"), 1), "Three signatures are asked above US$10 but only 1 person is named; name more or lower the tiers.")
         self.assertEqual(self.request(self.founder, "DELETE", "/v1/onboarding/interviews/%s" % iv).status, 200)
         # a title not of the three is the compiler's refusal, at the compile
         iv, page = self.walk("wallet_account", {"WO2": {"entries": [{"name": "Harriet", "surname": "Founder", "email": A.PEOPLE["harriet"].email, "title": "Chair"}]}})

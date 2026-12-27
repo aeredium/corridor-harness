@@ -2,6 +2,20 @@
 
 Changes arrive here by pull request, never by a commit straight to `main`. Earlier changes are recorded in the README's spec references and in the git history: Spec T1 (13 September 2026) brought the corridor harness home; Specs T2 and T3 (14 and 15 September) amended A4, A5 and A6; Specs T5 and T6 (16 and 17 September) made the harness name no real tester and the fixture the Series, version 1.2.
 
+## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)
+
+Spec HRW-5 (27 December 2026): AER 360 takes the website's own look (its Spec AER360-MIDNIGHT-1), on the owner's words of that day: "Can we deploy the production of this new design?" Seven corrections ship with it (its Spec AER360-SEVEN-1), on his words of the same afternoon: "If they are corrections, they don't need my approval." The harness read three things in words that change. A network stood on the page's list of payees by the registry's key, "Northwind Supplies — arbitrum — approved", where the list now says Arbitrum One: the browser leg stopped at R7, R7b, R7s-1 and R7s-2. An approved address read "Whitelisted", and reads Approved. And the read-back of a charter said a figure as "US$25,000 and 00 cents", and says "US$25,000".
+
+- `aer360_screens.py`: `payee_option` takes the list the page offers, and chooses the payee by the network's name, or by its key where the page still writes that. Where the list offers neither, the one asked for is the one by the name, and the station stops and says what is offered, as before. `aer360_real_world.py`: the two places that ask.
+- `aer360_screens.py`: an approved address is read by the word Approved. The row that said "Whitelisted" has a badge that says "Approved payee", so the one word finds the row of either page.
+- `aer360_harness.py`: `usd_spoken` says a figure as the estate's read-back says it, and as it said it until that spec where it is asked for that. The auditor of the read-back takes either, and a wrong figure, or the dollar a field arrives written with, is a finding in either.
+- So both legs walk AER 360 before that ship and after it, and this can be merged first or second.
+- `aer360_screens.py`, `WALKED_PAGES`: the twelve pages the two works change, as they were walked.
+- `tests/test_aer360_payee_option.py` and `tests/test_aer360_seven_corrections.py`, new: each form, and what is wrong in each; red with the repair they hold taken out.
+- **How it was verified.** By walking: AER 360's own server and its own pages with both works in them, stood up on the session's machine. The API leg, twice over one company, and twice over a company that holds bitcoin; the browser leg in a real Chromium, twice over one company: every station. Then both legs over AER 360 as production runs it today, before that ship. The whole suite: 1,410 tests, none failing, two skipped as on main.
+- Not touched: the corridor harness, the connect harness, what the harness pays, to whom, and its bound of one dollar a run. Owed, and not of the look: the Actions page's kind `agents.role_refused`, which AER 360's pull request 206 added on 26 December, is not in the record this repository reads the table from.
+- No secret is printed, logged or written.
+
 ## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)
 
 Spec HRW-3 (26 December 2026): the browser leg (Harness Real World) and the API leg are held to AER 360 as it stands at aeredium/AERAccounts main `9d347790` (25 December 2026, version 0.203, catalog version 26), on the owner's words of that day: "All that is out of date needs to be verified to be sure that it is not out of date, and if it is out of date, you need to bring it up to date. Do it now." The browser leg was written over the pages of 8 October and could not pass R3 on those of 25 December, while its tests stayed green, because their double stood on October's pages with it.

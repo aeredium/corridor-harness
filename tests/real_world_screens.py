@@ -34,7 +34,7 @@ SEAT_STATE_MEANING = {  # shared/enrolment.ts seatStateMeaning, hidden beside ea
     "enrolled_not_seated": "a credential exists and your policy does not name it yet"}
 REGISTER_STATE_SENTENCE = {"pending": "not used yet", "redeemed": "used; this person is enrolled", "revoked": "withdrawn; the link no longer works",
                            "expired": "never used, and it lapsed"}  # web/screens/People.tsx stateSentence, without its dates
-STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Whitelisted", "rejected": "Rejected", "redeemed": "Redeemed",
+STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Approved", "rejected": "Rejected", "redeemed": "Redeemed",
                 "pending": "Pending", "revoked": "Revoked", "expired": "Expired", "pending_approval": "Pending approval"}
 GATE_LABELS = {"whitelist_or_one_off": "Approved payee, or a capped one-off", "pricing": "Priced in your currency from fresh rates",
                "sandbox_bound": "Within your estate’s limit for one transaction", "person_limit": "Within the limits your charter set for you",
@@ -1197,7 +1197,7 @@ class Payees:
         self.name, self.address = "", ""
 
     def render(self) -> El:
-        rows = [h("tr", h("th", "Payee"), h("th", "Chain"), h("th", "Address"), h("th", "Whitelisted?"), h("th", "Action"))]
+        rows = [h("tr", h("th", "Payee"), h("th", "Chain"), h("th", "Address"), h("th", "Approved?"), h("th", "Action"))]
         for payee in self.payees:
             for a in payee["addresses"]:
                 status = a["whitelistStatus"]

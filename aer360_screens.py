@@ -35,24 +35,26 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # THE PAGES AS THEY STOOD WHEN THEY WERE LAST WALKED: git's own id of each file of apps/web/src the browser leg goes through, at the commit above, over which
 # the whole leg passed on 26 December 2026. A page can keep every word and be walked another way (the network was typed, and is chosen from a list), so
 # aer360_out_of_date.py names each page that has changed since. After a walk of a later commit has passed, its ids are written here.
+# The last id of each page that holds more than one is the page in the website's own look, with the seven corrections that ship with it (Specs AER360-MIDNIGHT-1
+# and AER360-SEVEN-1), over which the whole leg passed on 27 December 2026, twice over one company, before it shipped (Spec HRW-5).
 WALKED_PAGES = {
-    "App.tsx": "bea9a8ffedf50dcca6ce086d1db82478f9f8303e",
+    "App.tsx": ("bea9a8ffedf50dcca6ce086d1db82478f9f8303e", "82debd208f0c0645eefba58cbb906507a87bd57f"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
-    "components/Ledger.tsx": "426a0a86a480626c8a204598ceaa7a8e8326079e",
+    "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e"),
     "components/Refusals.tsx": "a97199b82f95a40dc94edb6d483831e7a7ec4260",
-    "components/ui.tsx": "dfbefbb531e1216b12cddd99ebc0a33723bd7b7b",
-    "screens/Aer360.tsx": "be41118df46116b825686e0ebf4f2a620b760fce",
-    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2"),  # and as Spec AER360-WALK-1 leaves it, walked before it shipped
+    "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1"),
+    "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95"),
+    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e"),  # and as Spec AER360-WALK-1 leaves it, walked before it shipped
     "screens/Invite.tsx": "37c28dd40bc81db532af6261cb1037379a1db745",
-    "screens/Onboarding.tsx": "2ed9edc84271714b0e561a66150a1a09af543d33",
-    "screens/PayeeRegistry.tsx": "42ab17271a6a72b353c7cc15e7e15d49f1c6517c",
-    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d"),  # and as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
-    "screens/People.tsx": "63e674e6987ca33276727c1d2ae48c166b03b124",
-    "screens/Runs.tsx": "4e2d9511acf31d34030b08bb86451efb90835077",
-    "screens/SignIn.tsx": "b75fa14efeea53d3c042d510ce23fe5c8745ade5",
+    "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e"),
+    "screens/PayeeRegistry.tsx": ("42ab17271a6a72b353c7cc15e7e15d49f1c6517c", "78d2af5c3d40b5f5109314f6bab57a8717396db9"),
+    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97"),  # and as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
+    "screens/People.tsx": ("63e674e6987ca33276727c1d2ae48c166b03b124", "bfc5f98c695a16c3c6f758779da433482051fb69"),
+    "screens/Runs.tsx": ("4e2d9511acf31d34030b08bb86451efb90835077", "17705901c915cae608786e7cedee7d8f2b8370b2"),
+    "screens/SignIn.tsx": ("b75fa14efeea53d3c042d510ce23fe5c8745ade5", "25b9e9c94755fbf4d0b8fa5cccf7e619336e3a4a"),
     "screens/WalletPrincipal.tsx": "755bd45f9c92b5d1d849c9d13b5c4aa022010d2b",
-    "screens/Wallets.tsx": "9dfdee200453f0749b8b9e407d5aaf2c93091f87",
+    "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df"),
 }
 
 # ---------------------------------------------------------------------------
@@ -273,8 +275,10 @@ ADD_PAYEE = "Add payee"                            # web/screens/PayeeRegistry.t
 PAYEES_CARD = "Payees — who you pay"               # web/screens/PayeeRegistry.tsx
 SEND_FOR_APPROVAL = "Send for approval"            # web/screens/PayeeRegistry.tsx — the same name on every row: scoped by the row
 APPROVE = "Approve"                                # web/screens/PayeeRegistry.tsx — likewise
-STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Whitelisted",
-                "rejected": "Rejected"}            # composed — web/lib/format.ts statusPill, titleCase of the register's word
+# An approved address is said "Approved" (Spec AER360-SEVEN-1); it was "Whitelisted" until then, in a row whose badge says "Approved payee", so the one word finds
+# the row of either page (Spec HRW-5).
+STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Approved",
+                "rejected": "Rejected"}            # composed — web/lib/format.ts statusPill, titleCase of the register's word but for the approved
 # R6s — beside a Solana address whose USDC token account does not stand, the room says so (web/screens/PayeeRegistry.tsx:
 # `addr.solanaUsdcAccount === false`); null says nothing. The address field's own judgment refuses the three faults before anything is sent
 # (PayeeRegistry.tsx, shared/payeeaddress.ts payeeAddressRefusal), in the server's own sentences.
@@ -326,9 +330,14 @@ def payment_card(number: int) -> str:
     return "Payment %d" % number
 
 
-def payee_option(name: str, chain: str) -> str:
-    """web/screens/PaymentEntry.tsx — a listed payee in the Payee list: "{displayName} — {chain} — approved" once whitelisted."""
-    return "%s — %s — approved" % (name, chain)
+def payee_option(name: str, network: str, key: str, offered: List[str]) -> str:
+    """
+    web/screens/PaymentEntry.tsx — a listed payee in the Payee list once whitelisted: "{displayName} — {network} — approved". The network stands there by
+    the name a person reads, "Arbitrum One", since Spec AER360-MIDNIGHT-1, and stood by the registry's key, "arbitrum", until then. The one the page offers
+    is the one chosen; where it offers neither, the one asked for is the one by the name.
+    """
+    said, keyed = ("%s — %s — approved" % (name, one) for one in (network, key))
+    return keyed if keyed in offered and said not in offered else said
 
 
 # R7s-1 — the run's own page carries its trail (web/screens/Runs.tsx; server/routes/views.ts runViews, trail: true): a card

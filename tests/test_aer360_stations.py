@@ -172,8 +172,8 @@ class TheFoundersRoad(unittest.TestCase):
         self.assertIsNone(charter["payeeVenueContracts"])
         # the read-back spoke the figures the book wrote, never the written dollar, and the person by name and email
         lines = {l["questionId"]: l["spoken"] for l in self.runner.facts["readback"]["wallet_account"]["lines"]}
-        self.assertEqual(lines["WO3"], "US$2 and 00 cents.")
-        self.assertEqual(lines["WO4"], "US$10 and 00 cents.")
+        self.assertEqual(lines["WO3"], "US$2.")
+        self.assertEqual(lines["WO4"], "US$10.")
         self.assertEqual(lines["WO1"], "Ben Signatory — %s." % A.PEOPLE["ben"].email)
         self.assertEqual(lines["WO2"], "Harriet — %s — CEO — Founder" % A.PEOPLE["harriet"].email, "a list entry's values in the order jsonb stores them")
         self.assertIn("WO1_TITLE", lines)

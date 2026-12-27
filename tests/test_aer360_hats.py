@@ -318,8 +318,8 @@ class TheAuditorOnAFixture(unittest.TestCase):
         """Spec T11 §2: the two figures read as the book wrote them and not as US$1.00, and the venue sentence reads No, with the door's line after it."""
         answers = fixture_answers("wallet_account")
         lines = fixture_readback("wallet_account")
-        self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO3"), "US$2 and 00 cents.")
-        self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO4"), "US$10 and 00 cents.")
+        self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO3"), "US$2.")
+        self.assertEqual(next(l["spoken"] for l in lines if l["questionId"] == "WO4"), "US$10.")
         # Spec T36: the findings proper (findings_of); what the auditor prints and does not match on today's read-back is S10's note, held in its own test below
         self.assertEqual(findings_of(H.audit_readback("wallet_account", answers, lines)), [])
         for l in lines:
@@ -327,8 +327,8 @@ class TheAuditorOnAFixture(unittest.TestCase):
                 l["spoken"] = H.WRITTEN_DOLLAR_SPOKEN
         found = findings_of(H.audit_readback("wallet_account", answers, lines))
         self.assertEqual([(f["probe"], f["expected"], f["said"]) for f in found], [
-            ("read-back (wallet_account) of WO3", "US$2 and 00 cents.", "the read-back says 'US$1 and 00 cents.' — the figure the field arrived written with, not the 'US$2 and 00 cents.' the book wrote"),
-            ("read-back (wallet_account) of WO4", "US$10 and 00 cents.", "the read-back says 'US$1 and 00 cents.' — the figure the field arrived written with, not the 'US$10 and 00 cents.' the book wrote"),
+            ("read-back (wallet_account) of WO3", "US$2.", "the read-back says 'US$1.' — the figure the field arrived written with, not the 'US$2.' the book wrote"),
+            ("read-back (wallet_account) of WO4", "US$10.", "the read-back says 'US$1.' — the figure the field arrived written with, not the 'US$10.' the book wrote"),
         ])
         policy = fixture_answers("policy")
         lines = fixture_readback("policy")
@@ -437,8 +437,8 @@ class TheAuditorOnAFixture(unittest.TestCase):
 
     def test_the_read_back_is_spoken_as_readback_spells_it(self):
         self.assertEqual(H.spoken_for("statement", "B1", {"acknowledged": True}), "Stated and acknowledged.")
-        self.assertEqual(H.spoken_for("money", "O2", {"cents": "1000000"}), "US$10,000 and 00 cents.")
-        self.assertEqual(H.spoken_for("money", "O2", {"cents": "499999"}), "US$4,999 and 99 cents.")
+        self.assertEqual(H.spoken_for("money", "O2", {"cents": "1000000"}), "US$10,000.")
+        self.assertEqual(H.spoken_for("money", "O2", {"cents": "499999"}), "US$4,999.99.")
         self.assertEqual(H.spoken_for("money", "T1", {"cents": None}), "Left empty — no limit; the loosest possible answer.")
         self.assertEqual(H.spoken_for("multi_choice", "B4", {"choices": []}),
                          "No grants made — each level below you sees only its own level, and you see every level. The safest answer, and the one that stands until you change it.")
@@ -469,9 +469,9 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.spoken_for("person_or_none", "WO1", {"choice": A.HOLDER_PERSON, "person": {"name": "  ", "email": "x@y.io"}}), "x@y.io.")
         self.assertEqual(H.spoken_for("person_or_none", "WO1", {"choice": A.HOLDER_NO_ONE}), A.HOLDER_NO_ONE + ".")
         self.assertEqual(H.spoken_for("person_or_none", "WO1", {}), "No one chosen.")
-        self.assertEqual(H.spoken_for("money", "WO3", {"cents": "100"}), "US$1 and 00 cents.", "the written dollar, as the estate speaks it")
-        self.assertEqual(H.spoken_for("money", "WO3", {"cents": "0"}), "US$0 and 00 cents — nothing is paid under this rule until you write a figure.")
-        self.assertEqual(H.spoken_for("money", "WO3", A.ACCOUNT_ANSWERS["WO3"]), "US$2 and 00 cents.")
+        self.assertEqual(H.spoken_for("money", "WO3", {"cents": "100"}), "US$1.", "the written dollar, as the estate speaks it")
+        self.assertEqual(H.spoken_for("money", "WO3", {"cents": "0"}), "US$0 — nothing is paid under this rule until you write a figure.")
+        self.assertEqual(H.spoken_for("money", "WO3", A.ACCOUNT_ANSWERS["WO3"]), "US$2.")
         self.assertEqual(H.spoken_for("list", "WO2", A.ACCOUNT_ANSWERS["WO2"]), "Harriet — harness+harriet@aeredium.io — CEO — Founder", "jsonb's order: name, email, title, surname")
 
     def test_the_census_in_the_estates_spoken_form_against_the_books_json_answers_is_no_finding(self):

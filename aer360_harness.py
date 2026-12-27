@@ -425,8 +425,10 @@ SPEC_106_NOT_LIVE = "Spec 106 is not live: C9 offers %s; nothing amended"
 # the page carries none; the interview row's catalogVersion never leaves the server. So S3 reports the book's version beside this.
 ESTATE_STATES_NO_CATALOG_VERSION = ("the estate states no catalog version on the roads a browser walks (routes/onboarding.ts answers an "
                                     "interview's id and state, and the page carries none)")
-# The two figures WO3 and WO4 arrive written with, as the read-back speaks them (services/onboarding.ts, spokenAnswer, money).
-WRITTEN_DOLLAR_SPOKEN = "US$1 and 00 cents."
+# The two figures WO3 and WO4 arrive written with, as the read-back speaks them (services/onboarding.ts, spokenAnswer, money); and as it spoke them
+# until AER 360's Spec AER360-SEVEN-1 (Spec HRW-5).
+WRITTEN_DOLLAR_SPOKEN = "US$1."
+WRITTEN_DOLLAR_SPOKEN_BEFORE = "US$1 and 00 cents."
 # C19 answered No: the read-back's own line about the payee door (services/onboarding.ts, VENUE_DOOR_READBACK_QUESTION_ID).
 VENUE_DOOR_READBACK_QUESTION_ID = "C19_DOOR"
 VENUE_DOOR_READBACK_SENTENCE = "You answered No: such an address will be refused when entered."
@@ -9801,7 +9803,19 @@ def spoken_entry(entry: Dict[str, Any]) -> str:
     return " — ".join("" if v is None else str(v) for v in stored.values())
 
 
-def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[str]:
+def usd_spoken(cents: Any, before: bool = False) -> str:
+    """
+    A figure in US cents as the estate's read-back speaks it: "US$25,000", and "US$2.50" where there are cents (shared/money.ts, usdCentsSaid). Until its Spec
+    AER360-SEVEN-1 it said "US$25,000 and 00 cents" of every whole figure (services/onboardingcompiler.ts, usdFigure); `before` says it so.
+    """
+    whole, frac = divmod(int(cents), 100)
+    dollars = "US$%s" % "{:,}".format(whole)
+    if before:
+        return "%s and %02d cents" % (dollars, frac)
+    return "%s.%02d" % (dollars, frac) if frac else dollars
+
+
+def spoken_for(kind: str, question_id: str, value: Dict[str, Any], before: bool = False) -> Optional[str]:
     """
     The sentence the read-back speaks for an answer, in the estate's own forms (Spec T8) — services/onboarding.ts,
     readback(), the `spoken` switch, read from the code at main after PR #108 (commit dff4c9a, where that file is
@@ -9817,7 +9831,9 @@ def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[s
       list           each entry's values in the order the estate stores them — jsonb's: shortest key first, then byte
                      order (A.as_the_estate_stores) — joined by ' — ', the entries joined by '; '; none: 'No entries.'
                      For the census that reads name — role — email
-      money          'US$<whole, grouped> and <cents, two digits> cents.'; left empty: the no-limit sentence
+      money          'US$<whole, grouped>.', and 'US$<whole, grouped>.<cents, two digits>.' where there are cents; left empty: the no-limit sentence.
+                     An estate before AER 360's Spec AER360-SEVEN-1 says 'US$<whole, grouped> and <cents, two digits> cents.' of every figure, which
+                     `before` renders: the auditor takes either (Spec HRW-5), so it reads the estate before that ship and after it
       percent        '<figure> per cent.'; left empty: T4's own sentence, otherwise 'Left empty — no share is set.'
       count          '<figure, grouped> payment(s) in a day.'; left empty: 'Left empty — no limit on how many.' The number of departments
                      (DP1) is a number of departments: '1 department.', '3 departments.' (Spec HRW-3; the estate at 9d347790 still says
@@ -9856,12 +9872,10 @@ def spoken_for(kind: str, question_id: str, value: Dict[str, Any]) -> Optional[s
             # below it is called. "No limit; the loosest possible answer" would say of it what is not so.
             if cents is None:
                 return A.INCOMING_FLOOR_NONE_READ_BACK
-            floor_whole, floor_frac = divmod(int(cents), 100)
-            return A.incoming_floor_read_back("US$%s and %02d cents" % ("{:,}".format(floor_whole), floor_frac))
+            return A.incoming_floor_read_back(usd_spoken(cents, before))
         if cents is None:
             return "Left empty — no limit; the loosest possible answer."
-        whole, frac = divmod(int(cents), 100)
-        figure = "US$%s and %02d cents" % ("{:,}".format(whole), frac)
+        figure = usd_spoken(cents, before)
         if int(cents) == 0:
             return "%s — nothing is paid under this rule until you write a figure." % figure
         return figure + "."
@@ -9911,7 +9925,7 @@ def readback_disagreements(probe: str, kind: str, value: Dict[str, Any], expecte
                                 "said": "the read-back says %r for this entry" % h})
             if out:
                 return out
-    if kind == "money" and said == WRITTEN_DOLLAR_SPOKEN and expected != WRITTEN_DOLLAR_SPOKEN:
+    if kind == "money" and said in (WRITTEN_DOLLAR_SPOKEN, WRITTEN_DOLLAR_SPOKEN_BEFORE) and expected != WRITTEN_DOLLAR_SPOKEN:
         # Spec T11: WO3 and WO4 arrive written at one dollar; a read-back still speaking it did not take the figure the book wrote
         return [{"probe": probe, "sent": value, "expected": expected,
                  "said": "the read-back says %r — the figure the field arrived written with, not the %r the book wrote" % (said, expected)}]
@@ -10161,7 +10175,7 @@ def audit_readback(interview_type: str, answers: Sequence[Tuple[str, Dict[str, A
         if expected is None:
             findings.append({"probe": probe, "sent": value, "expected": None, "not_compared": True,
                              "said": "not compared: no rendering for kind %s (the read-back says %r)" % (kind, said)})
-        elif said != expected:
+        elif said not in (expected, spoken_for(kind, qid, value, before=True)):
             findings.extend(readback_disagreements(probe, kind, value, expected, said))
         if prompt and str(line.get("prompt")) != prompt:
             findings.append({"probe": probe + " (the prompt)", "sent": prompt, "expected": prompt, "said": "the read-back's prompt is %r" % line.get("prompt")})
