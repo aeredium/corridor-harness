@@ -333,10 +333,16 @@ class TheActionsPageIsHeldToTheEstatesOwnTable(unittest.TestCase):
     def test_the_table_is_read_whole_from_the_record(self):
         self.assertIsNotNone(self.table, self.said)
         self.assertEqual(len(self.table), ACT.KINDS_AT_THE_COMMIT)
-        # Spec T38: the table is read at f4201382 since, where it holds 255 kinds, 60 of them the machinery's own; the record of 096ae1c9 still reads 201 and 59
-        self.assertEqual(len(self.table), 255)
-        self.assertEqual(sum(1 for words in self.table.values() if words is None), 60)
-        self.assertEqual(self.said, "255 kinds, 60 of them the machinery's own")
+        # Spec HRW-6: the table is read at 498edcb4 since, where it holds 260 kinds, 63 of them the machinery's own (Spec T38 read 255 and 60 at f4201382,
+        # which still reads so, as the record of 096ae1c9 still reads 201 and 59)
+        self.assertEqual(len(self.table), 260)
+        self.assertEqual(sum(1 for words in self.table.values() if words is None), 63)
+        self.assertEqual(self.said, "260 kinds, 63 of them the machinery's own")
+        december, december_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_F4201382)
+        self.assertEqual((len(december), december_said), (ACT.KINDS_AT_F4201382, "255 kinds, 60 of them the machinery's own"))
+        self.assertEqual({kind: words for kind, words in self.table.items() if kind in december}, december, "no kind of f4201382 was retired or reworded")
+        self.assertEqual(sorted(kind for kind in self.table if kind not in december), [
+            "agents.role_refused", "estate_connection.waits_again", "passkey.enrolled_by_account_key_after_birth", "tron.road_cleared", "tron.road_stopped"])
         earlier, earlier_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_096AE1C9)
         self.assertEqual((len(earlier), earlier_said), (ACT.KINDS_AT_096AE1C9, "201 kinds, 59 of them the machinery's own"))
         self.assertEqual(earlier["set.settled"][:4], ("payments", "ended", "Run settled", "A payment run settled."))
@@ -348,6 +354,22 @@ class TheActionsPageIsHeldToTheEstatesOwnTable(unittest.TestCase):
         self.assertIsNone(self.table["export.generated"])
         self.assertIsNone(self.table["instruction.confirmed"])
         self.assertTrue(all(words is None or (words[0] in ACT.ACTION_GROUPS and words[1] in ACT.ACTION_PARTS) for words in self.table.values()))
+
+    def test_a_row_written_over_several_lines_is_read_and_a_row_that_cannot_be_read_is_said(self):
+        """Spec HRW-6: a row of the estate's table stood over several lines from 21 December 2026, and the reading passed it by without a word."""
+        self.assertEqual(self.table["agents.role_refused"][:3], ("agents", "refused", "Agent’s role refused"))
+        self.assertEqual(self.table["estate_connection.waits_again"][:3], ("wallets", "step", "Connection waits for this estate’s approval again"))
+        self.assertTrue(self.table["estate_connection.waits_again"][3].endswith("The connection was not made."))
+        self.assertEqual(self.table["estate_connection.waits_again"][5], "none")
+        with io.open(ACT.actions_path(), "r", encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(ACT.read_table(text)[0], self.table)
+        for row in ("  'wallet.born': act(", "  'tron.road_stopped': MACHINERY,"):
+            self.assertEqual(text.count(row), 1, row)
+            kind = row.split("'")[1]
+            table, said = ACT.read_table(text.replace(row, row.replace("act(", "told(").replace("MACHINERY", "WORKING")))
+            self.assertIsNone(table)
+            self.assertIn("1 row(s) this reading cannot read: %s" % kind, said)
 
     def test_the_doubles_own_reading_of_the_table_agrees_with_the_readers(self):
         for kind, words in EstateDouble.ACTION_WORDS_SHOWN.items():

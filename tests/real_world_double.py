@@ -166,8 +166,8 @@ def css_predicate(selector: str) -> Callable[[El, List[El]], bool]:
     if selector in simple:
         test = simple[selector]
         return lambda e, ancestors: test(e)
-    if selector == "nav[aria-label='Sections'] .brand":
-        return lambda e, ancestors: "brand" in e.cls and any(a.tag == "nav" and a.attrs.get("aria-label") == "Sections" for a in ancestors)
+    if selector == "header[role='banner'] .brand-banner-company":
+        return lambda e, ancestors: "brand-banner-company" in e.cls and any(a.tag == "header" and a.attrs.get("role") == "banner" for a in ancestors)
     if selector == "dl > div":
         return lambda e, ancestors: e.tag == "div" and bool(ancestors) and ancestors[-1].tag == "dl"
     raise FakeError("the screens' double knows no CSS selector %r; add it to the double where the page renders it" % selector)
@@ -516,6 +516,7 @@ class Context:
         self.options = options
         self.jar = http.cookiejar.CookieJar()
         self.pages: List["Page"] = []
+        self.companies: List[Dict[str, Any]] = []  # what the sign-in page keeps in this browser's own storage (web/lib/companies.ts), the one opened last first
         self.closed = False
         self.request = FakeAPIRequestContext(self)
 

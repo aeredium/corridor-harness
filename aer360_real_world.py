@@ -110,7 +110,7 @@ WHERE THE SPEC AND THE CODE PART COMPANY, said rather than resolved silently (th
      the compile's answer as the browser received it, `receipt.ceilings`, naming each entry the write found at zero and filled — is the
      estate's record of before and after.
   6. R2's "read the estate's name in the heading": a page's heading is its room's (Onboarding, Consolidation); the shell names the estate
-     in its sidebar (App.tsx, the brand: "Estate: <name>"), and that is what the guard reads before every press, R2's included.
+     in its banner (Brand.tsx: "Company: <name>"), and that is what the guard reads before every press, R2's included.
   7. R4's "read Seated": the Approver seats panel lists the approvers C11 names — Ada, who is seated. Ben approves changes (A8's census,
      the roster that whitelists a payee, R6) and is no payment approver, so he has no seat: the founder invites him from the form, typed,
      and his row on the register reads Redeemed. And the charter names Ada's seat by the address C11 was answered with (the compiler's
@@ -223,7 +223,7 @@ NOTHING_COMPARED = "no station both legs ran to a judgment"
 EMAIL_NOT_RECORDED = "the founder's email not recorded"
 NOT_PINNED_ESTATE = ("the page names the estate %r, which is not one of the harness's own (%s); the harness presses nothing on anyone's estate "
                      "but its own, so the run stops here (Spec HRW-1 §2, the Attacker)")
-NO_ESTATE_IN_THE_SHELL = ("the page at %s stands inside an estate's shell and names no estate (the sidebar's brand is empty, or cannot be read), so the guard "
+NO_ESTATE_IN_THE_SHELL = ("the page at %s stands inside an estate's shell and names no estate (the company's name at the top left is empty, or cannot be read), so the guard "
                           "cannot tell whose estate it is; the harness presses nothing on a page it cannot place, so the run stops here (Spec HRW-1 §2, the Attacker)")
 NOT_A_PAGE_WITHOUT_THE_SHELL = ("the page at %s (its heading %r) shows no estate's shell and is neither the sign-in page nor the invitation page — the only "
                                 "pages that stand outside the shell, and so the only ones that may name no estate — so the guard cannot tell whose estate it is; "
@@ -644,8 +644,8 @@ class Visitor:
 
     def estate_name(self) -> Optional[str]:
         """
-        The estate the shell names in its sidebar (App.tsx: `<span class="visually-hidden">Estate: </span>{workspace.name}`): the name, or None
-        where the page has no such brand, where it cannot be read, or where it names nothing.
+        The company the shell names first, in its banner (Brand.tsx: `<span class="visually-hidden">Company: </span>{company}`): the name, or None
+        where the page has no such banner, where it cannot be read, or where it names nothing.
         """
         locator = self.page.locator(S.CSS_ESTATE_NAME)
         try:
@@ -1185,7 +1185,7 @@ class RealWorld:
         """
         The run's input (Spec HRW-1 R1): the birth script's printout — the one-time link, the account, the founder's credential, the estate it
         names — never typed into the report. A printout naming an estate not the harness's own touches nothing of the store, and R1 stops the run
-        on it before the link is opened (the invitation page asks for a key the moment it opens, so the guard is held before, never after).
+        on it before the link is opened; the page the link opens names the company too, and is held to the same before its one button is pressed.
         """
         if self.birth_path:
             path = os.path.expanduser(self.birth_path)
@@ -1453,7 +1453,7 @@ class RealWorld:
     def sign_in(self, v: Visitor) -> Dict[str, Any]:
         """
         The sign-in page as a person meets it (SignIn.tsx): the heading, one control, and the passkey prompt the virtual authenticator answers
-        with the stored credential; the session the estate answered; the shell, and the estate its sidebar names (the guard).
+        with the stored credential; the session the estate answered; the shell, and the company the page names first (the guard).
         """
         v.goto("/")
         if v.estate_name() is None:
@@ -1472,7 +1472,7 @@ class RealWorld:
         if not v.appears(v.page.get_by_role("navigation", name=S.SIDEBAR_NAME)):
             raise StationStop("%s signed in and the estate's shell did not appear on %s" % (v.name, v.where()))
         name = v.estate_name()
-        self.adopt_estate(name, "the sidebar after %s signed in" % v.name)
+        self.adopt_estate(name, "the page after %s signed in" % v.name)
         v.guard()
         if v.session is None:
             read = v.read(S.SESSION_ROUTE, "the session this context holds")
@@ -1502,8 +1502,8 @@ class RealWorld:
     # ======================================================================================================================
     def enrol(self, v: Visitor, link: str) -> str:
         """
-        The one-time link opened as a person opens it (Invite.tsx): the page asks for the key by itself the moment it opens — the virtual
-        authenticator confirms — or offers its one button where it could not; the welcome read; Continue to the estate the session names.
+        The one-time link opened as a person opens it (Invite.tsx): the page shows the name the key will carry, which is the company's, ready to be
+        kept; its one button; the key, which the virtual authenticator confirms; the welcome read; Continue to the estate the session names.
         Answers the welcome, in the page's words.
         """
         token = E.token_of_link(link)
@@ -1514,18 +1514,21 @@ class RealWorld:
         before = len(self.exchanges)
         v.goto("%s#%s" % (parsed.path or "/invite", token))
         done = v.page.get_by_role("heading", level=1).filter(has_text=re.compile("|".join(re.escape(s) for s in S.ENROLMENT_DONE_HEADINGS)))
-        if not v.appears(done, ACTION_TIMEOUT_SECONDS):
-            heading = v.heading()
-            if heading == S.INVITE_DEAD_HEADING:
-                options = self.answered("POST", r"^/v1/auth/invite/options$", v.name, before)
-                said = " | ".join(v.refusals()) or "no sentence"
-                raise StationStop("the invitation page says %r: %s; the estate answered %s (%s)" % (
-                    heading, json.dumps(said, ensure_ascii=False), options.sentence() if options else "nothing", kind_of(options.status, options.json) if options else UNREACHABLE))
-            if v.has(S.ENROLMENT_CREATE_ACTION, seconds=2.0):
-                self.step("page", v.name, "the invitation page did not finish by itself; it offers its one button", page=" | ".join(
-                    [heading] + v.texts("status") + v.refusals()))
-                v.press(S.ENROLMENT_CREATE_ACTION, answer=("POST", r"^/v1/auth/invite/verify$"), why="the page's one button")
-            v.must_appear(done, "the invitation page's completing heading (one of %s)" % "; ".join(S.ENROLMENT_DONE_HEADINGS))
+        if not v.has(S.ENROLMENT_CREATE_ACTION, seconds=ACTION_TIMEOUT_SECONDS):
+            options = self.answered("POST", r"^/v1/auth/invite/options$", v.name, before)
+            said = " | ".join(v.refusals()) or "no sentence"
+            raise StationStop("the invitation page says %r: %s; the estate answered %s (%s)" % (
+                v.heading(), json.dumps(said, ensure_ascii=False), options.sentence() if options else "nothing", kind_of(options.status, options.json) if options else UNREACHABLE))
+        kept = v.page.get_by_label(S.PASSKEY_NAME_LABEL).input_value()
+        options = self.answered("POST", r"^/v1/auth/invite/options$", v.name, before)
+        company = str((options.json or {}).get("company") or "") if options and isinstance(options.json, dict) else ""
+        self.step("page", v.name, "the invitation page before the key: the name it will carry is %s" % json.dumps(kept, ensure_ascii=False), page=" | ".join(
+            [v.heading()] + v.texts("status") + v.refusals()))
+        self.adopt_estate(company, "the invitation page, before the link is spent")
+        if kept != company or not kept:
+            self.finding("the invitation page offers another name than the company's", "the field holds %r and the estate answered %r" % (kept, company), SCREEN, expected="the company's name")
+        v.press(S.ENROLMENT_CREATE_ACTION, answer=("POST", r"^/v1/auth/invite/verify$"), why="the page's one button")
+        v.must_appear(done, "the invitation page's completing heading (one of %s)" % "; ".join(S.ENROLMENT_DONE_HEADINGS))
         verify = self.answered("POST", r"^/v1/auth/invite/verify$", v.name, before)
         if verify is None or not verify.ok or not isinstance(verify.json, dict):
             said = " | ".join(v.refusals())
@@ -1565,7 +1568,7 @@ class RealWorld:
         elif link:
             if not self.birth.get("company") or not T.is_harness_estate(self.birth.get("company")):
                 raise StationStop("the printout names no estate (its \"Invite for <estate> (<founder>)\" line), so the guard cannot be held before the link is "
-                                  "used — the invitation page asks for a key the moment it opens; nothing was opened", prerequisite=FOUNDER_NOT_ENROLLED)
+                                  "opened; nothing was opened", prerequisite=FOUNDER_NOT_ENROLLED)
             v = self.visitor(key, fresh=True, bare=True)
             welcome = self.enrol(v, link)
             said.append("enrolled by the one-time link: the page said %s" % json.dumps(welcome, ensure_ascii=False))
@@ -1646,8 +1649,40 @@ class RealWorld:
                 last4(stored.get("estateCredentialId")), last4((read.json or {}).get("credentialId") if isinstance(read.json, dict) else None)), SCREEN,
                 store=read.text[:400], expected="the same credential")
         roles = list((read.json or {}).get("roles") or []) if isinstance(read.json, dict) else []
-        return Outcome("R2", FAIL if failures else PASS, "signed in from a fresh context with the stored credential; the sidebar names %s; the page lands on %s; roles %s%s" % (
+        failures += self.company_by_its_name(v, str(name or ""))
+        return Outcome("R2", FAIL if failures else PASS, "signed in from a fresh context with the stored credential; the page names %s first; it lands on %s; roles %s%s; "
+                       "signed out, and opened again from the sign-in page by the company's name" % (
             name, json.dumps(landing, ensure_ascii=False), ", ".join(roles) or "none", ("; the page says %s" % json.dumps(" | ".join(arrival), ensure_ascii=False)) if arrival else ""))
+
+    def company_by_its_name(self, v: Visitor, company: str) -> int:
+        """
+        Signed out, the sign-in page offers the company this browser has opened by its name (Spec AER360-PASSKEY-1), and one press opens it again, with the
+        passkey that opened it and no other. Answers the failures found: a list that is not the one company, or another credential's session.
+        """
+        before = (v.session or {}).get("credentialId")
+        v.press(S.SIGN_OUT, answer=("POST", r"^/v1/auth/logout$"), why="to come back by the company's name")
+        listed = v.page.get_by_role("list", name=S.SIGN_IN_COMPANIES, exact=True)
+        v.must_appear(listed, "the companies this browser has opened, on the sign-in page")
+        offered = [" ".join(t.split()) for t in listed.first.get_by_role("button").all_inner_texts()]
+        self.step("page", v.name, "the sign-in page of a browser that has opened one company", page=" | ".join([v.heading()] + offered))
+        failures = 0
+        wanted = S.sign_in_company(company)
+        if len(offered) != 1 or not wanted.search(offered[0]):
+            failures += 1
+            self.finding("the sign-in page does not offer the company by its name, once", "it offers %s" % json.dumps(offered, ensure_ascii=False), SCREEN, expected="%s, once" % company)
+        verified = v.press(wanted, answer=("POST", r"^/v1/auth/login/verify$"), why="the company, by its name")
+        if verified is None or not verified.ok or not isinstance(verified.json, dict):
+            raise StationStop("%s pressed %s on the sign-in page and the estate answered %s; the page says %s" % (
+                v.name, company, verified.sentence() if verified else "nothing", json.dumps(" | ".join(v.refusals()) or "nothing more", ensure_ascii=False)))
+        v.session = verified.json
+        self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
+        if not v.appears(v.page.get_by_role("navigation", name=S.SIDEBAR_NAME)):
+            raise StationStop("%s opened %s by its name and the shell did not appear on %s" % (v.name, company, v.where()))
+        v.guard()  # another company than this run's stops it here
+        if verified.json.get("credentialId") != before:
+            failures += 1
+            self.finding("the company's button opened it under another sign-in", "it opened %s under %s" % (company, last4(verified.json.get("credentialId"))), SCREEN, expected=last4(before))
+        return failures
 
     # ======================================================================================================================
     # R3 — The Policy Interview, through the screens, with the untidy spellings, under catalog version 15.
@@ -2730,7 +2765,7 @@ class RealWorld:
                 v.fill(S.ONE_OFF_ADDRESS_LABEL, owner, within=card)
             else:
                 options = v.options_of(S.PAYEE_LABEL, within=card)
-                wanted = S.payee_option(payment.payee_name, T.network_name(T.PAYEE_CHAIN), T.PAYEE_CHAIN, options)
+                wanted = self.payee_listed(payment.payee_name, T.PAYEE_CHAIN, options, S.payment_card(index + 1))
                 if wanted not in options:
                     raise StationStop("the Payee list of %s offers no %r (it offers %s)" % (S.payment_card(index + 1), wanted, json.dumps(options, ensure_ascii=False)))
                 if options.count(wanted) > 1:
@@ -2744,6 +2779,14 @@ class RealWorld:
             v.fill(S.AMOUNT_LABEL, money_text(int(payment.amount_minor), T.ASSET_DECIMALS[T.PAYMENT_ASSET]), within=card)
             v.fill(S.INVOICE_LABEL, payment.invoice, within=card)
         return failures
+
+    def payee_listed(self, name: str, chain: str, options: List[str], where: str) -> str:
+        """The listed payee as the Payee list writes it, or the station stopped in the page's own words where the list writes the one payee twice."""
+        try:
+            return S.payee_option(name, T.network_name(chain), chain, options)
+        except ValueError as twice:
+            self.finding("%s: one payee written twice" % self.current, str(twice), SCREEN, page=json.dumps(options, ensure_ascii=False), expected="one entry for %s" % name)
+            raise StationStop("%s, so nothing was chosen and nothing submitted" % str(twice).replace("the Payee list offers", "the Payee list of %s offers" % where))
 
     def review_on_the_page(self, v: Visitor, press: str) -> Tuple[Optional[Exchange], Dict[str, Any]]:
         """Check this run (or Check again) pressed, and the review read both ways: the page's table of checks, and the answer the page received."""
@@ -3654,7 +3697,7 @@ class RealWorld:
             v.select(S.PAY_FROM_LABEL, S.FUNDING_WALLET_OPTION)
         card = v.card(S.payment_card(1))
         options = v.options_of(S.PAYEE_LABEL, within=card)
-        wanted = S.payee_option(payee_name, T.network_name(T.SOLANA_CHAIN), T.SOLANA_CHAIN, options)
+        wanted = self.payee_listed(payee_name, T.SOLANA_CHAIN, options, S.payment_card(1))
         if wanted not in options:
             raise StationStop("the Payee list of %s offers no %r (it offers %s)" % (S.payment_card(1), wanted, json.dumps(options, ensure_ascii=False)))
         if options.count(wanted) > 1:
@@ -4359,10 +4402,10 @@ def plan_lines(base: str = DEFAULT_BASE, start_at: Optional[str] = None) -> List
     sol = A.solana_payment()
     sol_words = T.sol_words(sol.lamports) if sol else A.SOLANA_AMOUNT_PLACEHOLDER
     walk = {
-        "R1": "open the one-time link the birth script printed (from --birth, never printed; the estate it names held to the harness's own first), the virtual authenticator answering the page's own "
-              "request for a key — or %r where the page offers it; read the welcome; %r; then GET %s and GET %s" % (S.ENROLMENT_CREATE_ACTION, S.continue_label("<estate>"),
+        "R1": "open the one-time link the birth script printed (from --birth, never printed; the estate it names held to the harness's own first); the name the key will carry read, and kept; "
+              "%r, which the virtual authenticator confirms; read the welcome; %r; then GET %s and GET %s" % (S.ENROLMENT_CREATE_ACTION, S.continue_label("<estate>"),
                                                                                                                   S.INVITES_ROUTE, S.SESSION_ROUTE),
-        "R2": "a fresh context, the stored credential re-added: %s → %r; the estate the sidebar names (one of %s, else the run stops)" % (base, S.SIGN_IN_BUTTON,
+        "R2": "a fresh context, the stored credential re-added: %s → %r; the company the page names first (one of %s, else the run stops); then signed out, and opened again by the company's own button" % (base, S.SIGN_IN_BUTTON,
                                                                                                                                        ", ".join(T.HARNESS_ESTATE_NAMES)),
         "R3": "the signing entries read on the platform's read road (zero); %s → %r; every page answered through its controls from the book, the addresses typed "
               "%s; a zero at C2 once, its refusal read; C2 %s and C3 %s; the read-back's two ceiling lines; %r; the receipt's ceilings; the entries again; the "
