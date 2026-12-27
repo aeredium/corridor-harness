@@ -1,0 +1,6 @@
+# The estate, aeredium/AERAccounts, at main 498edcb4 (27 December 2026, version 0.208 on production): the table of words the Actions page says every
+# kind of act by, which has grown by five kinds since main f4201382 (Spec HRW-6). The rest of what the harness is taught from stands in
+# reference/estate-at-f4201382/.
+# The file is the estate's own, byte for byte. It names no real person and no client.
+# git blob id, two spaces, path:
+f2d8504b3a6537b20c63f80b698a862aacec71f7  packages/shared/src/actions.ts

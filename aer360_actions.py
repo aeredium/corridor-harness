@@ -8,11 +8,13 @@ packages/shared/src/actions.ts, ACTION_WORDS; Spec AER360-TRAIL-1, with the kind
 byte, to reference/estate-at-096ae1c9/, the dated record of what the harness was taught from. A second copy typed here by hand would be 201
 chances to move a word, so this module carries none: it reads the record itself, where it stands in this repository, and answers the words of
 a kind as that file gives them. The file's own form makes the reading plain: every row of the table opens a line with its kind in single
-quotes, and either the word MACHINERY or the call act('group', 'part', 'label', 'sentence', on[, 'subject'][, fields]) with its first five
-arguments on that line; no string of the table holds a single quote (the apostrophes are typographic), and the nouns written once above the
+quotes, and either the word MACHINERY or the call act('group', 'part', 'label', 'sentence', on[, 'subject'][, fields]), its arguments on that
+line or, since a row of 21 December 2026, each on a line of its own (Spec HRW-6); no string of the table holds a single quote (the apostrophes are typographic), and the nouns written once above the
 table (THE_ESTATE, A_RUN and the rest) are plain constants. A test holds the reading to the rows counted in the record and to rows read by
 eye (tests/test_the_estate_harness_walks_todays_estate.py): 201 rows, 59 of them the machinery's own, in the record of 096ae1c9; and, since
-Spec T38 (20 December 2026), 255 rows, 60 of them the machinery's own, in the record of f4201382, which is the one the stations read today.
+Spec T38 (20 December 2026), 255 rows, 60 of them the machinery's own, in the record of f4201382; and, since Spec HRW-6 (27 December 2026), 260
+rows, 63 of them the machinery's own, in the record of 498edcb4, which is the one the stations read today. The rows read are counted against the
+lines that open a row: a row this reading cannot read is said, and the table is not used without it.
 
 A row is one of two things, as in the estate's file: None, the machinery's own, a row the platform writes of its own working, kept on the
 trail and not shown on the page; or the six things the page says of a shown kind, in this order: its group, where the act stands in its
@@ -33,9 +35,15 @@ from typing import Dict, Optional, Tuple
 # external wallets and of the connections — and one row's words moved (a run "ended" where it "settled"). So the reader reads the record of 20
 # December, reference/estate-at-f4201382/: 255 kinds, 60 of them the machinery's own. What Spec T35 read, 201 kinds and 59 at 096ae1c9, stays on
 # record below and in reference/estate-at-096ae1c9/, which is not touched; `load(reference=ACTIONS_FILE_AT_096AE1C9)` still reads it.
-ACTIONS_COMMIT = "f4201382"
-ACTIONS_FILE = os.path.join("reference", "estate-at-f4201382", "packages", "shared", "src", "actions.ts")
-ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-f4201382/" % ACTIONS_COMMIT
+# SPEC HRW-6 (27 December 2026): THE TABLE IS READ AT 498edcb4 (version 0.208). Five kinds have joined it: an agent whose role was refused and a
+# connection that waits for this estate's approval again, both shown on the page, and three of the machinery's own. The record of 20 December stays
+# on file, and `load(reference=ACTIONS_FILE_AT_F4201382)` still reads it.
+ACTIONS_COMMIT = "498edcb4"
+ACTIONS_FILE = os.path.join("reference", "estate-at-498edcb4", "packages", "shared", "src", "actions.ts")
+ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-498edcb4/" % ACTIONS_COMMIT
+ACTIONS_FILE_AT_F4201382 = os.path.join("reference", "estate-at-f4201382", "packages", "shared", "src", "actions.ts")
+KINDS_AT_F4201382 = 255      # what Spec T38 counted in the record at f4201382
+MACHINERY_AT_F4201382 = 60
 ACTIONS_FILE_AT_096AE1C9 = os.path.join("reference", "estate-at-096ae1c9", "packages", "shared", "src", "actions.ts")
 KINDS_AT_096AE1C9 = 201      # what Spec T35 counted in the record at 096ae1c9
 MACHINERY_AT_096AE1C9 = 59
@@ -44,8 +52,8 @@ ACTION_PARTS = ("asked", "signed", "ended", "refused", "step")  # actions.ts ACT
 ACTIONS_READ_AT_THE_ROOT = "The estate’s record of actions is read at the root of the estate."  # actions.ts: what a person below the root is told
 ACTION_BY_NOBODY = "no person: the platform’s own act"  # actions.ts: who did it, where the row names nobody
 ACTIONS_PAGE_DEFAULT = 25  # actions.ts ACTIONS_PAGE_DEFAULT: a page of the read holds at most this many requests where none is asked for
-KINDS_AT_THE_COMMIT = 255  # counted in the record at f4201382: every line of the table that opens with a kind (201 at 096ae1c9)
-MACHINERY_AT_THE_COMMIT = 60  # of them, the lines that say MACHINERY (59 at 096ae1c9)
+KINDS_AT_THE_COMMIT = 260  # counted in the record at 498edcb4: every line of the table that opens with a kind (255 at f4201382, 201 at 096ae1c9)
+MACHINERY_AT_THE_COMMIT = 63  # of them, the lines that say MACHINERY (60 at f4201382, 59 at 096ae1c9)
 
 Words = Optional[Tuple[str, str, str, str, str, str]]  # None: the machinery's own; else (group, part, label, sentence, on, subject)
 
@@ -53,12 +61,13 @@ _TABLE_OPENS = "export const ACTION_WORDS"
 _TABLE_CLOSES = "\n});"
 _CONSTANT = re.compile(r"^const ([A-Z_]+) = '([^']*)';$", re.M)
 _ROW = re.compile(
-    r"^  '([a-z0-9_.]+)': (?:(MACHINERY),|act\('([a-z]+)', '([a-z]+)', '([^']*)', '([^']*)', (?:([A-Z_]+)|'([^']*)')(?:, '([a-z_]+)')?[,)])", re.M)
+    r"^  '([a-z0-9_.]+)': (?:(MACHINERY),|act\(\s*'([a-z]+)',\s*'([a-z]+)',\s*'([^']*)',\s*'([^']*)',\s*(?:([A-Z_]+)|'([^']*)')(?:,\s*'([a-z_]+)')?\s*[,)])", re.M)
+_ROW_OPENS = re.compile(r"^  '([a-z0-9_.]+)': ", re.M)
 _cache: Dict[str, Tuple[Optional[Dict[str, Words]], str]] = {}
 
 
 def actions_path(root: Optional[str] = None, reference: Optional[str] = None) -> str:
-    """Where the record stands: under the folder this module is in, unless a test names another; the record of 20 December, unless an earlier one is named."""
+    """Where the record stands: under the folder this module is in, unless a test names another; the record of 27 December, unless an earlier one is named."""
     return os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), reference if reference is not None else ACTIONS_FILE)
 
 
@@ -87,6 +96,9 @@ def read_table(text: str) -> Tuple[Optional[Dict[str, Words]], str]:
         table[kind] = (group, part, label, sentence, str(noun), subject or "none")
     if not table:
         return None, "the table that opens at %s holds no row this reading knows" % _TABLE_OPENS
+    unread = [kind for kind in _ROW_OPENS.findall(text[start:end]) if kind not in table]
+    if unread:
+        return None, "the table that opens at %s holds %d row(s) this reading cannot read: %s" % (_TABLE_OPENS, len(unread), ", ".join(unread))
     return table, "%d kinds, %d of them the machinery's own" % (len(table), sum(1 for words in table.values() if words is None))
 
 

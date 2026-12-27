@@ -228,8 +228,9 @@ class TheWalk(unittest.TestCase):
 
     def test_r2_signs_in_from_a_fresh_context_and_reads_the_estate_named_in_the_sidebar(self) -> None:
         line = line_of(self.leg, "R2")
-        self.assertIn("signed in from a fresh context with the stored credential; the sidebar names %s" % A.ESTATE["company"], line)
-        self.assertIn("the page lands on \"Onboarding\"", line)  # the landing law: a new estate is sent to its journey's first stage
+        self.assertIn("signed in from a fresh context with the stored credential; the page names %s first" % A.ESTATE["company"], line)
+        self.assertIn("signed out, and opened again from the sign-in page by the company's name", line)
+        self.assertIn("; it lands on \"Onboarding\"; ", line)  # the landing law: a new estate is sent to its journey's first stage
 
     def test_r3_reads_the_entries_at_zero_before_and_at_the_estates_own_limit_after_in_limited_mode(self) -> None:
         self.assertEqual([(e["name"], e["perPaymentUsd"], e["perDayUsd"]) for e in self.leg.facts["entries_before"]],
@@ -673,6 +674,143 @@ class TheOwnersWallet(unittest.TestCase):
         self.assertFalse(any(x.route == "POST /v1/sets" and x.station == "R7" for x in leg.exchanges))
 
 
+class TwiceWrittenPaymentEntry(SC.PaymentEntry):
+    """A Payee list that writes each approved payee twice, by its network's name and by its key: a page half brought over to the names."""
+
+    def render(self) -> Any:
+        page = super().render()
+        for pull in [e for e in page.walk() if e.tag == "select" and e.label == S.PAYEE_LABEL]:
+            by_name = "— %s —" % T.network_name(T.PAYEE_CHAIN)
+            pull.children.extend(W.h("option", o.text().replace(by_name, "— %s —" % T.PAYEE_CHAIN), attrs=dict(o.attrs)) for o in list(pull.children) if by_name in o.text())
+        return page
+
+
+class TheNamesOfTheKeys(unittest.TestCase):
+    """Spec HRW-6: a passkey is named once, when it is made; the sign-in page lists a browser's companies by their names; one payee is one line."""
+
+    def test_the_name_is_read_and_kept_before_the_one_button_is_pressed(self) -> None:
+        s = Setting()
+        leg = s.walk()
+        self.assertEqual(outcomes(leg)["R1"], E.PASS, line_of(leg, "R1"))
+        steps = [e["page"] for e in evidence_of(leg) if "the invitation page before the key" in str(e.get("what"))]
+        self.assertEqual(len(steps), 3)  # the founder, then Ada and Ben, each before their own key
+        self.assertEqual([k["called"] for k in s.estate.keys_made], [A.ESTATE["company"]] * 3)
+
+    def test_an_invitation_page_that_offers_another_name_is_a_finding_and_the_walk_goes_on(self) -> None:
+        class OtherName(SC.Invite):
+            def mount(self) -> None:
+                super().mount()
+                self.called.value = "AERWallet"
+
+        with mock.patch.object(SC, "Invite", OtherName):
+            s = Setting()
+            leg = s.walk()
+        self.assertIn("the invitation page offers another name than the company's", probes(leg, "R1"))
+        self.assertEqual(outcomes(leg)["R1"], E.PASS, line_of(leg, "R1"))
+        self.assertEqual(s.estate.keys_made[0]["called"], "AERWallet")
+
+    def test_an_invitation_page_that_offers_no_name_at_all_is_a_finding(self) -> None:
+        """As the first walk met it on 27 December 2026: an invitation made before its company was written in AER 360, whose page then knew no name."""
+        estate = W.ScreensEstate()
+        answered = estate.invite_options
+
+        def nameless(body: Any) -> Any:
+            status, page = answered(body)
+            return status, dict(page, company=None)
+
+        with mock.patch.object(estate, "invite_options", nameless):
+            leg = Setting(estate=estate).walk()
+        self.assertIn("the invitation page offers another name than the company's", probes(leg, "R1"))
+        self.assertEqual(outcomes(leg)["R1"], E.PASS, line_of(leg, "R1"))
+
+    def test_an_invitation_page_that_names_another_estate_is_never_pressed_and_its_link_is_not_spent(self) -> None:
+        estate = W.ScreensEstate()
+        answered = estate.invite_options
+
+        def another(body: Any) -> Any:
+            status, page = answered(body)
+            return status, dict(page, company="Rehearsal House")
+
+        with mock.patch.object(estate, "invite_options", another):
+            s = Setting(estate=estate)
+            leg = s.walk()
+        self.assertEqual(outcomes(leg)["R1"], E.FAIL)
+        self.assertIn(R.NOT_PINNED_ESTATE % ("Rehearsal House", ", ".join(T.HARNESS_ESTATE_NAMES)), line_of(leg, "R1"))
+        self.assertFalse(any(x.route == "POST /v1/auth/invite/verify" for x in leg.exchanges))
+        self.assertEqual(estate.keys_made, [])
+
+    def test_the_company_is_opened_again_by_its_name_with_the_passkey_that_opened_it_and_no_other(self) -> None:
+        s = Setting()
+        asked: List[Tuple[str, ...]] = []
+        real = W.Page.credentials_get
+
+        def listening(page: Any, challenge: str, allow: Any = (), user_verification: str = "required") -> Any:
+            asked.append(tuple(allow))
+            return real(page, challenge, allow, user_verification)
+
+        with mock.patch.object(W.Page, "credentials_get", listening):
+            leg = s.walk()
+        self.assertEqual(outcomes(leg)["R2"], E.PASS, line_of(leg, "R2"))
+        self.assertEqual(asked[0], ())  # a browser that has opened no company asks for any passkey of the site
+        self.assertEqual(asked[1], (s.estate.keys_made[0]["passkey"],))  # and one that has opened it asks for the passkey that did, alone
+
+    def test_a_companys_button_that_opens_it_under_another_sign_in_is_a_finding(self) -> None:
+        leg = self.opened_again_with(credentialId="00000000-0000-4000-8000-00000000beef")
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn("the company's button opened it under another sign-in", probes(leg, "R2"))
+
+    def test_a_companys_button_that_opens_another_company_stops_the_run(self) -> None:
+        leg = self.opened_again_with(company="Rehearsal House")
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn(R.NOT_PINNED_ESTATE % ("Rehearsal House", ", ".join(T.HARNESS_ESTATE_NAMES)), line_of(leg, "R2"))
+
+    def opened_again_with(self, company: Optional[str] = None, credentialId: Optional[str] = None) -> Any:
+        """A walk in which the second sign-in, the one by the company's own button, is answered with another company or another credential."""
+        estate = W.ScreensEstate()
+        real, times = estate.login_verify, []
+
+        def answered(body: Any, set_cookie: Any) -> Any:
+            status, session = real(body, set_cookie)
+            times.append(status)
+            if len(times) != 2:
+                return status, session
+            session = dict(session, credentialId=credentialId or session["credentialId"])
+            return status, dict(session, workspace=dict(session["workspace"], name=company)) if company else session
+
+        with mock.patch.object(estate, "login_verify", answered):
+            return Setting(estate=estate).walk()
+
+    def test_a_sign_in_page_that_lists_the_company_under_its_number_is_a_finding(self) -> None:
+        def by_its_number(app: Any, session: Dict[str, Any], passkey: str) -> None:
+            app.page.context.companies = [{"passkey": passkey, "estate": "e", "signIn": "s", "company": "195ef8e5-f3b4", "person": session.get("displayName")}]
+
+        with mock.patch.object(SC, "remember_company", by_its_number):
+            leg = Setting().walk()
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
+
+    def test_a_company_listed_twice_is_a_finding(self) -> None:
+        kept = SC.remember_company
+
+        def twice(app: Any, session: Dict[str, Any], passkey: str) -> None:
+            kept(app, session, passkey)
+            app.page.context.companies = app.page.context.companies * 2
+
+        with mock.patch.object(SC, "remember_company", twice):
+            leg = Setting().walk()
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
+
+    def test_a_payee_written_twice_in_the_list_is_a_finding_and_nothing_is_chosen(self) -> None:
+        with mock.patch.object(SC, "PaymentEntry", TwiceWrittenPaymentEntry):
+            leg = Setting().walk()
+        self.assertEqual(outcomes(leg)["R7"], E.FAIL)
+        self.assertIn("R7: one payee written twice", probes(leg, "R7"))
+        self.assertIn("offers Northwind Supplies twice, by its network's name and by its key", line_of(leg, "R7"))
+        self.assertIn("so nothing was chosen and nothing submitted", line_of(leg, "R7"))
+        self.assertFalse(any(x.route == "POST /v1/sets" and x.station == "R7" for x in leg.exchanges))
+
+
 class TheWaitingRun(unittest.TestCase):
     """A run that waits for an approval is approved only on an inbox card that names it (the owner's second change of 9 October 2026)."""
 
@@ -1059,8 +1197,9 @@ class TheGuardInsideTheShell(unittest.TestCase):
 
     @staticmethod
     def shell(brand: Any) -> Any:
-        return W.h("html", W.h("div", W.h("nav", W.h("div", SC.hidden("Estate: "), brand, cls="brand"), attrs={"aria-label": "Sections"}),
-                               W.h("main", W.h("h1", "Payees and counterparties"), W.h("button", "Add payee", click=lambda: None))))
+        return W.h("html", W.h("header", W.h("p", SC.hidden("Company: "), brand, cls="brand-banner-company"), "AER 360", attrs={"role": "banner"}),
+                   W.h("div", W.h("nav", W.h("a", "Payees", attrs={"href": "/payees"}), attrs={"aria-label": "Sections"}),
+                       W.h("main", W.h("h1", "Payees and counterparties"), W.h("button", "Add payee", click=lambda: None))))
 
     def test_a_page_inside_the_shell_that_names_no_estate_stops_the_run(self) -> None:
         v = self.visitor_on(lambda: self.shell(None), "/payees")
@@ -1086,7 +1225,7 @@ class TheGuardInsideTheShell(unittest.TestCase):
         self.assertEqual(stop.exception.sentence, R.NOT_A_PAGE_WITHOUT_THE_SHELL % ("/entry", "Loading…"))
 
     def test_a_walk_whose_shell_names_no_estate_stops_at_the_first_press_inside_it(self) -> None:
-        with mock.patch.object(SC.App, "BRAND_NAMES_ESTATE", False):
+        with mock.patch.object(SC.App, "BANNER_NAMES_COMPANY", False):
             s = Setting()
             leg = s.walk()
         self.assertEqual(outcomes(leg)["R1"], E.FAIL)
@@ -1392,9 +1531,11 @@ class TheDocuments(unittest.TestCase):
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
         t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+        hrw6 = "## Spec HRW-6 — The browser leg knows a passkey by its company's name (27 December 2026)"
         hrw5 = "## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)"
         hrw3 = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
-        self.assertEqual(text.index("## "), text.index(hrw5), "the newest entry first: Spec HRW-5's since 27 December 2026, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertEqual(text.index("## "), text.index(hrw6), "the newest entry first: Spec HRW-6's since 27 December 2026, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertLess(text.index(hrw6), text.index(hrw5))
         self.assertLess(text.index(hrw5), text.index(hrw3))
         self.assertLess(text.index(hrw3), text.index(t38))
         self.assertLess(text.index(t38), text.index(t37))

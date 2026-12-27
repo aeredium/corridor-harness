@@ -36,9 +36,11 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # the whole leg passed on 26 December 2026. A page can keep every word and be walked another way (the network was typed, and is chosen from a list), so
 # aer360_out_of_date.py names each page that has changed since. After a walk of a later commit has passed, its ids are written here.
 # The last id of each page that holds more than one is the page in the website's own look, with the seven corrections that ship with it (Specs AER360-MIDNIGHT-1
-# and AER360-SEVEN-1), over which the whole leg passed on 27 December 2026, twice over one company, before it shipped (Spec HRW-5).
+# and AER360-SEVEN-1), over which the whole leg passed on 27 December 2026, twice over one company, before it shipped (Spec HRW-5). Four pages stand under
+# one id again, as Spec AER360-PASSKEY-1 leaves them, walked twice over one company before it shipped (Spec HRW-6): App, Invite, Runs and SignIn. The leg
+# reads the company's name, the invitation page and the sign-in page where that spec puts them, and no longer walks those pages as they were before it.
 WALKED_PAGES = {
-    "App.tsx": ("bea9a8ffedf50dcca6ce086d1db82478f9f8303e", "82debd208f0c0645eefba58cbb906507a87bd57f"),
+    "App.tsx": "8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54",
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
     "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e"),
@@ -46,13 +48,13 @@ WALKED_PAGES = {
     "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1"),
     "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95"),
     "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e"),  # and as Spec AER360-WALK-1 leaves it, walked before it shipped
-    "screens/Invite.tsx": "37c28dd40bc81db532af6261cb1037379a1db745",
+    "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
     "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e"),
     "screens/PayeeRegistry.tsx": ("42ab17271a6a72b353c7cc15e7e15d49f1c6517c", "78d2af5c3d40b5f5109314f6bab57a8717396db9"),
     "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97"),  # and as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
     "screens/People.tsx": ("63e674e6987ca33276727c1d2ae48c166b03b124", "bfc5f98c695a16c3c6f758779da433482051fb69"),
-    "screens/Runs.tsx": ("4e2d9511acf31d34030b08bb86451efb90835077", "17705901c915cae608786e7cedee7d8f2b8370b2"),
-    "screens/SignIn.tsx": ("b75fa14efeea53d3c042d510ce23fe5c8745ade5", "25b9e9c94755fbf4d0b8fa5cccf7e619336e3a4a"),
+    "screens/Runs.tsx": "3bb5009558b4aafbd55565e884106192332866bd",
+    "screens/SignIn.tsx": "b3e8ad07fd501211dd819b2707ace885a63c1392",
     "screens/WalletPrincipal.tsx": "755bd45f9c92b5d1d849c9d13b5c4aa022010d2b",
     "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df"),
 }
@@ -87,8 +89,9 @@ ADMIN_POLICIES_ROUTE = "/v1/admin/accounts/%s/policies"  # the platform's admin 
 # The shell (web/App.tsx).
 # ---------------------------------------------------------------------------
 SIDEBAR_NAME = "Sections"                          # web/App.tsx — nav[aria-label="Sections"]
-CSS_ESTATE_NAME = "nav[aria-label='Sections'] .brand"  # a selector, composed — web/App.tsx, div.brand: visually-hidden "Estate: " then the workspace's name
-ESTATE_PREFIX = "Estate: "                         # web/App.tsx — the hidden word before the estate's name
+CSS_ESTATE_NAME = "header[role='banner'] .brand-banner-company"  # a selector, composed — web/components/Brand.tsx: visually-hidden "Company: " then the workspace's name,
+# the first thing of the page since Spec AER360-PASSKEY-1; until then nav[aria-label='Sections'] .brand, "Estate: ", at the head of the sections
+ESTATE_PREFIX = "Company: "                        # web/components/Brand.tsx — the hidden word before the company's name
 JOURNEY_NAME = "Your journey"                      # shared/journey.ts JOURNEY_BAR_LABEL — the bar under the banner, "Step n of 7 — …" and Continue
 CSS_CARD = "section.card"                          # a selector, composed — web/components/ui.tsx, Card: section.card, its title an h2 in div.card-head
 CSS_REFUSAL = ".refusal"                           # a selector, composed — web/components/Refusals.tsx, RefusalNotice: role alert, or status where acknowledgeable
@@ -99,7 +102,9 @@ CSS_READ_BACK_LINE = "dl > div"                    # a selector, composed — we
 # R1 — the invitation page (web/screens/Invite.tsx), outside the shell.
 # ---------------------------------------------------------------------------
 INVITE_ROUTE = "/invite"                           # web/App.tsx — the invitation link owns its route absolutely (spec 64, count 1): no shell there
-ENROLMENT_CREATE_ACTION = "Create my key now"      # shared/enrolment.ts — the one button, where the page's own request for a key did not finish
+ENROLMENT_CREATE_ACTION = "Create my key now"      # shared/enrolment.ts — the one button; until Spec AER360-PASSKEY-1 the page asked the device by itself first
+PASSKEY_NAME_LABEL = "The name your device shows when you sign in"  # shared/passkeys.ts — the field above it, holding the company's name
+PASSKEY_NAME_KEEP_OR_WRITE = "Keep the company’s name, or write your own. It cannot be changed later."  # shared/passkeys.ts
 INVITE_DEAD_HEADING = "This invitation could not be opened"  # web/screens/Invite.tsx — then the estate's refusal (INVITE_INVALID, its cause in the detail)
 ENROLMENT_KEY_EXISTS = "Your key exists, and you are signed in."  # shared/enrolment.ts
 ENROLMENT_KEY_AND_SEAT_GRANTED = "Your key exists and your seat is granted — you can approve now."  # shared/enrolment.ts
@@ -118,7 +123,16 @@ def continue_label(estate: str) -> str:
 # R2 — the sign-in page (web/screens/SignIn.tsx), and where a founder lands.
 # ---------------------------------------------------------------------------
 SIGN_IN_HEADING = "Sign in"                        # web/screens/SignIn.tsx — rendered for any URL with no session (web/App.tsx), no shell there
-SIGN_IN_BUTTON = "Sign in with passkey"            # web/screens/SignIn.tsx (busy: "Waiting for your passkey…")
+SIGN_IN_BUTTON = "Sign in with passkey"            # web/screens/SignIn.tsx (busy: "Waiting for your passkey…"), where this browser has opened no company yet
+SIGN_IN_COMPANIES = "Companies opened on this browser"  # web/screens/SignIn.tsx — the list of them, one button for each, since Spec AER360-PASSKEY-1
+SIGN_IN_ANOTHER = "Sign in with another passkey"   # web/screens/SignIn.tsx — the button above, where that list stands
+SIGN_OUT = "Sign out"                              # web/App.tsx — at the foot of the sections
+
+
+def sign_in_company(company: str) -> "re.Pattern[str]":
+    """web/screens/SignIn.tsx — the button that opens a company this browser has opened: its name first, then who signs in and when they last did."""
+    return re.compile(r"^%s .+, last opened " % re.escape(company))
+
 LANDING_HEADING = "Consolidation"                  # web/screens/Aer360.tsx — `/`; the landing law sends a new estate to its journey's route instead
 
 # ---------------------------------------------------------------------------
@@ -334,9 +348,12 @@ def payee_option(name: str, network: str, key: str, offered: List[str]) -> str:
     """
     web/screens/PaymentEntry.tsx — a listed payee in the Payee list once whitelisted: "{displayName} — {network} — approved". The network stands there by
     the name a person reads, "Arbitrum One", since Spec AER360-MIDNIGHT-1, and stood by the registry's key, "arbitrum", until then. The one the page offers
-    is the one chosen; where it offers neither, the one asked for is the one by the name.
+    is the one chosen; where it offers neither, the one asked for is the one by the name. A page that offers the same payee in both forms offers it twice,
+    and which of the two is chosen is not the harness's to guess: it says so.
     """
     said, keyed = ("%s — %s — approved" % (name, one) for one in (network, key))
+    if said != keyed and said in offered and keyed in offered:
+        raise ValueError("the Payee list offers %s twice, by its network's name and by its key: %r and %r" % (name, said, keyed))
     return keyed if keyed in offered and said not in offered else said
 
 

@@ -174,8 +174,8 @@ def network_pull_down(offered: Optional[Dict[str, Any]], value: str, choose: Any
 # The shell (web/App.tsx).
 # ======================================================================================================================
 class App:
-    # The shell's brand names the estate (App.tsx:356-359). False: a shell whose brand names nothing — the page the guard must not press on.
-    BRAND_NAMES_ESTATE = True
+    # The shell's banner names the company first (Brand.tsx). False: a shell whose banner names nothing — the page the guard must not press on.
+    BANNER_NAMES_COMPANY = True
 
     def __init__(self, page: Any, path: str, query: str, fragment: str):
         self.page = page
@@ -261,10 +261,12 @@ class App:
         return list((self.session or {}).get("roles") or [])
 
     def render(self) -> El:
-        banner = h("header", "AER 360", "by AEREDIUM", attrs={"role": "banner"})
         if isinstance(self.screen, (Invite, SignIn)) or self.session is None:
+            banner = h("header", "AER 360", "by AEREDIUM", attrs={"role": "banner"})
             return h("html", banner, self.screen.render() if self.screen else h("main", "Loading…"))
         workspace = self.session.get("workspace") or {}
+        banner = h("header", h("p", hidden("Company: "), workspace.get("name") if self.BANNER_NAMES_COMPANY else None, cls="brand-banner-company"), "AER 360", "by AEREDIUM",
+                   attrs={"role": "banner"})
         roles = self.roles()
         spoken = [("an %s" % r) if r in ("author", "approver") else ("a %s" % r) for r in roles]
         standing = spoken[0] if len(spoken) == 1 else ("%s and %s" % (", ".join(spoken[:-1]), spoken[-1]) if spoken else "somebody with no standing at all")
@@ -281,7 +283,6 @@ class App:
         rooms = [("Onboarding", "/onboarding"), ("Consolidation", "/"), ("Enter payments", "/entry"), ("Runs", "/runs"), ("Approver inbox", "/inbox"),
                  ("Payees", "/payees"), ("People", "/people"), ("Wallets", "/wallets")]
         sidebar = h("nav",
-                    h("div", hidden("Estate: "), workspace.get("name") if self.BRAND_NAMES_ESTATE else None, cls="brand"),
                     h("div", *[h("a", name, attrs={"href": route}, click=lambda route=route: self.navigate(route)) for name, route in rooms], cls="nav"),
                     h("div", h("p", "Signed in as"), h("p", self.session.get("displayName")),
                       h("p", ", ".join(roles) if roles else "no permissions", hidden(" — set by your organisation’s policy")), h("button", "Sign out", click=self.sign_out)),
@@ -404,17 +405,18 @@ class Invite:
             self.error = err
             return
         self.name = start.get("displayName")
-        self.create_key(start)
+        self.called = El("input", value=start.get("company") or "", attrs={"type": "text"})
+        self.stage = "waiting"
 
-    def create_key(self, start: Optional[Dict[str, Any]] = None) -> None:
+    def create_key(self) -> None:
         self.stage = "creating"
         self.error = None
         self.nothing_recorded = False
         try:
-            opened = start or self.app.post("/v1/auth/invite/options", {"token": self.token, "issuedAtMs": now_ms(), "response": {}})
+            opened = self.app.post("/v1/auth/invite/options", {"token": self.token, "issuedAtMs": now_ms(), "response": {}})
             self.name = opened.get("displayName")
             created = self.app.page.credentials_create(opened["options"])
-            signed_in = self.app.post("/v1/auth/invite/verify", {"token": self.token, "issuedAtMs": opened["issuedAtMs"], "response": created})
+            signed_in = self.app.post("/v1/auth/invite/verify", {"token": self.token, "issuedAtMs": opened["issuedAtMs"], "response": created, "called": self.called.value})
         except NotAllowed:
             self.nothing_recorded = True
             self.stage = "waiting"
@@ -425,6 +427,7 @@ class Invite:
             self.error = err
             return
         self.app.page.url = self.app.page.world.estate.origin + "/"  # window.history.replaceState(null, '', '/')
+        remember_company(self.app, signed_in, created["id"])
         self.session = signed_in
         self.stage = "done"
 
@@ -449,8 +452,17 @@ class Invite:
                  h("p", "Nothing was recorded — your invitation still works; the key is created only at the moment your device confirms it.", attrs={"role": "status"})
                  if self.nothing_recorded else None,
                  refusal_notice(self.error.refusal) if self.error else None,
-                 h("div", h("button", "Waiting for your device…" if creating else "Create my key now", disabled=creating or not self.token,
-                            click=lambda: self.create_key()), cls="one-act"))
+                 h("form", label_for("The name your device shows when you sign in", self.called),
+                   h("p", "Keep the company’s name, or write your own. It cannot be changed later." if self.called.value else "Write the company’s name, or one of your own. It cannot be changed later."),
+                   h("button", "Waiting for your device…" if creating else "Create my key now", disabled=creating or not self.token, click=lambda: self.create_key()), cls="one-act"))
+
+
+def remember_company(app: App, session: Dict[str, Any], passkey: str) -> None:
+    """web/lib/companies.ts rememberCompany: one line for one sign-in of one company, the one opened last first, in this browser's own storage."""
+    workspace = session.get("workspace") or {}
+    now = {"passkey": passkey, "estate": workspace.get("id"), "signIn": session.get("credentialId"), "company": workspace.get("name"), "person": session.get("displayName")}
+    kept = app.page.context
+    kept.companies = [now] + [c for c in kept.companies if (c["estate"], c["signIn"]) != (now["estate"], now["signIn"]) and c["passkey"] != passkey]
 
 
 # ======================================================================================================================
@@ -464,11 +476,11 @@ class SignIn:
     def mount(self) -> None:
         pass
 
-    def sign_in(self) -> None:
+    def sign_in(self, company: Optional[Dict[str, Any]] = None) -> None:
         self.error = None
         try:
             start = self.app.post("/v1/auth/login/options", {})
-            assertion = self.app.page.credentials_get(start["options"]["challenge"], allow=[], user_verification="required")
+            assertion = self.app.page.credentials_get(start["options"]["challenge"], allow=[company["passkey"]] if company else [], user_verification="required")
             session = self.app.post("/v1/auth/login/verify", {"nonce": start["nonce"], "issuedAtMs": start["issuedAtMs"], "response": assertion})
         except NotAllowed:
             self.error = {"code": "STEP_UP_INVALID", "message": "The passkey confirmation did not complete, so you are not signed in."}
@@ -476,15 +488,18 @@ class SignIn:
         except ApiError as err:
             self.error = err.refusal
             return
+        remember_company(self.app, session, assertion["id"])
         self.app.arrive(session)
 
     def render(self) -> El:
+        companies = self.app.page.context.companies
         return h("main", h("h1", "Sign in"),
-                 h("p", "Your workspace is born from your AEGISKey account. Sign in with your passkey — there is nothing to type and no password anywhere.", cls="muted"),
+                 h("p", "Press your company. Your device then asks for its passkey." if companies else "Sign in with your passkey. There is nothing to type and no password.", cls="lede"),
                  refusal_notice(self.error) if self.error else None,
-                 plain_card(h("div", h("button", "Sign in with passkey", click=self.sign_in), cls="actions"),
-                            h("p", "New here? Enrolment is by invitation: open the invitation link you were sent and confirm with your device. No key or identifier is ever typed.",
-                              cls="hint")))
+                 h("ul", *[h("li", h("button", "%s %s, last opened Dec 27, 2026" % (c["company"], c["person"]), click=lambda c=c: self.sign_in(c))) for c in companies],
+                   attrs={"aria-label": "Companies opened on this browser"}) if companies else None,
+                 h("div", h("button", "Sign in with another passkey" if companies else "Sign in with passkey", click=lambda: self.sign_in()), cls="actions"),
+                 h("p", "New here? Open the invitation link you were sent and confirm with your device.", cls="hint"))
 
 
 # ======================================================================================================================
@@ -1386,7 +1401,7 @@ class PaymentEntry:
                 body.append(label_for("Who is being paid", h("input", value=row["oneOffName"], fill=lambda t, index=index: self.update(index, "oneOffName", t))))
                 body.append(label_for("Address", h("input", value=row["oneOffAddress"], fill=lambda t, index=index: self.update(index, "oneOffAddress", t))))
             else:
-                lines = [(a["id"], "%s — %s — %s" % (p["displayName"], a["chain"], "approved" if a["whitelistStatus"] == "whitelisted" else a["whitelistStatus"].replace("_", " ")))
+                lines = [(a["id"], "%s — %s — %s" % (p["displayName"], CHAIN_NAMES.get(a["chain"], a["chain"]), "approved" if a["whitelistStatus"] == "whitelisted" else a["whitelistStatus"].replace("_", " ")))
                          for p in self.payees for a in p["addresses"]]
                 body.append(label_for("Payee", pull_down(lines, row["payeeAddressId"], lambda v, index=index: self.choose_payee(index, v), first="Choose a payee…")))
             body.append(network_pull_down(self.offered, row["chain"], lambda v, index=index: self.choose_chain(index, v), self.network_refused.get(index)))

@@ -1744,6 +1744,7 @@ class EstateDouble:
         self.invites: Dict[str, Dict[str, Any]] = {}
         self.passkeys: Dict[str, Dict[str, Any]] = {}  # webauthnId → row
         self.sessions: Dict[str, Dict[str, Any]] = {}
+        self.keys_made: List[Dict[str, Any]] = []
         self.interviews: Dict[str, Dict[str, Any]] = {}
         self.answers: Dict[str, List[Dict[str, Any]]] = {}
         self.payees: Dict[str, Dict[str, Any]] = {}
@@ -1955,6 +1956,15 @@ class EstateDouble:
         set_cookie.append(("Set-Cookie", "%s=%s; HttpOnly; SameSite=Strict; Secure; Path=/; Max-Age=43200" % (H.SESSION_COOKIE, session["id"])))
         return session
 
+    def logout(self, headers: Dict[str, str], set_cookie: List[Tuple[str, str]]) -> Tuple[int, Any]:
+        """routes/auth.ts: the session is ended where there is one, the cookie is cleared, and the answer is the same either way."""
+        try:
+            self.sessions.pop(self.require_session(headers)["id"], None)
+        except Refusal:
+            pass
+        set_cookie.append(("Set-Cookie", "%s=; Path=/; Max-Age=0" % H.SESSION_COOKIE))
+        return 200, {"ok": True}
+
     def require_session(self, headers: Dict[str, str]) -> Dict[str, Any]:
         cookie = headers.get("cookie", "")
         session_id = None
@@ -2001,6 +2011,8 @@ class EstateDouble:
             return self.login_verify(body, set_cookie)
         if route == "GET /v1/auth/session":
             return 200, self.session_view(self.require_session(headers))
+        if route == "POST /v1/auth/logout":
+            return self.logout(headers, set_cookie)
         if route == "GET /v1/journey":
             return self.journey(headers)
         if route == "POST /v1/onboarding/interviews":
@@ -2165,7 +2177,7 @@ class EstateDouble:
         issued = int(time.time() * 1000)
         options = self.registration_options(row["credentialId"], row["displayName"])
         options["challenge"] = self.challenge("invite", body["token"], issued)
-        return 200, {"options": options, "issuedAtMs": issued, "displayName": row["displayName"]}
+        return 200, {"options": options, "issuedAtMs": issued, "displayName": row["displayName"], "company": self.workspace["name"]}
 
     def invite_verify(self, body: Any, set_cookie: List[Tuple[str, str]]) -> Tuple[int, Any]:
         body = body or {}
@@ -2182,6 +2194,7 @@ class EstateDouble:
         row["state"] = "redeemed"
         credential_id = row["credentialId"]
         row["_redeemedEpoch"] = time.time()
+        self.keys_made.append({"passkey": body["response"]["id"], "called": body.get("called")})  # the name the person gave it, as the page sent it
         self.passkeys[body["response"]["id"]] = {"credentialId": credential_id, "publicKey": stored["public_key"], "signCount": stored["sign_count"],
                                                  "label": row["displayName"], "lastAuthAtMs": body["issuedAtMs"], "email": row.get("email")}
         self.audit.append("passkey.registered %s via invite" % credential_id)
