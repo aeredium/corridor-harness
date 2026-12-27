@@ -180,7 +180,7 @@ class TheBookLearnsCat16(unittest.TestCase):
         probes = [f["probe"] for f in H.audit_readback("policy", book_answers(), moved, True, realm="sandbox")]
         self.assertIn("read-back (policy) of C3: the weekly and monthly figures, derived from this one (where it stands)", probes)
         # an answer's line the book does not know remains a finding, as before
-        extra = read["lines"] + [{"questionId": "C4W", "prompt": "…", "spoken": "US$7,000 and 00 cents."}]
+        extra = read["lines"] + [{"questionId": "C4W", "prompt": "…", "spoken": "US$7,000."}]
         self.assertEqual([f["probe"] for f in findings_of(H.audit_readback("policy", book_answers(), extra, True, realm="sandbox"))], ["read-back (policy) of C4W", FIRST_LINE_PROBE])
 
     def test_the_sentences_are_the_estates(self):

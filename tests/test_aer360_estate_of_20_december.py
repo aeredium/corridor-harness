@@ -84,8 +84,8 @@ class TheBookAnswersCatalogVersion25(unittest.TestCase):
         for paragraph in row["help"]:
             self.assertIn("'%s'" % paragraph, words, paragraph[:40])
         # the read-back of an amount, composed as incomingFloorReadBack composes it
-        self.assertEqual(A.incoming_floor_read_back("US$5 and 00 cents"),
-                         "US$5 and 00 cents. An arriving transfer of a digital asset this estate lists whose worth, when it is recorded, is below this amount "
+        self.assertEqual(A.incoming_floor_read_back("US$5"),
+                         "US$5. An arriving transfer of a digital asset this estate lists whose worth, when it is recorded, is below this amount "
                          "stands in the Spam list of the Incoming transfers page and is not recorded as a transfer in; one at this amount or above it is recorded as a transfer in. "
                          "Where no worth can be had for a transfer, it is not set aside.")
         for part in ("is below this amount ", "stands in the Spam list of the Incoming transfers page and is not recorded as a transfer in; one at this amount or above it is recorded as a transfer in. ",
@@ -111,7 +111,7 @@ class TheBookAnswersCatalogVersion25(unittest.TestCase):
 
     def test_the_read_back_and_the_charter_are_held_to_what_the_estate_says_of_it(self):
         self.assertEqual(H.spoken_for("money", "C20", {"cents": None}), A.INCOMING_FLOOR_NONE_READ_BACK)
-        self.assertEqual(H.spoken_for("money", "C20", {"cents": "500"}), A.incoming_floor_read_back("US$5 and 00 cents"))
+        self.assertEqual(H.spoken_for("money", "C20", {"cents": "500"}), A.incoming_floor_read_back("US$5"))
         self.assertEqual(H.spoken_for("money", "O1", {"cents": None}), "Left empty — no limit; the loosest possible answer.", "every other money field is read back as before")
         answers = dict(A.POLICY_ANSWERS)
         base = {"name": A.ESTATE["company"]}

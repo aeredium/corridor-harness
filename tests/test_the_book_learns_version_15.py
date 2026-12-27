@@ -168,8 +168,8 @@ class AFreshEstateAtVersion15(unittest.TestCase):
         lines = lines_of(self.runner)
         ids = [l["questionId"] for l in lines]
         self.assertEqual(ids[ids.index("C2"):ids.index("C3") + 4], ["C2", "C2_WRITTEN", "C3", "SANDBOX_FIGURE", "DERIVED_WEEK_MONTH", "C3_WRITTEN"])
-        self.assertEqual(line(lines, "C2")["spoken"], "US$100 and 00 cents.")
-        self.assertEqual(line(lines, "C3")["spoken"], "US$1,000 and 00 cents.")
+        self.assertEqual(line(lines, "C2")["spoken"], "US$100.")
+        self.assertEqual(line(lines, "C3")["spoken"], "US$1,000.")
         self.assertEqual(line(lines, "C2_WRITTEN"), {"questionId": "C2_WRITTEN", "prompt": "What the company ceiling becomes", "spoken": SANDBOX_C2, "synthetic": True})
         self.assertEqual(line(lines, "C3_WRITTEN"), {"questionId": "C3_WRITTEN", "prompt": "What the daily total becomes", "spoken": SANDBOX_C3, "synthetic": True})
 
