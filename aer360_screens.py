@@ -24,7 +24,8 @@ THE MANUAL'S WORDS (MANUAL_WORDS) are the Client Manual's, for R8's Customer Sup
 carries the manual (apps/server/src/library/articles/manual/, kept in step with the screens by pull request), then the owner's edition,
 v8 of 20 September 2026 (the Filing Cabinet, Client Manual drawer), where the two differ. The manual names few controls by label; where it
 names one, the page must offer it, and where it says a sentence the founder will read, the page must say it. The library's quotations were
-held against the manual's chapters at 9d347790: every one stands, word for word (its references are chapter 17 there, 15 in October).
+held against the manual's chapters at 9d347790: every one stands, word for word (its references are chapter 17 there, 15 in October). One has changed
+since, and stands here as edition 0.48 says it (Spec HRW-7).
 """
 from __future__ import annotations
 
@@ -39,24 +40,26 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # and AER360-SEVEN-1), over which the whole leg passed on 27 December 2026, twice over one company, before it shipped (Spec HRW-5). Four pages stand under
 # one id again, as Spec AER360-PASSKEY-1 leaves them, walked twice over one company before it shipped (Spec HRW-6): App, Invite, Runs and SignIn. The leg
 # reads the company's name, the invitation page and the sign-in page where that spec puts them, and no longer walks those pages as they were before it.
+# Nine pages as Spec AER360-LIST-1 leaves them, walked twice over one company before it shipped (Spec HRW-7), on 28 December 2026: the last id of each. Runs
+# stands under that one alone: a payment is said to be paid there, and the leg no longer looks for the word that stood before it.
 WALKED_PAGES = {
-    "App.tsx": "8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54",
+    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
-    "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e"),
+    "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e", "be728299196381128aa8d50f801a9c7516feb569"),
     "components/Refusals.tsx": "a97199b82f95a40dc94edb6d483831e7a7ec4260",
-    "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1"),
-    "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95"),
-    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e"),  # and as Spec AER360-WALK-1 leaves it, walked before it shipped
+    "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1", "3b2ff7ddf9a15560c16b7506bd66681ef3c1f36b"),
+    "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95", "35d027ebeb2d13e37112b83555eab1ac262dadc4"),
+    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e", "e324a903cab0fe060ef68d9a3820b19cdab5b2e2"),  # the third as Spec AER360-WALK-1 leaves it, walked before it shipped
     "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
     "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e"),
-    "screens/PayeeRegistry.tsx": ("42ab17271a6a72b353c7cc15e7e15d49f1c6517c", "78d2af5c3d40b5f5109314f6bab57a8717396db9"),
-    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97"),  # and as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
+    "screens/PayeeRegistry.tsx": ("42ab17271a6a72b353c7cc15e7e15d49f1c6517c", "78d2af5c3d40b5f5109314f6bab57a8717396db9", "4fcee189d1d61d17bf716a44f30abb8e99729458"),
+    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
     "screens/People.tsx": ("63e674e6987ca33276727c1d2ae48c166b03b124", "bfc5f98c695a16c3c6f758779da433482051fb69"),
-    "screens/Runs.tsx": "3bb5009558b4aafbd55565e884106192332866bd",
+    "screens/Runs.tsx": "550201b60628f8aaf83f2ba82a83612b0e81de30",
     "screens/SignIn.tsx": "b3e8ad07fd501211dd819b2707ace885a63c1392",
     "screens/WalletPrincipal.tsx": "755bd45f9c92b5d1d849c9d13b5c4aa022010d2b",
-    "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df"),
+    "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df", "1159e8d9d79e8fd5b26c8b96484d40ea7e2f3482"),
 }
 
 # ---------------------------------------------------------------------------
@@ -129,9 +132,12 @@ SIGN_IN_ANOTHER = "Sign in with another passkey"   # web/screens/SignIn.tsx — 
 SIGN_OUT = "Sign out"                              # web/App.tsx — at the foot of the sections
 
 
-def sign_in_company(company: str) -> "re.Pattern[str]":
-    """web/screens/SignIn.tsx — the button that opens a company this browser has opened: its name first, then who signs in and when they last did."""
-    return re.compile(r"^%s .+, last opened " % re.escape(company))
+def sign_in_company(company: str, person: str) -> "re.Pattern[str]":
+    """
+    web/screens/SignIn.tsx — the button that opens a company this browser has opened: its name first, then who signs in and when they last did. Both names
+    are held whole: "Harness Holdings Two" begins as "Harness Holdings" does, and only what follows the company's name tells the two apart.
+    """
+    return re.compile(r"^%s %s, last opened " % (re.escape(company), re.escape(person)))
 
 LANDING_HEADING = "Consolidation"                  # web/screens/Aer360.tsx — `/`; the landing law sends a new estate to its journey's route instead
 
@@ -242,7 +248,7 @@ WALLETS_HEADING = "Wallets"                        # web/screens/Wallets.tsx
 FUNDING_WALLET_CARD = "Funding wallet"             # web/screens/Wallets.tsx — a fresh estate's card, the absence and the press
 GIVE_FUNDING_WALLET = "Give this estate its funding wallet"  # web/screens/Wallets.tsx
 FUNDING_WALLET_NOTE = "Funding wallet"             # web/screens/Wallets.tsx — role note: "Funding wallet: <address>, on <stack>."
-FUND_THIS_ACCOUNT_NOTE = "Fund this account"       # web/screens/Wallets.tsx — "Fund this account with USDC on … Gas is bought separately, below."
+FUND_THIS_ACCOUNT_NOTE = "Fund this account"       # web/screens/Wallets.tsx — "Fund this account with USDC on … Gas is bought separately, on the gas account."
 NEW_WALLET_CARD = "A new wallet"                   # web/screens/Wallets.tsx — an author of root standing, once a funding wallet stands
 CREATE_NEW_WALLET = "Create a new wallet"          # web/screens/Wallets.tsx
 WHOSE_WALLET_LEGEND = "Whose wallet is this?"      # web/screens/Wallets.tsx — the press's second question: the network is asked first (NETWORK_LEGEND) and the principal after (PRINCIPAL_LEGEND)
@@ -332,9 +338,10 @@ PAYMENTS_CARD = "Payments"                         # web/screens/Runs.tsx — ea
 CANCEL_RUN = "Cancel"                              # web/screens/Runs.tsx — the author's own draft, waiting or approved run, not while it executes
 INBOX_ROUTE = "/inbox"                             # web/App.tsx
 APPROVE_WITH_PASSKEY = "Approve with passkey"      # web/screens/ApproverInbox.tsx — the same name on every run's card: scoped by the card
-# Beside the platform's words for a payment it refused, the run's own page says one plain sentence of the estate's, what the refusal means and the thing
-# to do (Specs AER360-116 and AER360-117): the server's, on the payment itself (`founderSaid`), so the leg quotes the one that payment carries. This is the
-# one that stood before the rest, for a payment the platform refused because the charter states no ceilings.
+# For a payment the platform refused, the run's own page says one plain sentence of the estate's, what the refusal means and the thing to do (Specs
+# AER360-116 and AER360-117): the server's, on the payment itself (`founderSaid`), so the leg quotes the one that payment carries. It stands first since
+# Spec AER360-LIST-1, and the platform's own words behind it, under "The exact words"; they stood first until then. This is the one that stood before the
+# rest, for a payment the platform refused because the charter states no ceilings.
 ESTATE_PLAIN_SENTENCES = ("Your charter does not yet state the company ceiling and the daily total. Answer the two questions in the Onboarding room, "
                           "then make the payment again.",)  # shared/explain.ts
 
@@ -359,7 +366,7 @@ def payee_option(name: str, network: str, key: str, offered: List[str]) -> str:
 
 # R7s-1 — the run's own page carries its trail (web/screens/Runs.tsx; server/routes/views.ts runViews, trail: true): a card
 # titled Trail, an ordered list named "The trail of {reference}, oldest first", each item "<when> — <runTrailWords>: <said> · by <who> · <action>"
-# (shared/runs.ts TRAIL_WORDS: "Payment 1 is being signed", "Payment 1 was sent to its network", "Payment 1 landed", "Payment 1 failed").
+# (shared/runs.ts TRAIL_WORDS: "Payment 1 is being signed", "Payment 1 was sent to its network", "Payment 1 was paid", "Payment 1 failed").
 TRAIL_CARD = "Trail"                                        # web/screens/Runs.tsx
 
 
@@ -369,7 +376,7 @@ def trail_list_label(reference: str) -> str:
 
 
 TRAIL_WORDS = {"instruction.building": "is being built", "instruction.signing": "is being signed", "instruction.broadcasting": "was sent to its network",
-               "instruction.confirmed": "landed", "instruction.failed": "failed", "instruction.rejected": "was rejected"}  # shared/runs.ts, the payment's verbs
+               "instruction.confirmed": "was paid", "instruction.failed": "failed", "instruction.rejected": "was rejected"}  # shared/runs.ts, the payment's verbs
 
 # R7s-3 — the Consolidation page (web/screens/Aer360.tsx) is where a wallet's holdings are read per asset: "Re-read every wallet now"
 # (Aer360.tsx; busy: "Re-reading every wallet…") reads every wallet live (POST /v1/aer360/refresh); the section "Every wallet holder"
@@ -442,7 +449,7 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
             "control": "Confirm it is intentional", "check": "duplicate", "when": "duplicate"},
            {"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 5",
             "quote": "Once the last required approval lands, the run executes. Each payment is signed and sent to its network. You do not need to do "
-                     "anything; the run page shows each payment settle in turn.", "control": None, "words": "landed", "check": "said",
+                     "anything; the run page shows each payment settle in turn.", "control": None, "words": "paid", "check": "said",
             "walked": ("POST", r"^/v1/sets$")}],
     "R7b": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 3",
              "quote": "When the run is complete, submit it.", "control": "Submit", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
@@ -475,7 +482,7 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
                         "any value depends on them — one silent or two disagreeing is a stop, named, and the desk told.",
                "control": None, "check": "none", "walked": ("POST", r"^/v1/sets$")},
               {"source": LIBRARY + "17-references.md (Spec AER360-SOL-114; not in v8)",
-               "quote": "“SOLANA_ROAD_CLOSED”: The Solana road is closed on this deployment, so nothing was read and nothing was sent. Send the words above to us and we "
+               "quote": "“SOLANA_ROAD_CLOSED”: The Solana road is closed on this deployment, so nothing was read and nothing was sent. Send us the exact words and we "
                         "will tell you what to do.", "control": None, "check": "none", "walked": ("POST", r"^/v1/sets/review$")}],
     "R7s-2": [{"source": LIBRARY + "17-references.md (Spec AER360-SOL-114; not in v8)",
                "quote": "“WALLET_CURVE_MISMATCH”: This wallet’s key is not of the curve this payment’s network runs on — a wallet pays only on the network its key’s "

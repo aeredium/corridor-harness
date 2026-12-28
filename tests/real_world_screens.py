@@ -48,7 +48,7 @@ TRAIL_WORDS = {"set.created": "Created", "set.updated": "Edited", "set.submitted
                "set.execution_started": "Execution started", "set.execution_refused": "Execution refused", "set.settled": "Execution finished", "set.cancelled": "Cancelled",
                "instruction.queued": "waits", "instruction.building": "is being built", "instruction.signing": "is being signed", "instruction.held": "is held",
                "instruction.hold_approved": "hold approved", "instruction.hold_rejected": "hold rejected", "instruction.broadcasting": "was sent to its network",
-               "instruction.confirmed": "landed", "instruction.failed": "failed", "instruction.rejected": "was rejected"}
+               "instruction.confirmed": "was paid", "instruction.failed": "failed", "instruction.rejected": "was rejected"}
 # web/screens/Wallets.tsx at d369926 (Spec AER360-SOL-114 §3.3): the network question the press asks first, and its two answers
 NETWORK_LEGEND = "Which network does the wallet stand on?"
 EVM_NETWORK = "The Ethereum-family networks (EVM)"
@@ -72,7 +72,7 @@ ROSTER_MOST = 5      # web/screens/Onboarding.tsx: the platform's own bound on s
 
 
 def run_trail_words(action: str, sequence: Any) -> str:
-    """shared/runs.ts runTrailWords: "Submitted", "Payment 1 landed"; an unknown verb said as the trail holds it."""
+    """shared/runs.ts runTrailWords: "Submitted", "Payment 1 was paid"; an unknown verb said as the trail holds it."""
     words = TRAIL_WORDS.get(action)
     if not words:
         return action
@@ -1449,7 +1449,7 @@ class PaymentEntry:
 # web/screens/Runs.tsx — a run's own page.
 # ======================================================================================================================
 def run_status_words(run: Dict[str, Any]) -> str:
-    """shared/runs.ts runStatusWords."""
+    """shared/runs.ts runStatusWords: "paid" and "paid 2 of 3, failed 1" since Spec AER360-LIST-1, where they said "landed"."""
     status = run.get("status")
     instructions = run.get("instructions") or []
     if status in ("draft", "cancelled"):
@@ -1460,15 +1460,15 @@ def run_status_words(run: Dict[str, Any]) -> str:
     landed = sum(1 for i in instructions if i.get("status") == "confirmed")
     failed = sum(1 for i in instructions if i.get("status") in ("failed", "rejected"))
     if status == "settled":
-        return "landed"
+        return "paid"
     if status == "partially_settled":
-        return "failed" if landed == 0 else ("landed" if failed == 0 else "landed %d of %d, failed %d" % (landed, len(instructions), failed))
+        return "failed" if landed == 0 else ("paid" if failed == 0 else "paid %d of %d, failed %d" % (landed, len(instructions), failed))
     return str(status)
 
 
 def payment_status_words(i: Dict[str, Any]) -> str:
     if i.get("status") == "confirmed":
-        return "landed"
+        return "paid"
     if i.get("status") == "queued" and i.get("failureReason"):
         return "not sent"
     return str(i.get("status"))
@@ -1536,7 +1536,11 @@ class RunPage:
             chain = CHAIN_NAMES.get(i.get("chain"), i.get("chain"))
             tx = h("a", "%s…%s" % (i["txHash"][:6], i["txHash"][-4:]), hidden(" — this transaction on the %s explorer" % chain),
                    attrs={"href": "https://arbiscan.io/tx/%s" % i["txHash"]}, click=lambda: None) if i.get("txHash") else "—"
-            reason = i.get("failureReason") or "—"
+            reason: Any = i.get("failureReason") or "—"
+            if i.get("failureReason") and i.get("founderSaid"):
+                # Runs.tsx (Spec AER360-LIST-1): the estate's sentence first; the platform's words behind "The exact words", open where the sentence sends the reader to them
+                behind = h("details", h("summary", "The exact words"), h("p", reason), attrs={"open": True} if "exact words" in i["founderSaid"] else {})
+                reason = h("div", h("p", i["founderSaid"]), behind)
             rows.append(h("tr", h("th", i.get("payeeName"), pill("One-off" if i.get("isOneOff") else "Approved payee"), "%s…%s" % (i["address"][:6], i["address"][-4:])),
                           # Runs.tsx formatAssetQuantity: the amount alone, its asset in the column beside it
                           h("td", format_asset(i["amountMinor"], "", ASSET_DECIMALS.get(str(i.get("asset")), 6)).strip()), h("td", i.get("asset")), h("td", chain),

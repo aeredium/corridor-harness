@@ -709,8 +709,11 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertEqual(outcomes(leg)["R1"], E.PASS, line_of(leg, "R1"))
         self.assertEqual(s.estate.keys_made[0]["called"], "AERWallet")
 
-    def test_an_invitation_page_that_offers_no_name_at_all_is_a_finding(self) -> None:
-        """As the first walk met it on 27 December 2026: an invitation made before its company was written in AER 360, whose page then knew no name."""
+    def test_an_invitation_page_that_names_no_company_is_never_pressed_and_its_link_is_not_spent(self) -> None:
+        """
+        As the first walk met it on 27 December 2026: an invitation made before its company was written in AER 360, whose page then knew no name. AER 360
+        asks the platform for it since; a page that names none cannot be held to this run's estate, so its button is not pressed (Spec HRW-7).
+        """
         estate = W.ScreensEstate()
         answered = estate.invite_options
 
@@ -720,8 +723,11 @@ class TheNamesOfTheKeys(unittest.TestCase):
 
         with mock.patch.object(estate, "invite_options", nameless):
             leg = Setting(estate=estate).walk()
-        self.assertIn("the invitation page offers another name than the company's", probes(leg, "R1"))
-        self.assertEqual(outcomes(leg)["R1"], E.PASS, line_of(leg, "R1"))
+        self.assertEqual(outcomes(leg)["R1"], E.FAIL)
+        self.assertIn("the invitation page names no company", line_of(leg, "R1"))
+        self.assertIn("nothing was pressed", line_of(leg, "R1"))
+        self.assertFalse(any(x.route == "POST /v1/auth/invite/verify" for x in leg.exchanges))
+        self.assertEqual(estate.keys_made, [])
 
     def test_an_invitation_page_that_names_another_estate_is_never_pressed_and_its_link_is_not_spent(self) -> None:
         estate = W.ScreensEstate()
@@ -754,15 +760,61 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertEqual(asked[0], ())  # a browser that has opened no company asks for any passkey of the site
         self.assertEqual(asked[1], (s.estate.keys_made[0]["passkey"],))  # and one that has opened it asks for the passkey that did, alone
 
-    def test_a_companys_button_that_opens_it_under_another_sign_in_is_a_finding(self) -> None:
-        leg = self.opened_again_with(credentialId="00000000-0000-4000-8000-00000000beef")
+    def test_a_companys_button_that_opens_it_under_another_sign_in_is_a_finding_and_that_sign_in_is_not_kept(self) -> None:
+        kept: List[Tuple[Any, Any]] = []
+        with self.what_is_kept(kept):
+            leg = self.opened_again_with(credentialId="00000000-0000-4000-8000-00000000beef")
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn("the company's button opened it under another sign-in", probes(leg, "R2"))
+        self.assertTrue(kept)
+        self.assertNotIn("00000000-0000-4000-8000-00000000beef", [sign_in for sign_in, _ in kept])
+
+    def test_two_sign_ins_that_neither_answer_names_are_not_taken_for_one(self) -> None:
+        estate = W.ScreensEstate()
+        real = estate.login_verify
+
+        def unnamed(body: Any, set_cookie: Any) -> Any:
+            status, session = real(body, set_cookie)
+            return status, dict(session, credentialId=None)
+
+        with mock.patch.object(estate, "login_verify", unnamed):
+            leg = Setting(estate=estate).walk()
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
         self.assertIn("the company's button opened it under another sign-in", probes(leg, "R2"))
 
-    def test_a_companys_button_that_opens_another_company_stops_the_run(self) -> None:
-        leg = self.opened_again_with(company="Rehearsal House")
+    def test_a_companys_button_that_opens_another_company_stops_the_run_and_nothing_of_it_is_kept(self) -> None:
+        kept: List[Tuple[Any, Any]] = []
+        with self.what_is_kept(kept):
+            leg = self.opened_again_with(company="Rehearsal House")
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
         self.assertIn(R.NOT_PINNED_ESTATE % ("Rehearsal House", ", ".join(T.HARNESS_ESTATE_NAMES)), line_of(leg, "R2"))
+        self.assertTrue(kept)
+        self.assertNotIn("Rehearsal House", [company for _, company in kept])
+
+    @staticmethod
+    def what_is_kept(into: List[Tuple[Any, Any]]) -> Any:
+        """Every credential the leg writes to its folder, by the sign-in and the company it is written under."""
+        real = R.PK.write_private
+
+        def listening(path: str, record: Any) -> Any:
+            if isinstance(record, dict) and "estateCredentialId" in record:
+                into.append((record["estateCredentialId"], (record.get("workspace") or {}).get("name")))
+            return real(path, record)
+
+        return mock.patch.object(R.PK, "write_private", listening)
+
+    def test_a_company_whose_name_only_begins_as_this_ones_is_not_taken_for_it(self) -> None:
+        """"Harness Holdings Two" begins as "Harness Holdings" does: the name is held whole, up to who signs in."""
+        kept = SC.remember_company
+
+        def another(app: Any, session: Dict[str, Any], passkey: str) -> None:
+            kept(app, session, passkey)
+            app.page.context.companies = [dict(c, company=c["company"] + " Two") for c in app.page.context.companies]
+
+        with mock.patch.object(SC, "remember_company", another):
+            leg = Setting().walk()
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
 
     def opened_again_with(self, company: Optional[str] = None, credentialId: Optional[str] = None) -> Any:
         """A walk in which the second sign-in, the one by the company's own button, is answered with another company or another credential."""
@@ -1531,10 +1583,12 @@ class TheDocuments(unittest.TestCase):
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
         t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+        hrw7 = "## Spec HRW-7 — The browser leg reads a payment as paid, and holds a page before it presses (28 December 2026)"
         hrw6 = "## Spec HRW-6 — The browser leg knows a passkey by its company's name (27 December 2026)"
         hrw5 = "## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)"
         hrw3 = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
-        self.assertEqual(text.index("## "), text.index(hrw6), "the newest entry first: Spec HRW-6's since 27 December 2026, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertEqual(text.index("## "), text.index(hrw7), "the newest entry first: Spec HRW-7's since 28 December 2026, then HRW-6's, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertLess(text.index(hrw7), text.index(hrw6))
         self.assertLess(text.index(hrw6), text.index(hrw5))
         self.assertLess(text.index(hrw5), text.index(hrw3))
         self.assertLess(text.index(hrw3), text.index(t38))
@@ -1663,7 +1717,7 @@ class TheSolanaRoad(unittest.TestCase):
         for words in ("the estate's limit for one transaction is US$2 (perTransactionLimitUsdCents, from its own row)", "the book's SOL amount: 0.002 SOL (HH-S001, the owner's figure)",
                       "the payee: this run's %s on solana" % A.SOLANA_PAYEE_NAME, "before: wallet 3 holds 0.05 SOL",
                       "the estate values the payment at US$0.20; with the book's US$0.80 on arbitrum that is US$1.00 of the one-dollar total (Spec T24); one transaction may come to US$2.00",
-                      "1 of 1 payment(s) landed (%s)" % run["hashes"][0], "Payment 1 is being signed", "Payment 1 landed: %s" % run["hashes"][0], "the payee wallet 0 SOL → 0.002 SOL"):
+                      "1 of 1 payment(s) landed (%s)" % run["hashes"][0], "Payment 1 is being signed", "Payment 1 was paid: %s" % run["hashes"][0], "the payee wallet 0 SOL → 0.002 SOL"):
             self.assertIn(words, line, words)
         self.assertEqual(self.leg.facts["submitted_cents"], 100, "eighty cents of USDC and twenty of SOL at the estate's valuation: the literal bound met exactly")
         self.assertTrue(any(w == "the run's Trail card" for w, _ in self.leg.next_steps["R7s-1"]))
