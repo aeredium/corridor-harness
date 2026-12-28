@@ -365,8 +365,8 @@ class TheBrowserLegOnTodaysPages(unittest.TestCase):
         self.assertIn("the Onboarding room and the store disagree on the charter", RW.probes(again, "R3"))
         self.assertEqual(RW.exchanges_at(again, "R3", "POST /v1/onboarding/interviews"), [], "a charter that stands is never answered again by this leg")
 
-    def test_the_plain_sentence_a_refused_payment_carries_is_quoted_from_the_page(self):
-        said = "Your charter does not name this network. Nothing was sent."
+    def refused_with(self, said):
+        """The findings of a walk in which every payment is refused by the platform, and the estate says `said` of each."""
 
         class Refuses(RW.SigningRefusingEstate):
             def dispatch(self, method, path, headers, body, set_cookie):
@@ -374,11 +374,44 @@ class TheBrowserLegOnTodaysPages(unittest.TestCase):
                 for i in ((answer.get("set") or {}).get("instructions") or []) if isinstance(answer, dict) and isinstance(answer.get("set"), dict) else []:
                     if i.get("failureReason"):
                         i["founderSaid"] = said
-                        i["failureReason"] = "%s %s" % (i["failureReason"].replace(" " + said, ""), said)  # the page renders the two together, the estate's after the platform's
                 return status, answer
 
         leg = RW.Setting(estate=Refuses()).walk()
-        self.assertTrue(any("beside it, the estate's plain sentence %r" % said in f.said for f in leg.findings), [f.said for f in leg.findings][:2])
+        return [f for f in leg.findings if f.probe.endswith("was not landed")]
+
+    def test_the_plain_sentence_a_refused_payment_carries_is_quoted_from_the_page(self):
+        """Spec AER360-LIST-1: the estate's sentence stands first on the run's page, and the platform's words are one press behind it."""
+        said = "Your charter does not name this network. Nothing was sent."
+        findings = self.refused_with(said)
+        self.assertTrue(findings)
+        for f in findings:
+            self.assertIn("beside it, the estate's plain sentence %r" % said, f.said)
+            self.assertIn(said, f.page)                                              # the payment's own row, though the platform's words are not in it
+            self.assertIn("The exact words", f.page)
+            self.assertNotIn(RW.SigningRefusingEstate.SAID, f.page)                   # not on the page before they are asked for
+            self.assertIn(RW.SigningRefusingEstate.SAID, f.store)                    # and never lost from the record
+
+    def test_where_the_estates_sentence_sends_the_founder_to_the_exact_words_they_stand_open_beside_it(self):
+        said = "The signing platform refused this payment. Send us its exact words and we will tell you what to do."
+        findings = self.refused_with(said)
+        self.assertTrue(findings)
+        for f in findings:
+            self.assertIn("%s The exact words %s" % (said, RW.SigningRefusingEstate.SAID), f.page)
+
+
+class TheEstatesOwnSentences(unittest.TestCase):
+    """One sentence of the estate's, held in two places here, is one sentence (Spec HRW-7)."""
+
+    def test_a_sentence_the_manual_carries_is_the_one_the_table_holds(self):
+        """The manual's passage is held against the estate's own chapter by aer360_out_of_date.py; the table's words are held to the passage here."""
+        held = []
+        for items in S.MANUAL_WORDS.values():
+            for item in items:
+                code = item["quote"][1:].split("”", 1)[0] if item["quote"].startswith("“") else None
+                if code in T.SOLANA_FOUNDER_SENTENCES:
+                    held.append(code)
+                    self.assertEqual(item["quote"], "“%s”: %s" % (code, T.SOLANA_FOUNDER_SENTENCES[code]))
+        self.assertIn(T.SOLANA_ROAD_CLOSED, held)
 
 
 class ThePaperEstate:

@@ -684,14 +684,15 @@ SOLANA_REFUSAL_SENTENCES = {
     SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up. Nothing left the wallet; the platform’s signed top-up stands unbroadcast, and a new run asks it again.",
     SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up passed its last valid block height without landing on the Solana network, so this attempt is over. Nothing left the wallet; the retry broadcasts the platform’s same signed bytes again.",
 }
-# The founder's sentence beside each (explain.ts FOUNDER_SENTENCES, the Solana road's block; SEND_US is explain.ts's own closing line).
-SEND_US = "Send the words above to us and we will tell you what to do."
+# The founder's sentence beside each (explain.ts FOUNDER_SENTENCES, the Solana road's block; SEND_US is explain.ts's own closing line). They said "the
+# words above" until Spec AER360-LIST-1, which puts these first and the refusal's own words behind them.
+SEND_US = "Send us the exact words and we will tell you what to do."
 SOLANA_FOUNDER_SENTENCES = {
     WALLET_CURVE_MISMATCH: "This wallet’s key is not of the curve this payment’s network runs on — a wallet pays only on the network its key’s curve belongs to, and nothing was sent. Make the payment again from a wallet of that network.",
     SOLANA_TOKEN_ACCOUNT_ABSENT: "This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The payee must receive USDC once before it can be paid here.",
     SOLANA_SOURCES_DISAGREE: "The estate’s two Solana endpoints did not answer alike, so the Solana road is stopped. Nothing was read and nothing was sent, and the operations desk has been told.",
     SOLANA_ROAD_CLOSED: "The Solana road is closed on this deployment, so nothing was read and nothing was sent. " + SEND_US,
-    SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up; its own final word is above. Nothing left the wallet, and the top-up is never paid for twice — make the run again and the platform answers the same signed top-up.",
+    SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up; the exact words end with its own final one. Nothing left the wallet, and the top-up is never paid for twice — make the run again and the platform answers the same signed top-up.",
     SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up outlived its moment on the network without landing, so nothing left the wallet. Make the run again: the platform answers the same signed top-up under the payment’s own id, and the estate sends it again.",
 }
 # The curve belt's cause (payoutsets.ts assertCurveForChain), carried in the refusal's detail beside chain, curve and required.

@@ -1524,8 +1524,11 @@ class RealWorld:
         company = str((options.json or {}).get("company") or "") if options and isinstance(options.json, dict) else ""
         self.step("page", v.name, "the invitation page before the key: the name it will carry is %s" % json.dumps(kept, ensure_ascii=False), page=" | ".join(
             [v.heading()] + v.texts("status") + v.refusals()))
+        if not company:  # an invitation answers its company's name before it is asked for a key: one that names none cannot be held to this run's estate
+            raise StationStop("the invitation page names no company (the estate answered %s, and the field for the key's name holds %r), so the guard cannot be held "
+                              "before the link is spent; nothing was pressed" % (options.sentence() if options else "nothing", kept))
         self.adopt_estate(company, "the invitation page, before the link is spent")
-        if kept != company or not kept:
+        if kept != company:
             self.finding("the invitation page offers another name than the company's", "the field holds %r and the estate answered %r" % (kept, company), SCREEN, expected="the company's name")
         v.press(S.ENROLMENT_CREATE_ACTION, answer=("POST", r"^/v1/auth/invite/verify$"), why="the page's one button")
         v.must_appear(done, "the invitation page's completing heading (one of %s)" % "; ".join(S.ENROLMENT_DONE_HEADINGS))
@@ -1666,7 +1669,7 @@ class RealWorld:
         offered = [" ".join(t.split()) for t in listed.first.get_by_role("button").all_inner_texts()]
         self.step("page", v.name, "the sign-in page of a browser that has opened one company", page=" | ".join([v.heading()] + offered))
         failures = 0
-        wanted = S.sign_in_company(company)
+        wanted = S.sign_in_company(company, v.name)
         if len(offered) != 1 or not wanted.search(offered[0]):
             failures += 1
             self.finding("the sign-in page does not offer the company by its name, once", "it offers %s" % json.dumps(offered, ensure_ascii=False), SCREEN, expected="%s, once" % company)
@@ -1674,14 +1677,19 @@ class RealWorld:
         if verified is None or not verified.ok or not isinstance(verified.json, dict):
             raise StationStop("%s pressed %s on the sign-in page and the estate answered %s; the page says %s" % (
                 v.name, company, verified.sentence() if verified else "nothing", json.dumps(" | ".join(v.refusals()) or "nothing more", ensure_ascii=False)))
-        v.session = verified.json
-        self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
+        # HELD BEFORE ANYTHING OF IT IS KEPT: the company the session names, then the sign-in it is of. Another's session is never written over the stored one.
+        opened = verified.json.get("workspace") if isinstance(verified.json.get("workspace"), dict) else {}
+        v.hold_to_the_estate(str(opened.get("name") or ""))  # another company than this run's stops it here
+        if before and verified.json.get("credentialId") == before:  # a sign-in that neither side names is not the same one
+            v.session = verified.json
+            self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
+        else:
+            failures += 1
+            self.finding("the company's button opened it under another sign-in", "it opened %s under %s, and nothing of that sign-in was kept" % (
+                company, last4(verified.json.get("credentialId"))), SCREEN, expected=last4(before))
         if not v.appears(v.page.get_by_role("navigation", name=S.SIDEBAR_NAME)):
             raise StationStop("%s opened %s by its name and the shell did not appear on %s" % (v.name, company, v.where()))
-        v.guard()  # another company than this run's stops it here
-        if verified.json.get("credentialId") != before:
-            failures += 1
-            self.finding("the company's button opened it under another sign-in", "it opened %s under %s" % (company, last4(verified.json.get("credentialId"))), SCREEN, expected=last4(before))
+        v.guard()  # and the page, which names it again
         return failures
 
     # ======================================================================================================================
@@ -3123,9 +3131,11 @@ class RealWorld:
                 continue
             failures += 1
             reason = str(i.get("failureReason") or "")
-            shown = next((w for w in page_words if (i.get("invoiceRef") or "") in w or (reason and reason[:40] in w)), "")
-            # the estate's own sentence beside the platform's words: the one this payment carries (`founderSaid`), or the oldest of them, where the page says it
-            plain = next((s for s in [str(i.get("founderSaid") or "")] + list(S.ESTATE_PLAIN_SENTENCES) if s and s in " | ".join(page_words)), None)
+            told = str(i.get("founderSaid") or "")
+            # its row, found by the platform's words, or by the estate's own where those stand behind a press (Runs.tsx, "The exact words")
+            shown = next((w for w in page_words if (i.get("invoiceRef") or "") in w or (reason and reason[:40] in w) or (told and told in w)), "")
+            # the estate's own sentence for the refusal: the one this payment carries (`founderSaid`), or the oldest of them, where the page says it
+            plain = next((s for s in [told] + list(S.ESTATE_PLAIN_SENTENCES) if s and s in " | ".join(page_words)), None)
             self.finding("%s: %s %s was not landed" % (station, i.get("invoiceRef"), i.get("status")), "the run's page says %s%s; the store holds %s" % (
                 json.dumps(shown or " | ".join(page_words), ensure_ascii=False), (" and, beside it, the estate's plain sentence %r" % plain) if plain else "",
                 json.dumps({k: i.get(k) for k in ("status", "failureReason", "txHash")}, ensure_ascii=False)),
@@ -3756,7 +3766,7 @@ class RealWorld:
                                  payee_before: Optional[Dict[str, Any]], lamports: int) -> Tuple[int, List[str]]:
         """
         Spec T29 §3.3's proofs, read as a founder reads them and as the store holds them: the run settled and the payment landed on its page; the hash a base58
-        signature of 64 bytes; the Trail card saying Payment 1 is being signed and Payment 1 landed with the signature (Runs.tsx), and the store's
+        signature of 64 bytes; the Trail card saying Payment 1 is being signed and Payment 1 was paid with the signature (Runs.tsx), and the store's
         trail carrying instruction.signing and instruction.confirmed with the signature as its words; the payee wallet's SOL risen by exactly the amount on the
         Consolidation page. A refusal travels in the estate's words; the cluster's "denied" with no rule named is filed under the Group 100 findings (§0a.5).
         """
@@ -3799,14 +3809,14 @@ class RealWorld:
         actions = [str(r.get("action")) for r in trail]
         if landed:
             signing_words = "Payment 1 %s" % S.TRAIL_WORDS[T.INSTRUCTION_SIGNING]
-            landed_words = "Payment 1 %s" % S.TRAIL_WORDS[T.INSTRUCTION_CONFIRMED]
+            paid_words = "Payment 1 %s" % S.TRAIL_WORDS[T.INSTRUCTION_CONFIRMED]
             if not trail_card.count():
                 missing.append("the run's page carries no %r card" % S.TRAIL_CARD)
             else:
                 if not any(signing_words in t for t in items):
                     missing.append("the trail on the page says no %r" % signing_words)
-                if not any(landed_words in t and signature in t for t in items):
-                    missing.append("the trail on the page says no %r with the signature" % landed_words)
+                if not any(paid_words in t and signature in t for t in items):
+                    missing.append("the trail on the page says no %r with the signature" % paid_words)
             if T.INSTRUCTION_SIGNING not in actions:
                 missing.append("no %s row in the run's trail as the store holds it" % T.INSTRUCTION_SIGNING)
             confirmed = next((r for r in trail if r.get("action") == T.INSTRUCTION_CONFIRMED), None)

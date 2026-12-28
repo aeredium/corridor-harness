@@ -454,6 +454,7 @@ class ChangelogTest(unittest.TestCase):
 
     T37_TITLE = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
 
+    HRW7_TITLE = "## Spec HRW-7 — The browser leg reads a payment as paid, and holds a page before it presses (28 December 2026)"
     HRW6_TITLE = "## Spec HRW-6 — The browser leg knows a passkey by its company's name (27 December 2026)"
     HRW5_TITLE = "## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)"
     HRW3_TITLE = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
@@ -489,8 +490,10 @@ class ChangelogTest(unittest.TestCase):
         # Spec T38's entry (the estate harness walks the estate of 20 December 2026, whole) is the newest from 20 to 26 December 2026, and Spec T37's stands
         # directly after it; Spec HRW-3's (both legs brought up to date) is the newest from 26 December 2026, and Spec T38's stands directly after it;
         # Spec HRW-5's (both legs know the new look and its seven corrections) came on 27 December 2026, and Spec HRW-3's stands directly after it; Spec
-        # HRW-6's (a passkey by its company's name) is the newest since the same day, and Spec HRW-5's stands directly after it
-        self.assertEqual(text.index("## "), text.index(self.HRW6_TITLE), "the newest entry first")
+        # HRW-6's (a passkey by its company's name) came the same day, and Spec HRW-5's stands directly after it; Spec HRW-7's (a payment is said to be
+        # paid) is the newest since 28 December 2026, and Spec HRW-6's stands directly after it
+        self.assertEqual(text.index("## "), text.index(self.HRW7_TITLE), "the newest entry first")
+        self.assertNotIn("\n## ", text.split(self.HRW7_TITLE, 1)[1].split(self.HRW6_TITLE, 1)[0], "no entry stands between Spec HRW-7's and Spec HRW-6's")
         self.assertNotIn("\n## ", text.split(self.HRW6_TITLE, 1)[1].split(self.HRW5_TITLE, 1)[0], "no entry stands between Spec HRW-6's and Spec HRW-5's")
         self.assertNotIn("\n## ", text.split(self.HRW5_TITLE, 1)[1].split(self.HRW3_TITLE, 1)[0], "no entry stands between Spec HRW-5's and Spec HRW-3's")
         self.assertNotIn("\n## ", text.split(self.HRW3_TITLE, 1)[1].split(self.T38_TITLE, 1)[0], "no entry stands between Spec HRW-3's and Spec T38's")

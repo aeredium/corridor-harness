@@ -99,9 +99,13 @@ class El:
         self._name = name
 
     def text(self) -> str:
-        """The element's text, visually hidden words included (as innerText and an accessible name include them)."""
+        """
+        The element's text, visually hidden words included (as innerText and an accessible name include them). What stands behind a press that was not
+        pressed is not on the page: of a `<details>` that is not open, a browser gives the summary and nothing else.
+        """
         parts: List[str] = []
-        for c in self.children:
+        shown = [c for c in self.children if isinstance(c, El) and c.tag == "summary"] if self.tag == "details" and not self.attrs.get("open") else self.children
+        for c in shown:
             parts.append(c.text() if isinstance(c, El) else str(c))
         return " ".join(" ".join(parts).split())
 
