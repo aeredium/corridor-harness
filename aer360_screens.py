@@ -47,7 +47,7 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # Three pages as Specs AER360-PAYEE-NET-1 and AER360-TOLD-1 leave them, walked twice over one company before they shipped (Spec HRW-9), on 30 December 2026:
 # Onboarding, PayeeRegistry and PaymentEntry, the last id of each.
 WALKED_PAGES = {
-    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4"),
+    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4", "4f47c0c0ca82bdd3b3c4d037c43bcaf68cf4a340"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
     "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e", "be728299196381128aa8d50f801a9c7516feb569"),
@@ -59,7 +59,7 @@ WALKED_PAGES = {
     "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e", "98b8a7f65e98448a4a7d6c977e4821023d404ae3"),
     "screens/PayeeRegistry.tsx": ("e99cd1f1809341e3b4145656064ec2f390ab157f", "b3faf166595a1358663cece51f6e1732f6c1c5cf"),
     "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5", "834d9cb4d81f7253c0d8f2b941d4c5cc710f4a02"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
-    "screens/People.tsx": "a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1",
+    "screens/People.tsx": ("a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1", "935f398fb1506e45d4ff377d478838618cc7f143"),
     "screens/Runs.tsx": "550201b60628f8aaf83f2ba82a83612b0e81de30",
     "screens/SignIn.tsx": ("b3e8ad07fd501211dd819b2707ace885a63c1392", "5bd85bb8f7c2e255cdec7706d0c6cd4e44f8702a"),
     "screens/WalletPrincipal.tsx": ("755bd45f9c92b5d1d849c9d13b5c4aa022010d2b", "43ccf2692bb7e1be550d28237ed5babf4f8b9935"),
@@ -302,6 +302,7 @@ ADD_PAYEE = "Add payee"                            # web/screens/PayeeRegistry.t
 PAYEES_CARD = "Payees — who you pay"               # web/screens/PayeeRegistry.tsx
 SEND_FOR_APPROVAL = "Send for approval"            # web/screens/PayeeRegistry.tsx — the same name on every row: scoped by the row
 APPROVE = "Approve"                                # web/screens/PayeeRegistry.tsx — likewise
+PAYEE_BADGES = ("Approved payee", "One-off")        # web/components/ui.tsx, PayeeBadge — what stands beside a payee's name wherever a payment is listed
 # An approved address is said "Approved" (Spec AER360-SEVEN-1); it was "Whitelisted" until then, in a row whose badge says "Approved payee", so the one word finds
 # the row of either page (Spec HRW-5).
 STATUS_WORDS = {"proposed": "Proposed", "pending_promotion": "Pending promotion", "whitelisted": "Approved",
@@ -420,8 +421,9 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
     "R2": [{"source": LIBRARY + "11-claude-at-your-side.md; the same in v8, ch. 11 Claude at your side",
             "quote": "(The \"Sign in\" page is only for someone who already has a passkey; it cannot make one.)",
             "control": None, "words": SIGN_IN_HEADING, "check": "said", "walked": ("POST", r"^/v1/auth/login/verify$")}],
-    "R3": [{"source": LIBRARY + "04-setting-your-companys-rules-the-policy-interview.md; the same in v8, ch. 4 (a screenshot's caption)",
-            "quote": "One question per page. Next commits; leaving resumes here.", "control": "Next", "check": "pressed",
+    "R3": [{"source": LIBRARY + "04-setting-your-companys-rules-the-policy-interview.md, since its edition 0.51 (before it a picture's caption: \"One question per "
+                                "page. Next commits; leaving resumes here.\")",
+            "quote": "There is one question on each page, and Next commits your answer.", "control": "Next", "check": "pressed",
             "walked": ("POST", r"^/v1/onboarding/interviews/[^/]+/answers$")},
            {"source": LIBRARY + "17-references.md (Spec AER360-115; not in v8, which has no C2 and calls a written zero a wall)",
             "quote": "Where a zero is written at C2 or C3: " + CEILING_ZERO_REFUSED, "control": None, "words": CEILING_ZERO_REFUSED, "check": "said",
