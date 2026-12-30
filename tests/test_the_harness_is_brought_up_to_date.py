@@ -437,7 +437,13 @@ class ThePaperEstate:
             rows.append("    questionId: '%s', part: 'A part', kind: '%s',%s" % (q.id, q.kind, " required: true," if q.required else ""))
         add(O.CATALOG, "export const CATALOG_VERSION = %d;\n%s" % (A.CATALOG_VERSION_ANSWERED, "\n".join(rows)))
         with io.open(os.path.join(ROOT, T.DECEMBER_ESTATE_REFERENCE, "packages", "shared", "src", "refusals.ts"), "r", encoding="utf-8") as handle:
-            add(O.REFUSALS, handle.read())
+            recorded = handle.read()
+        for code, words in T.REFUSALS_WORDED_SINCE.items(): # the record is of an earlier day, and this estate says each sentence as the harness was taught it
+            before = T.refusal_sentence(code, root=ROOT)
+            if recorded.count(before) != 1:
+                raise AssertionError("%s stands %d times in the record of the refusals" % (code, recorded.count(before)))
+            recorded = recorded.replace(before, words)
+        add(O.REFUSALS, recorded)
         with io.open(AC.actions_path(), "r", encoding="utf-8") as handle:
             add(O.ACTIONS, handle.read())
         for items in S.MANUAL_WORDS.values():

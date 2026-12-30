@@ -32,7 +32,7 @@ from tests.test_aer360_double import EstateDouble, OWNER_WALLET_FOR_TESTS, VENUE
 UNISWAP_ARBITRUM_DEPLOYMENTS = "https://developers.uniswap.org/docs/protocols/v3/deployments/v3-arbitrum-deployments"
 SWAPROUTER02_ON_ARBITRUM_ONE = "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
 # The payee door's sentence for the probe on the payments' chain (packages/shared/src/refusals.ts, payeeIsVenueContractSentence), word for word.
-VENUE_SENTENCE_ON_ARBITRUM = "This address is the contract of Uniswap v3 on arbitrum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
+VENUE_SENTENCE_ON_ARBITRUM = "This address is the contract of Uniswap v3 on Arbitrum One. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
 # SPEC.md §4's sentence, for the offer of 21 September.
 NOT_LIVE = "Spec 106 is not live: C9 offers ['Ethereum', 'Solana', 'Bitcoin']; nothing amended"
 NORTHWIND = T.address("NORTHWIND_ETHEREUM")  # the derived bytes: on a real chain never a payee's address (Spec T24), kept as the proof that the table did not move

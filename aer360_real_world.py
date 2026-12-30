@@ -263,6 +263,10 @@ SOLANA_SLIP_SENT = ("the page sent a founder's slip to the estate instead of ref
                     "shared/payeeaddress.ts); the estate answered %s")
 
 
+# WHAT A STOP BEFORE THE KEY LEAVES BEHIND: the one-time link was not spent, so whoever holds it may still use it (the security reading of pull request 42, finding 4).
+THE_LINK_STANDS = "The invitation was not used and stands until it expires: use its link, or withdraw it"
+
+
 class HarnessFault(E.HarnessError):
     """The harness's own failure — a control not found in time, a timeout, Playwright missing: never the estate's (Spec HRW-1 §6)."""
 
@@ -820,6 +824,20 @@ class Visitor:
         """A card of the page by its title (ui.tsx Card: a section.card whose head is an h2 of that title)."""
         return self.page.locator(S.CSS_CARD).filter(has=self.page.get_by_role("heading", name=title, exact=True))
 
+    def opened(self, opener: str) -> Any:
+        """
+        The form a page opens in its place (web/components/InPlace.tsx, Spec AER360-ELEVEN-1), by the button that asks for it: the group of the button's
+        own name. Open already, it is used as it stands, since a press would fold it. A page opens it by itself where its list is empty, which it knows
+        once it has read the list: a press that met that moment folded it, and is made again.
+        """
+        self.must_appear(self.control(opener), "button %r" % opener)
+        form = self.control(opener, role="group")
+        for _ in range(2):
+            if self.appears(form, 1.0):
+                return form
+            self.press(opener, why="its form opens in its place")
+        return self.must_appear(form, "form beneath %r" % opener)
+
     def text_of(self, locator: Any) -> str:
         try:
             return " ".join(locator.first.inner_text().split()) if locator.count() else ""
@@ -885,6 +903,20 @@ class Visitor:
 # ---------------------------------------------------------------------------
 # The runner.
 # ---------------------------------------------------------------------------
+def the_row_of(rows: Sequence[str], reference: str, reason: str = "", told: str = "") -> str:
+    """
+    A payment's own row of a run's page, as a person finds it: by the payment's reference, whole ("INV-1" is not "INV-10"). Where no row carries it, by the
+    platform's words, or by the estate's own sentence where those stand behind a press (Runs.tsx, "The exact words"): two payments refused for one cause are
+    refused in one sentence, so that names a row only where nothing else does (the security reading of pull request 42, finding 3).
+    """
+    by_reference = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(reference)) if reference else None
+    for found in (lambda w: bool(by_reference and by_reference.search(w)), lambda w: bool(reason) and reason[:40] in w, lambda w: bool(told) and told in w):
+        row = next((w for w in rows if found(w)), None)
+        if row is not None:
+            return row
+    return ""
+
+
 class RealWorld:
     """The browser leg: the stations R1 to R9, in a founder's shoes, on the harness's own estate."""
 
@@ -1526,8 +1558,11 @@ class RealWorld:
             [v.heading()] + v.texts("status") + v.refusals()))
         if not company:  # an invitation answers its company's name before it is asked for a key: one that names none cannot be held to this run's estate
             raise StationStop("the invitation page names no company (the estate answered %s, and the field for the key's name holds %r), so the guard cannot be held "
-                              "before the link is spent; nothing was pressed" % (options.sentence() if options else "nothing", kept))
-        self.adopt_estate(company, "the invitation page, before the link is spent")
+                              "before the link is spent; nothing was pressed. %s" % (options.sentence() if options else "nothing", kept, THE_LINK_STANDS))
+        try:
+            self.adopt_estate(company, "the invitation page, before the link is spent")
+        except RunStop as stop:  # another estate's page: its link is not spent either, and stands
+            raise RunStop("%s %s" % (stop.sentence, THE_LINK_STANDS), stop.station, stop.prerequisite, stop.kind)
         if kept != company:
             self.finding("the invitation page offers another name than the company's", "the field holds %r and the estate answered %r" % (kept, company), SCREEN, expected="the company's name")
         v.press(S.ENROLMENT_CREATE_ACTION, answer=("POST", r"^/v1/auth/invite/verify$"), why="the page's one button")
@@ -1652,15 +1687,16 @@ class RealWorld:
                 last4(stored.get("estateCredentialId")), last4((read.json or {}).get("credentialId") if isinstance(read.json, dict) else None)), SCREEN,
                 store=read.text[:400], expected="the same credential")
         roles = list((read.json or {}).get("roles") or []) if isinstance(read.json, dict) else []
-        failures += self.company_by_its_name(v, str(name or ""))
+        self.company_by_its_name(v, str(name or ""))
         return Outcome("R2", FAIL if failures else PASS, "signed in from a fresh context with the stored credential; the page names %s first; it lands on %s; roles %s%s; "
                        "signed out, and opened again from the sign-in page by the company's name" % (
             name, json.dumps(landing, ensure_ascii=False), ", ".join(roles) or "none", ("; the page says %s" % json.dumps(" | ".join(arrival), ensure_ascii=False)) if arrival else ""))
 
-    def company_by_its_name(self, v: Visitor, company: str) -> int:
+    def company_by_its_name(self, v: Visitor, company: str) -> None:
         """
         Signed out, the sign-in page offers the company this browser has opened by its name (Spec AER360-PASSKEY-1), and one press opens it again, with the
-        passkey that opened it and no other. Answers the failures found: a list that is not the one company, or another credential's session.
+        passkey that opened it and no other. A list that is not the one company, an answer that names no company and another credential's session each stop
+        the station, and the browser is closed with it: no later station goes on signed out, or in a session nobody vouched for.
         """
         before = (v.session or {}).get("credentialId")
         v.press(S.SIGN_OUT, answer=("POST", r"^/v1/auth/logout$"), why="to come back by the company's name")
@@ -1668,29 +1704,31 @@ class RealWorld:
         v.must_appear(listed, "the companies this browser has opened, on the sign-in page")
         offered = [" ".join(t.split()) for t in listed.first.get_by_role("button").all_inner_texts()]
         self.step("page", v.name, "the sign-in page of a browser that has opened one company", page=" | ".join([v.heading()] + offered))
-        failures = 0
         wanted = S.sign_in_company(company, v.name)
         if len(offered) != 1 or not wanted.search(offered[0]):
-            failures += 1
-            self.finding("the sign-in page does not offer the company by its name, once", "it offers %s" % json.dumps(offered, ensure_ascii=False), SCREEN, expected="%s, once" % company)
+            v.close()
+            raise StationStop("the sign-in page does not offer the company by its name, once: it offers %s, where %s was expected, once; nothing was pressed" % (
+                json.dumps(offered, ensure_ascii=False), company))
         verified = v.press(wanted, answer=("POST", r"^/v1/auth/login/verify$"), why="the company, by its name")
         if verified is None or not verified.ok or not isinstance(verified.json, dict):
             raise StationStop("%s pressed %s on the sign-in page and the estate answered %s; the page says %s" % (
                 v.name, company, verified.sentence() if verified else "nothing", json.dumps(" | ".join(v.refusals()) or "nothing more", ensure_ascii=False)))
         # HELD BEFORE ANYTHING OF IT IS KEPT: the company the session names, then the sign-in it is of. Another's session is never written over the stored one.
         opened = verified.json.get("workspace") if isinstance(verified.json.get("workspace"), dict) else {}
-        v.hold_to_the_estate(str(opened.get("name") or ""))  # another company than this run's stops it here
-        if before and verified.json.get("credentialId") == before:  # a sign-in that neither side names is not the same one
-            v.session = verified.json
-            self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
-        else:
-            failures += 1
-            self.finding("the company's button opened it under another sign-in", "it opened %s under %s, and nothing of that sign-in was kept" % (
-                company, last4(verified.json.get("credentialId"))), SCREEN, expected=last4(before))
+        named = str(opened.get("name") or "").strip()
+        if not named:
+            v.close()
+            raise StationStop("the company's button opened a session that names no company, so it cannot be held to %s; nothing of it was kept" % company)
+        v.hold_to_the_estate(named)  # another company than this run's stops it here
+        if not before or verified.json.get("credentialId") != before:  # a sign-in that neither side names is not the same one
+            v.close()
+            raise StationStop("the company's button opened it under another sign-in: it opened %s under %s, where %s was expected; nothing of that sign-in was kept" % (
+                company, last4(verified.json.get("credentialId")), last4(before)))
+        v.session = verified.json
+        self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
         if not v.appears(v.page.get_by_role("navigation", name=S.SIDEBAR_NAME)):
             raise StationStop("%s opened %s by its name and the shell did not appear on %s" % (v.name, company, v.where()))
         v.guard()  # and the page, which names it again
-        return failures
 
     # ======================================================================================================================
     # R3 — The Policy Interview, through the screens, with the untidy spellings, under catalog version 15.
@@ -2236,7 +2274,7 @@ class RealWorld:
             v.press(S.SEAT_WITHDRAW, within=row, answer=("POST", r"^/v1/invites/[^/]+/revoke$"),
                     why="an earlier run's invitation to %s, whose link this run does not hold" % name)
             self.next_step("the Approver seats panel", " | ".join(v.texts("status", within=v.card(S.APPROVER_SEATS_CARD))))
-        v.press(S.SEAT_INVITE, within=self.seat_row(v, key), why="the seat's own road to an invitation for %s" % name)
+        v.press(S.SEAT_INVITE, within=self.seat_row(v, key), why="the seat's own road to an invitation for %s" % name)  # and it opens the form
         form = v.card(S.INVITE_CARD)
         if not v.value_of(S.INVITE_NAME_LABEL, within=form).strip():
             # the seat names the person by the address C11 was answered with (the compiler's roster is C11's addresses; parseRoster gives no name),
@@ -2258,7 +2296,7 @@ class RealWorld:
             v.press(S.withdraw_from_register_label(name), within=row, why="an earlier run's invitation to %s, whose link this run does not hold" % name)
             v.press(S.confirm_withdraw_label(name), within=self.register_rows(v, key, "pending").first, answer=("POST", r"^/v1/invites/[^/]+/revoke$"),
                     why="the register's second question, answered")
-        form = v.card(S.INVITE_CARD)
+        form = v.opened(S.INVITE_OPENS)
         v.fill(S.INVITE_NAME_LABEL, name, within=form)
         v.fill(S.INVITE_EMAIL_LABEL, self.typed_address(key), within=form)
         return self.mint_from_the_form(v, key, "the form, typed")
@@ -2534,7 +2572,7 @@ class RealWorld:
         Answers the failures it found (an address stored as typed).
         """
         typed = owner + (" " if index == T.REAL_WORLD_TRAILING_SPACE_PAYEE else "")
-        card = v.card(S.ADD_PAYEE_CARD)
+        card = v.opened(S.ADD_PAYEE_OPENS)
         v.fill(S.PAYEE_NAME_LABEL, name, within=card)
         self.choose_the_network(v, card, T.PAYEE_CHAIN)
         v.fill(S.PAYEE_ADDRESS_LABEL, typed, within=card)
@@ -2545,7 +2583,7 @@ class RealWorld:
             words = " | ".join(v.refusals(within=card))
             if typed != owner and words:
                 said.append("the page refused the address typed with a trailing space before anything was sent: %s — retyped as the page asks" % json.dumps(words, ensure_ascii=False))
-                self.next_step("the Add payee card", words)
+                self.next_step("the Add a payee form", words)
                 v.fill(S.PAYEE_ADDRESS_LABEL, owner, within=card)
                 created = v.press(S.ADD_PAYEE, within=card, answer=("POST", r"^/v1/payees$"), answer_optional=True, why="the payee, the address retyped")
             if created is None:
@@ -3132,8 +3170,7 @@ class RealWorld:
             failures += 1
             reason = str(i.get("failureReason") or "")
             told = str(i.get("founderSaid") or "")
-            # its row, found by the platform's words, or by the estate's own where those stand behind a press (Runs.tsx, "The exact words")
-            shown = next((w for w in page_words if (i.get("invoiceRef") or "") in w or (reason and reason[:40] in w) or (told and told in w)), "")
+            shown = the_row_of(page_words, str(i.get("invoiceRef") or ""), reason, told)
             # the estate's own sentence for the refusal: the one this payment carries (`founderSaid`), or the oldest of them, where the page says it
             plain = next((s for s in [told] + list(S.ESTATE_PLAIN_SENTENCES) if s and s in " | ".join(page_words)), None)
             self.finding("%s: %s %s was not landed" % (station, i.get("invoiceRef"), i.get("status")), "the run's page says %s%s; the store holds %s" % (
@@ -3385,7 +3422,7 @@ class RealWorld:
         it trimmed and verbatim. Answers the failures found (an address stored as pasted, or with its case changed).
         """
         typed = address + " "
-        card = v.card(S.ADD_PAYEE_CARD)
+        card = v.opened(S.ADD_PAYEE_OPENS)
         v.fill(S.PAYEE_NAME_LABEL, name, within=card)
         self.choose_the_network(v, card, T.SOLANA_CHAIN)
         v.fill(S.PAYEE_ADDRESS_LABEL, typed, within=card)
@@ -3394,7 +3431,7 @@ class RealWorld:
             words = " | ".join(v.refusals(within=card))
             if words:
                 said.append("the page refused the address pasted with a trailing space before anything was sent: %s — pasted again as the page asks" % json.dumps(words, ensure_ascii=False))
-                self.next_step("the Add payee card", words)
+                self.next_step("the Add a payee form", words)
                 v.fill(S.PAYEE_ADDRESS_LABEL, address, within=card)
                 created = v.press(S.ADD_PAYEE, within=card, answer=("POST", r"^/v1/payees$"), answer_optional=True, why="the payee, the address pasted again")
             if created is None:
@@ -3427,7 +3464,7 @@ class RealWorld:
                  ("a Solana address in an EVM payee's field", T.PAYEE_CHAIN, address)]
         failures = 0
         v.goto(S.PAYEES_ROUTE)
-        card = v.card(S.ADD_PAYEE_CARD)
+        card = v.opened(S.ADD_PAYEE_OPENS)
         for words, chain, slip in slips:
             if chain == T.SOLANA_CHAIN:
                 fault, _ = T.judge_solana_address(slip)
@@ -3441,7 +3478,7 @@ class RealWorld:
             created = v.press(S.ADD_PAYEE, within=card, answer=("POST", r"^/v1/payees$"), answer_optional=True,
                               why="a founder's slip, %s: the page's own judgment should refuse it before anything is sent" % words)
             shown = " | ".join(v.refusals(within=card))
-            self.next_step("the Add payee card", shown)
+            self.next_step("the Add a payee form", shown)
             if created is not None:
                 failures += 1
                 self.finding("R6s: the page did not refuse a Solana slip itself (%s)" % words,
@@ -3783,7 +3820,7 @@ class RealWorld:
                 continue
             failures += 1
             reason = str(i.get("failureReason") or "")
-            shown = next((w for w in page_words if (i.get("invoiceRef") or "") in w or (reason and reason[:40] in w)), "")
+            shown = the_row_of(page_words, str(i.get("invoiceRef") or ""), reason, str(i.get("founderSaid") or ""))
             if T.PARTY_0_DENIED in reason:
                 self.finding("%s: the cluster refused the Solana payment and named no rule" % T.GROUP_100_FINDING_WORDS,
                              "the run's page says %s; BIS 100's party 0 answered \"%s\" — the rule is unnamed; filed under the Group 100 findings, not the estate's (Spec T29 §0a.5)" % (

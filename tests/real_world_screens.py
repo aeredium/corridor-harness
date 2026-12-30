@@ -102,6 +102,27 @@ def card(title: Any, *children: Any, action: Any = None, attrs: Optional[Dict[st
     return h("section", h("div", h("h2", title), action, cls="card-head"), *children, cls="card", attrs=attrs)
 
 
+class InPlace:
+    """
+    web/components/InPlace.tsx (Spec AER360-ELEVEN-1): a form that opens beneath the button that asks for it, in a group of the button's own name. Until a
+    person has asked, the list decides: open where there is nothing on it. Carried out, it folds.
+    """
+
+    def __init__(self, says: str):
+        self.says = says
+        self.asked: Optional[bool] = None
+
+    def is_open(self, at_once: bool = False) -> bool:
+        return at_once if self.asked is None else self.asked
+
+    def button(self, at_once: bool = False) -> El:
+        opened = self.is_open(at_once)
+        return h("button", self.says, attrs={"aria-expanded": "true" if opened else "false"}, click=lambda: setattr(self, "asked", not self.is_open(at_once)))
+
+    def place(self, *form: Any, at_once: bool = False) -> Optional[El]:
+        return h("div", *form, attrs={"role": "group", "aria-label": self.says}) if self.is_open(at_once) else None
+
+
 def plain_card(*children: Any) -> El:
     return h("section", *children, cls="card")
 
@@ -830,6 +851,8 @@ class People:
         self.pen = False
         self.said = ""
         self.confirming: Optional[str] = None
+        self.inviting = InPlace("Invite someone")
+        self.loaded = False
 
     def mount(self) -> None:
         roles = self.app.roles()
@@ -845,6 +868,7 @@ class People:
     def load(self) -> None:
         try:
             self.invites = self.app.get("/v1/invites")["invites"]
+            self.loaded = True
         except ApiError as err:
             self.error = err.refusal
 
@@ -862,6 +886,7 @@ class People:
             self.error = err.refusal
             return
         self.name, self.email, self.standing, self.pen = "", "", "overseer", False
+        self.inviting.asked = False  # carried out: it folds
         self.load()
 
     def revoke(self, row: Dict[str, Any]) -> None:
@@ -887,7 +912,9 @@ class People:
 
     def render(self) -> El:
         roles = self.app.roles()
-        children: List[Any] = [h("div", h("h1", "People"), h("p", "Invite someone into this estate, and say where they belong."))]
+        nobody_yet = self.loaded and not self.invites
+        children: List[Any] = [h("div", h("h1", "People"), h("p", "Invite someone into this estate, and say where they belong."),
+                                 self.inviting.button(nobody_yet) if "author" in roles else None)]
         if self.error:
             children.append(refusal_notice(self.error))
         if self.minted:
@@ -918,7 +945,7 @@ class People:
                                                                                                              check=lambda on: setattr(self, "pen", on))),
                               cls="banner", attrs={"role": "status"}))
             form.append(h("div", h("button", "Invite, and show me the link", disabled=not ready, click=self.invite), cls="actions"))
-            children.append(card("Invite someone to a standing", h("form", *form)))
+            children.append(self.inviting.place(card("Invite someone to a standing", h("form", *form)), at_once=nobody_yet))
             children.append(self.seats_panel())
         if "author" in roles or "approver" in roles:
             may_invite = "author" in roles
@@ -978,6 +1005,7 @@ class People:
     def fill_from(self, seat: Dict[str, Any]) -> None:
         self.name = seat.get("name") or ""
         self.email = seat.get("email") or ""
+        self.inviting.asked = True
 
 
 # ======================================================================================================================
@@ -1166,6 +1194,8 @@ class Payees:
         self.chain_refused = False
         self.address = ""
         self.offered: Optional[Dict[str, Any]] = None
+        self.adding = InPlace("Add a payee")
+        self.loaded = False
 
     def mount(self) -> None:
         self.offered = read_the_networks(self.app)
@@ -1181,17 +1211,19 @@ class Payees:
             self.app.get("/v1/counterparties")
             self.app.get("/v1/deposits")
             self.app.get("/v1/sets")
+            self.loaded = True
             self.error = None
         except ApiError as err:
             self.error = err.refusal
 
-    def act(self, path: str, body: Any = None, address_id: Optional[str] = None) -> None:
+    def act(self, path: str, body: Any = None, address_id: Optional[str] = None) -> bool:
+        """Whether it was carried out: a form keeps what was typed in it where it was not."""
         self.error = None
         try:
             answer = self.app.post(path, body)
         except ApiError as err:
             self.error = err.refusal
-            return
+            return False
         if address_id:
             said = answer.get("sentence") if isinstance(answer, dict) else None
             if isinstance(said, str) and said:
@@ -1199,6 +1231,7 @@ class Payees:
             else:
                 self.pending_said.pop(address_id, None)
         self.load()
+        return True
 
     def add(self) -> None:
         if self.chain == "":  # "CHOOSE A NETWORK" IS NOT A VALID SUBMISSION: nothing is sent, and the field says so
@@ -1208,8 +1241,10 @@ class Payees:
         self.address_refusal = refused
         if refused:
             return
-        self.act("/v1/payees", {"displayName": self.name, "defaultChain": self.chain, "addresses": [{"chain": self.chain, "address": self.address}]})
+        if not self.act("/v1/payees", {"displayName": self.name, "defaultChain": self.chain, "addresses": [{"chain": self.chain, "address": self.address}]}):
+            return
         self.name, self.address = "", ""
+        self.adding.asked = False  # carried out: it folds
 
     def render(self) -> El:
         rows = [h("tr", h("th", "Payee"), h("th", "Chain"), h("th", "Address"), h("th", "Approved?"), h("th", "Action"))]
@@ -1231,13 +1266,16 @@ class Payees:
                               h("td", pill(STATUS_WORDS.get(status, status)), h("p", said, cls="muted", attrs={"role": "status"}) if said else None), h("td", action)))
         return h("div", h("div", h("h1", "Payees and counterparties"), h("p", "Who you pay, and who pays you.")),
                  refusal_notice(self.error) if self.error else None,
-                 card("Add a payee",
-                      h("div", label_for("Name", h("input", value=self.name, fill=lambda t: setattr(self, "name", t))),
-                        network_pull_down(self.offered, self.chain, self.choose_chain, NETWORK_NOT_CHOSEN if self.chain_refused else None),
-                        label_for("Address", h("input", value=self.address, fill=lambda t: setattr(self, "address", t)))),
-                      refusal_notice(self.address_refusal) if self.address_refusal else None,
-                      h("div", h("button", "Add payee", disabled=not self.name or not self.address, click=self.add), cls="actions")),
-                 card("Payees — who you pay", h("table", *rows) if self.payees else h("p", "No payees yet.", cls="empty")))
+                 card("Payees — who you pay",
+                      self.adding.place(
+                          h("div", label_for("Name", h("input", value=self.name, fill=lambda t: setattr(self, "name", t))),
+                            network_pull_down(self.offered, self.chain, self.choose_chain, NETWORK_NOT_CHOSEN if self.chain_refused else None),
+                            label_for("Address", h("input", value=self.address, fill=lambda t: setattr(self, "address", t)))),
+                          refusal_notice(self.address_refusal) if self.address_refusal else None,
+                          h("div", h("button", "Add payee", disabled=not self.name or not self.address, click=self.add), cls="actions"),
+                          at_once=self.loaded and not self.payees),
+                      h("table", *rows) if self.payees else h("p", "No payees yet.", cls="empty"),
+                      action=self.adding.button(self.loaded and not self.payees)))
 
 
 # ======================================================================================================================

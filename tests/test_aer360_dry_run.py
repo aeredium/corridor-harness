@@ -382,7 +382,7 @@ class DryRunTest(unittest.TestCase):
         """Spec T11 §3: the book answers C19 No, so the dry line expects the payee door's own refusal by name, in the estate's sentence; an acceptance is the finding."""
         s11 = [l for l in H.dry_lines() if l.startswith("S11 — ") and "Venue probe" in l]
         self.assertEqual(len(s11), 1)
-        self.assertIn("→ expect 422 PAYEE_IS_VENUE_CONTRACT: This address is the contract of Uniswap v3 on arbitrum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
+        self.assertIn("→ expect 422 PAYEE_IS_VENUE_CONTRACT: This address is the contract of Uniswap v3 on Arbitrum One. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
                       " (the book answers C19 \"No — only wallets held by people or companies\"; the live run reads the compiled policy charter's payeeVenueContracts); an acceptance is the finding", s11[0])
         self.assertNotIn("expect 201", s11[0])
         checksum = [l for l in H.dry_lines() if l.startswith("S11 — ") and "Checksum probe" in l]

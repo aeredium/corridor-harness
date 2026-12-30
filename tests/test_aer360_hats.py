@@ -39,7 +39,7 @@ from tests.test_aer360_double import Clock, EstateDouble, VENUE_STIPULATION, fil
 
 # The payee door's sentence for the probe address (packages/shared/src/refusals.ts, payeeIsVenueContractSentence), word for word — on the
 # payments' chain, which is `arbitrum` since Spec T18 (the probe moves with the payees).
-VENUE_DOOR_SENTENCE = "This address is the contract of Uniswap v3 on arbitrum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
+VENUE_DOOR_SENTENCE = "This address is the contract of Uniswap v3 on Arbitrum One. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
 
 # The estate's own A8 line from the first live run, 20 September 2026 (report aer360-harness-2026-09-20.md), word for word:
 # the entries the book sends as name, email, role, spoken in the order jsonb stores them.
@@ -358,7 +358,7 @@ class TheAuditorOnAFixture(unittest.TestCase):
         self.assertEqual(H.venue_law_of({"payeeVenueContracts": None}), "accepted")
         self.assertEqual(H.venue_law_of_the_book(), "refused", "the book answers C19 No")
         self.assertEqual(H.payee_is_venue_contract_sentence("Uniswap v3", T.PAYEE_CHAIN), VENUE_DOOR_SENTENCE)
-        self.assertEqual(H.payee_is_venue_contract_sentence("Uniswap v3", "ethereum"), VENUE_DOOR_SENTENCE.replace("on arbitrum", "on ethereum"), "the sentence names the chain sent")
+        self.assertEqual(H.payee_is_venue_contract_sentence("Uniswap v3", "ethereum"), VENUE_DOOR_SENTENCE.replace("on Arbitrum One", "on Ethereum"), "the sentence names the chain sent")
         self.assertEqual(H.PAYEE_IS_VENUE_CONTRACT_STATUS, 422)
         self.assertEqual(H.ESTATE_VENUE_NAMES[H.CORRIDOR_VENUE_IDS[T.venue_address_for_probe()["key"]]], "Uniswap v3")
 

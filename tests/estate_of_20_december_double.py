@@ -533,7 +533,7 @@ class DecemberEstate:
         """`walletArchivedSentence` (estateacts.ts), at a review."""
         since = self.marks_of(wallet)["archived"]["since"]
         return ("Wallet %s, “%s”, is archived since %s, so no payment run can leave it, and this one was not reviewed further. AER 360 itself holds this rule. "
-                "It can be brought back on the Wallets page, under Archived: a person who may prepare or sign that change asks, and it takes the agreement your charter set for "
+                "It can be brought back on the Wallets page, with Bring back: a person who may prepare or sign that change asks, and it takes the agreement your charter set for "
                 "change the money rules." % (wallet["walletNumber"], wallet["name"], since))
 
     def assert_source_pays(self, wallet_id: Any) -> None:
@@ -670,7 +670,7 @@ class DecemberEstate:
                 if not any(self.e.addresses[i]["address"].lower() == address.lower() for i in held if i in self.e.addresses):
                     bound_names = [self.address_groups[b]["name"] for b in group["pays"] if b in self.address_groups]
                     refusal = {"code": "WALLET_GROUP_DOES_NOT_HOLD_ADDRESS", "rowIndex": out["index"], "detail": {"reason": "address_outside", "door": "review"},
-                               "message": "wallet %s%s" % (wallet["walletNumber"], T.wallet_group_refusal_tail(group["name"], bound_names, address, str(out.get("chain"))))}
+                               "message": "wallet %s%s" % (wallet["walletNumber"], T.wallet_group_refusal_tail(group["name"], bound_names, address, T.network_name(out.get("chain"))))}
             if refusal is None and not self.inventory_not_enforced:
                 inventory = wallet is not None and wallet["walletId"] in self.inventory_wallets
                 if provider is not None and not inventory:
