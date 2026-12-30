@@ -71,10 +71,14 @@ def chain_id_for_name(name: Any) -> str:
     return REGISTRY_IDS_BY_NAME.get(wanted, wanted)
 
 
+# The two beside the book's own that the estate's sentences name to this harness: the table of venues' contracts has rows on both (packages/shared/src/chains.ts, displayName).
+NETWORK_NAMES_BESIDE_THE_BOOKS = {"ethereum": "Ethereum", "base": "Base"}
+
+
 def network_name(chain: Any) -> str:
-    """The name a person reads for a network the book chose, by the registry's id of it (Spec HRW-3): "arbitrum" → "Arbitrum One"; the id itself for any other."""
+    """The name a person reads for a network, by the registry's id of it (Spec HRW-3): "arbitrum" → "Arbitrum One"; the id itself for one the harness never meets."""
     wanted = str(chain).strip().lower()
-    return next((name for name in C9_NETWORK_CHOICES if chain_id_for_name(name) == wanted), wanted)
+    return next((name for name in C9_NETWORK_CHOICES if chain_id_for_name(name) == wanted), NETWORK_NAMES_BESIDE_THE_BOOKS.get(wanted, wanted))
 
 
 class Derived(NamedTuple):
@@ -1330,6 +1334,12 @@ def plain_name(stem: str, run_stamp: Any) -> str:
 
 
 # -- the sentences ------------------------------------------------------------------------------------------------------------------------
+# WORDED AGAIN SINCE THE RECORD WAS TAKEN: the record stays as it was read, and a sentence the estate has changed since stands here with the spec that
+# changed it. An archived wallet was brought back "under Archived", a heading the Wallets page has no more (Spec AER360-ELEVEN-1).
+REFUSALS_WORDED_SINCE = {
+    "WALLET_ARCHIVED": ("This wallet is archived: kept in the record and no longer used. AER 360 itself refuses a payment from it, and nothing was signed. "
+                        "It can be brought back on the Wallets page, with Bring back, by an agreed change."),
+}
 _refusals_text: Dict[str, Optional[str]] = {}
 _LITERAL = re.compile(r"'((?:[^'\\]|\\.)*)'")
 
@@ -1338,8 +1348,11 @@ def refusal_sentence(code: str, root: Optional[str] = None) -> Optional[str]:
     """
     The default sentence of a refusal, READ from the record of the estate's refusals.ts (REFUSAL_MESSAGES) where it stands in this repository,
     as aer360_actions.py reads the table of actions: the string, or the strings joined where the file joins them with `+`. None where the
-    record cannot be read or the code's entry is no plain string — the station then prints the estate's sentence and matches nothing.
+    record cannot be read or the code's entry is no plain string — the station then prints the estate's sentence and matches nothing. One the
+    estate has worded again since is said as it is now (REFUSALS_WORDED_SINCE).
     """
+    if root is None and code in REFUSALS_WORDED_SINCE:
+        return REFUSALS_WORDED_SINCE[code]
     path = os.path.join(root if root is not None else os.path.dirname(os.path.abspath(__file__)), DECEMBER_ESTATE_REFERENCE, "packages", "shared", "src", "refusals.ts")
     if path not in _refusals_text:
         try:
@@ -1410,7 +1423,7 @@ def wallet_group_refusal_said(message: Any, wallet_group: str, bound_to: List[st
 
 
 WALLET_ARCHIVED_AT_REVIEW = (", so no payment run can leave it, and this one was not reviewed further. AER 360 itself holds this rule. "
-                             "It can be brought back on the Wallets page, under Archived: a person who may prepare or sign that change asks, and it takes the agreement your charter set for ")
+                             "It can be brought back on the Wallets page, with Bring back: a person who may prepare or sign that change asks, and it takes the agreement your charter set for ")
 
 
 def wallet_archived_said(message: Any, wallet_number: Any, name: Any) -> bool:

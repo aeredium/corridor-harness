@@ -300,7 +300,7 @@ class TheFoundersRoad(unittest.TestCase):
         venue = [s for s in self.runner.evidence["S11"] if "a real venue contract" in str(s.get("probe", ""))]
         self.assertEqual(len(venue), 1)
         self.assertEqual(venue[0]["status"], 422)
-        sentence = "This address is the contract of Uniswap v3 on arbitrum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
+        sentence = "This address is the contract of Uniswap v3 on Arbitrum One. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved."
         self.assertEqual(venue[0]["expected"], "HTTP 422 PAYEE_IS_VENUE_CONTRACT: %s (this run's compiled policy charter says payeeVenueContracts \"refused\")" % sentence)
         self.assertEqual(venue[0]["result"], "refused as the charter says (C19 No): PAYEE_IS_VENUE_CONTRACT: %s" % sentence)
         self.assertIn('"code": "PAYEE_IS_VENUE_CONTRACT"', venue[0]["came_back"])

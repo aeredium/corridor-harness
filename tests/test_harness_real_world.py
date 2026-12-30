@@ -726,6 +726,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertEqual(outcomes(leg)["R1"], E.FAIL)
         self.assertIn("the invitation page names no company", line_of(leg, "R1"))
         self.assertIn("nothing was pressed", line_of(leg, "R1"))
+        self.assertIn(R.THE_LINK_STANDS, line_of(leg, "R1"))
         self.assertFalse(any(x.route == "POST /v1/auth/invite/verify" for x in leg.exchanges))
         self.assertEqual(estate.keys_made, [])
 
@@ -742,6 +743,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
             leg = s.walk()
         self.assertEqual(outcomes(leg)["R1"], E.FAIL)
         self.assertIn(R.NOT_PINNED_ESTATE % ("Rehearsal House", ", ".join(T.HARNESS_ESTATE_NAMES)), line_of(leg, "R1"))
+        self.assertIn(R.THE_LINK_STANDS, line_of(leg, "R1"))
         self.assertFalse(any(x.route == "POST /v1/auth/invite/verify" for x in leg.exchanges))
         self.assertEqual(estate.keys_made, [])
 
@@ -760,12 +762,23 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertEqual(asked[0], ())  # a browser that has opened no company asks for any passkey of the site
         self.assertEqual(asked[1], (s.estate.keys_made[0]["passkey"],))  # and one that has opened it asks for the passkey that did, alone
 
-    def test_a_companys_button_that_opens_it_under_another_sign_in_is_a_finding_and_that_sign_in_is_not_kept(self) -> None:
+    def stopped_before_anything_more(self, leg: Any, words: str) -> None:
+        """
+        R2 stops in those words, its browser is closed, and no later station walks signed out or in a session nobody vouched for (the security reading of pull
+        request 42, finding 2): until Spec HRW-8 the fault was counted and the walk went on.
+        """
+        self.assertIn(words, line_of(leg, "R2"))
+        self.assertTrue(leg.visitors[A.FOUNDER].closed)
+        for station in ("R3", "R5", "R6", "R7"):
+            self.assertIn("the founder has no session in this run", line_of(leg, station))
+        self.assertFalse([x.route for x in leg.exchanges if x.station not in ("R1", "R2") and x.route.startswith("POST ")])
+
+    def test_a_companys_button_that_opens_it_under_another_sign_in_stops_the_station_and_that_sign_in_is_not_kept(self) -> None:
         kept: List[Tuple[Any, Any]] = []
         with self.what_is_kept(kept):
             leg = self.opened_again_with(credentialId="00000000-0000-4000-8000-00000000beef")
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
-        self.assertIn("the company's button opened it under another sign-in", probes(leg, "R2"))
+        self.stopped_before_anything_more(leg, "the company's button opened it under another sign-in")
         self.assertTrue(kept)
         self.assertNotIn("00000000-0000-4000-8000-00000000beef", [sign_in for sign_in, _ in kept])
 
@@ -780,7 +793,27 @@ class TheNamesOfTheKeys(unittest.TestCase):
         with mock.patch.object(estate, "login_verify", unnamed):
             leg = Setting(estate=estate).walk()
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
-        self.assertIn("the company's button opened it under another sign-in", probes(leg, "R2"))
+        self.stopped_before_anything_more(leg, "the company's button opened it under another sign-in")
+
+    def test_a_second_sign_in_that_names_no_company_stops_the_station_and_nothing_of_it_is_kept(self) -> None:
+        """It repeats the sign-in that was signed out, so that alone would have written it over the stored one (the security reading of pull request 42, finding 1)."""
+        for unnamed in ({}, None, {"name": ""}, {"name": "  "}):
+            with self.subTest(workspace=unnamed):
+                estate = W.ScreensEstate()
+                real, times = estate.login_verify, []
+
+                def answered(body: Any, set_cookie: Any, real: Any = real, times: List[int] = times, unnamed: Any = unnamed) -> Any:
+                    status, session = real(body, set_cookie)
+                    times.append(status)
+                    return (status, dict(session, workspace=unnamed)) if len(times) == 2 else (status, session)
+
+                kept: List[Tuple[Any, Any]] = []
+                with self.what_is_kept(kept), mock.patch.object(estate, "login_verify", answered):
+                    leg = Setting(estate=estate).walk()
+                self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+                self.stopped_before_anything_more(leg, "the company's button opened a session that names no company")
+                self.assertTrue(kept)
+                self.assertEqual({company for _, company in kept}, {T.HARNESS_ESTATE_NAMES[0]})
 
     def test_a_companys_button_that_opens_another_company_stops_the_run_and_nothing_of_it_is_kept(self) -> None:
         kept: List[Tuple[Any, Any]] = []
@@ -814,7 +847,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
         with mock.patch.object(SC, "remember_company", another):
             leg = Setting().walk()
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
-        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
+        self.stopped_before_anything_more(leg, "the sign-in page does not offer the company by its name, once")
 
     def opened_again_with(self, company: Optional[str] = None, credentialId: Optional[str] = None) -> Any:
         """A walk in which the second sign-in, the one by the company's own button, is answered with another company or another credential."""
@@ -839,7 +872,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
         with mock.patch.object(SC, "remember_company", by_its_number):
             leg = Setting().walk()
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
-        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
+        self.stopped_before_anything_more(leg, "the sign-in page does not offer the company by its name, once")
 
     def test_a_company_listed_twice_is_a_finding(self) -> None:
         kept = SC.remember_company
@@ -851,7 +884,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
         with mock.patch.object(SC, "remember_company", twice):
             leg = Setting().walk()
         self.assertEqual(outcomes(leg)["R2"], E.FAIL)
-        self.assertIn("the sign-in page does not offer the company by its name, once", probes(leg, "R2"))
+        self.stopped_before_anything_more(leg, "the sign-in page does not offer the company by its name, once")
 
     def test_a_payee_written_twice_in_the_list_is_a_finding_and_nothing_is_chosen(self) -> None:
         with mock.patch.object(SC, "PaymentEntry", TwiceWrittenPaymentEntry):
@@ -861,6 +894,77 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertIn("offers Northwind Supplies twice, by its network's name and by its key", line_of(leg, "R7"))
         self.assertIn("so nothing was chosen and nothing submitted", line_of(leg, "R7"))
         self.assertFalse(any(x.route == "POST /v1/sets" and x.station == "R7" for x in leg.exchanges))
+
+
+class AFormInItsPlace(unittest.TestCase):
+    """A form that opens beneath the button that asks for it (AER 360's Spec AER360-ELEVEN-1), used as a person uses it."""
+
+    def founder_at(self, route: str) -> Any:
+        """The founder on a page of an estate that has been walked: people were invited and payees added, so each list has something on it."""
+        leg = Setting().walk()
+        leg.open_browser()
+        self.addCleanup(leg.close_browser)
+        v = leg.visitor(A.FOUNDER)
+        leg.sign_in(v)
+        v.goto(route)
+        return v
+
+    @staticmethod
+    def with_no_payee() -> Any:
+        read = SC.Payees.load
+
+        def none_yet(page: Any) -> None:
+            read(page)
+            page.payees = []
+
+        return mock.patch.object(SC.Payees, "load", none_yet)
+
+    def test_folded_it_is_opened_and_asked_for_again_it_is_not_folded(self) -> None:
+        for route, opener in ((S.PEOPLE_ROUTE, S.INVITE_OPENS), (S.PAYEES_ROUTE, S.ADD_PAYEE_OPENS)):
+            with self.subTest(opener=opener):
+                v = self.founder_at(route)
+                self.assertFalse(v.has(opener, role="group"))  # the list comes first
+                self.assertTrue(v.opened(opener).count())
+                self.assertTrue(v.opened(opener).count())
+
+    def test_where_the_list_is_empty_the_page_opened_it_and_it_is_not_folded(self) -> None:
+        with self.with_no_payee():
+            v = self.founder_at(S.PAYEES_ROUTE)
+            self.assertTrue(v.has(S.ADD_PAYEE_OPENS, role="group"))
+            self.assertTrue(v.opened(S.ADD_PAYEE_OPENS).count())
+
+    def test_a_press_that_met_the_page_opening_it_itself_is_made_again(self) -> None:
+        """The page reads its list and opens the form; a press made in that moment folds it."""
+        with self.with_no_payee():
+            v = self.founder_at(S.PAYEES_ROUTE)
+            looked: List[int] = []
+            real = v.appears
+
+            def late(locator: Any, seconds: float = R.ACTION_TIMEOUT_SECONDS) -> bool:
+                looked.append(1)
+                return False if len(looked) == 2 else real(locator, seconds)  # the button is there; the form, looked for in that moment, is not yet
+
+            with mock.patch.object(v, "appears", late):
+                self.assertTrue(v.opened(S.ADD_PAYEE_OPENS).count())
+
+
+class ARefusedPaymentsRow(unittest.TestCase):
+    """The row a finding quotes is the payment's own (the security reading of pull request 42, finding 3)."""
+
+    TOLD = "Your charter refused this payment. Change the amount and enter it again."
+    ROWS = ("Northwind Supplies, 0.20 USDC, failed. %s INV-10" % TOLD, "Contoso Legal, 0.30 USDC, failed. %s INV-1" % TOLD, "Tailspin Offices, 0.10 USDC, failed. denied: policy")
+
+    def test_it_is_found_by_its_reference_first_and_the_reference_is_held_whole(self) -> None:
+        self.assertEqual(R.the_row_of(self.ROWS, "INV-1", "denied: policy", self.TOLD), self.ROWS[1])
+        self.assertEqual(R.the_row_of(self.ROWS, "INV-10", "", self.TOLD), self.ROWS[0])
+
+    def test_where_no_row_carries_it_the_platforms_words_name_the_row_and_the_estates_sentence_last(self) -> None:
+        self.assertEqual(R.the_row_of(self.ROWS, "INV-7", "denied: policy", self.TOLD), self.ROWS[2])
+        self.assertEqual(R.the_row_of(self.ROWS, "INV-7", "", self.TOLD), self.ROWS[0])
+
+    def test_a_payment_with_no_reference_and_no_words_names_no_row(self) -> None:
+        self.assertEqual(R.the_row_of(self.ROWS, ""), "")
+        self.assertEqual(R.the_row_of(self.ROWS, "", "", ""), "")
 
 
 class TheWaitingRun(unittest.TestCase):
@@ -1524,7 +1628,7 @@ class TheLinkOnTheScreen(unittest.TestCase):
         v = leg.visitor("harriet")
         leg.sign_in(v)
         v.goto(S.PEOPLE_ROUTE)
-        form = v.card(S.INVITE_CARD)
+        form = v.opened(S.INVITE_OPENS)
         v.fill(S.INVITE_NAME_LABEL, A.PEOPLE["cora"].name, within=form)
         v.fill(S.INVITE_EMAIL_LABEL, A.PEOPLE["cora"].email, within=form)
         v.choose(S.LEVEL_ONE_EXECUTIVE, within=form)  # the estate stands at level 1, so the page names the standing so
@@ -1583,11 +1687,13 @@ class TheDocuments(unittest.TestCase):
         t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
         t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
         t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
+        hrw8 = "## Spec HRW-8 — The browser leg opens a form where it stands folded, and goes on in no session that nobody vouched for (30 December 2026)"
         hrw7 = "## Spec HRW-7 — The browser leg reads a payment as paid, and holds a page before it presses (28 December 2026)"
         hrw6 = "## Spec HRW-6 — The browser leg knows a passkey by its company's name (27 December 2026)"
         hrw5 = "## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)"
         hrw3 = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
-        self.assertEqual(text.index("## "), text.index(hrw7), "the newest entry first: Spec HRW-7's since 28 December 2026, then HRW-6's, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertEqual(text.index("## "), text.index(hrw8), "the newest entry first: Spec HRW-8's since 30 December 2026, then HRW-7's, then HRW-6's, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
+        self.assertLess(text.index(hrw8), text.index(hrw7))
         self.assertLess(text.index(hrw7), text.index(hrw6))
         self.assertLess(text.index(hrw6), text.index(hrw5))
         self.assertLess(text.index(hrw5), text.index(hrw3))

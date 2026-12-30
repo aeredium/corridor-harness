@@ -742,9 +742,9 @@ def now_iso() -> str:
 
 
 def payee_is_venue_contract_sentence(venue_name: str, chain: str, question_id: str = VENUE_CONTRACT_QUESTION_ID) -> str:
-    """`payeeIsVenueContractSentence` (packages/shared/src/refusals.ts, Spec 92), word for word."""
+    """`payeeIsVenueContractSentence` (packages/shared/src/refusals.ts, Spec 92), word for word; the network by its name since Spec AER360-ELEVEN-1."""
     return ("This address is the contract of %s on %s. Your charter says a payee must be a wallet held by a person or a company "
-            "(question %s). Nothing was saved." % (venue_name, chain, question_id))
+            "(question %s). Nothing was saved." % (venue_name, T.network_name(chain), question_id))
 
 
 def venue_law_of(charter: Optional[Dict[str, Any]]) -> str:
@@ -7960,9 +7960,9 @@ class Runner:
                 review = self.request(who, "POST", "/v1/sets/review", body, "S7g")
                 right, verdict, _ = self.judge_review_refusal(
                     "S7g", body, review, who, T.WALLET_GROUP_DOES_NOT_HOLD_ADDRESS,
-                    lambda message: any(T.wallet_group_refusal_said(message, wallet_group, [address_group], str(outside_address), chain) for chain in (T.PAYEE_CHAIN, T.C9_NETWORK_CHOICE)),
+                    lambda message: T.wallet_group_refusal_said(message, wallet_group, [address_group], str(outside_address), T.C9_NETWORK_CHOICE),
                     "in the groups' sentence (groups.ts walletGroupRefusalSentence, the address outside): the wallet as the register names it, then \"%s\"" % T.wallet_group_refusal_tail(
-                        wallet_group, [address_group], str(outside_address), T.PAYEE_CHAIN).strip())
+                        wallet_group, [address_group], str(outside_address), T.C9_NETWORK_CHOICE).strip())
                 said.append("one payment of %s from the grouped wallet to %s, outside its bound group, offered to its review: %s; %s" % (
                     usd(A.PROBE_ONE_CENT), outside_address, verdict, self.nothing_created("S7g", who, T.GROUP_PROBE_INVOICE, body)))
             read, view = self.read_groups("S7g", founder, "held to the specification while the groups stand")

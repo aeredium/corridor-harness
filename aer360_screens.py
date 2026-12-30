@@ -42,24 +42,26 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # reads the company's name, the invitation page and the sign-in page where that spec puts them, and no longer walks those pages as they were before it.
 # Nine pages as Spec AER360-LIST-1 leaves them, walked twice over one company before it shipped (Spec HRW-7), on 28 December 2026: the last id of each. Runs
 # stands under that one alone: a payment is said to be paid there, and the leg no longer looks for the word that stood before it.
+# Eight pages as Spec AER360-ELEVEN-1 leaves them, walked twice over one company before it shipped (Spec HRW-8), on 30 December 2026: the last id of each.
+# PayeeRegistry and People stand under that one alone: the form that adds to each opens by its button there, and the leg presses it.
 WALKED_PAGES = {
-    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002"),
+    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
     "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e", "be728299196381128aa8d50f801a9c7516feb569"),
     "components/Refusals.tsx": "a97199b82f95a40dc94edb6d483831e7a7ec4260",
-    "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1", "3b2ff7ddf9a15560c16b7506bd66681ef3c1f36b"),
-    "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95", "35d027ebeb2d13e37112b83555eab1ac262dadc4"),
+    "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1", "3b2ff7ddf9a15560c16b7506bd66681ef3c1f36b", "2eb3fd14a8c9d8a1682cd08423a78f18b622dd13"),
+    "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95", "35d027ebeb2d13e37112b83555eab1ac262dadc4", "59f856849746f81a52627470054822b43dad72cd"),
     "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e", "e324a903cab0fe060ef68d9a3820b19cdab5b2e2"),  # the third as Spec AER360-WALK-1 leaves it, walked before it shipped
     "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
     "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e"),
-    "screens/PayeeRegistry.tsx": ("42ab17271a6a72b353c7cc15e7e15d49f1c6517c", "78d2af5c3d40b5f5109314f6bab57a8717396db9", "4fcee189d1d61d17bf716a44f30abb8e99729458"),
+    "screens/PayeeRegistry.tsx": "e99cd1f1809341e3b4145656064ec2f390ab157f",
     "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
-    "screens/People.tsx": ("63e674e6987ca33276727c1d2ae48c166b03b124", "bfc5f98c695a16c3c6f758779da433482051fb69"),
+    "screens/People.tsx": "a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1",
     "screens/Runs.tsx": "550201b60628f8aaf83f2ba82a83612b0e81de30",
-    "screens/SignIn.tsx": "b3e8ad07fd501211dd819b2707ace885a63c1392",
-    "screens/WalletPrincipal.tsx": "755bd45f9c92b5d1d849c9d13b5c4aa022010d2b",
-    "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df", "1159e8d9d79e8fd5b26c8b96484d40ea7e2f3482"),
+    "screens/SignIn.tsx": ("b3e8ad07fd501211dd819b2707ace885a63c1392", "5bd85bb8f7c2e255cdec7706d0c6cd4e44f8702a"),
+    "screens/WalletPrincipal.tsx": ("755bd45f9c92b5d1d849c9d13b5c4aa022010d2b", "43ccf2692bb7e1be550d28237ed5babf4f8b9935"),
+    "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df", "1159e8d9d79e8fd5b26c8b96484d40ea7e2f3482", "e977ec63dbff0a87ba4a529f559310b1ff505a38"),
 }
 
 # ---------------------------------------------------------------------------
@@ -200,6 +202,9 @@ def successor_for_label(wallet: str) -> str:
 # ---------------------------------------------------------------------------
 PEOPLE_ROUTE = "/people"                           # web/App.tsx
 APPROVER_SEATS_CARD = "Approver seats"             # web/screens/People.tsx
+# A FORM THAT OPENS IN ITS PLACE (web/components/InPlace.tsx, Spec AER360-ELEVEN-1): People and Payees put the list first, and the form stands beneath
+# the button that asks for it, in a group of the button's own name. It is folded, but where there is nothing on the list yet.
+INVITE_OPENS = "Invite someone"                    # web/screens/People.tsx — the button, and the group the form stands in
 INVITE_CARD = "Invite someone to a standing"       # web/screens/People.tsx
 INVITE_NAME_LABEL = "Full name"                    # web/screens/People.tsx
 INVITE_EMAIL_LABEL = "Email address"               # web/screens/People.tsx
@@ -287,7 +292,7 @@ RECOVERY_WORDS = re.compile(r"recover", re.IGNORECASE)      # the one word a Sol
 # R6 — Payees (web/screens/PayeeRegistry.tsx).
 # ---------------------------------------------------------------------------
 PAYEES_ROUTE = "/payees"                           # web/App.tsx
-ADD_PAYEE_CARD = "Add a payee"                     # web/screens/PayeeRegistry.tsx
+ADD_PAYEE_OPENS = "Add a payee"                    # web/screens/PayeeRegistry.tsx — the button at the head of "Payees — who you pay", and the group its form stands in (Spec AER360-ELEVEN-1); a card of its own until then
 PAYEE_NAME_LABEL = "Name"                          # web/screens/PayeeRegistry.tsx
 PAYEE_CHAIN_LABEL = "Chain"                        # web/components/ChainSelect.tsx — chosen, never typed (Spec AER360-CHAIN-SELECT-1): the estate's own networks by the names a person reads
 PAYEE_ADDRESS_LABEL = "Address"                    # web/screens/PayeeRegistry.tsx — a trailing space is trimmed by the judgment, never refused (shared/payeeaddress.ts)
@@ -434,9 +439,9 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
            {"source": LIBRARY + "06-the-rooms-of-aer-360.md (Spec 110a; not in v8)",
             "quote": "A payment leaves the wallet it names: Pay from this wallet stands on every wallet the estate holds a key for.",
             "control": None, "words": PAY_FROM_THIS_WALLET, "check": "said", "walked": ("GET", r"^/v1/aer360/wallets$")}],
-    "R6": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 1",
-            "quote": "Open the Payees room from the sidebar. Choose Add payee, enter their name, and paste their payment address. Pick the network the "
-                     "address belongs to.", "control": ADD_PAYEE, "check": "pressed", "walked": ("POST", r"^/v1/payees$")},
+    "R6": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md, edition 0.49 (Spec AER360-ELEVEN-1); v8, ch. 7 Step 1, has no button that opens the form",
+            "quote": "Open the Payees room from the sidebar and press Add a payee. Its form opens in its place; where your estate has no payee yet, it is open "
+                     "already. Enter their name, pick the network their address belongs to, paste the address, and press Add payee.", "control": ADD_PAYEE, "check": "pressed", "walked": ("POST", r"^/v1/payees$")},
            {"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 2",
             "quote": "If your rules require two or more, the address stays pending after the first press, and its row says so: how many approvals are "
                      "recorded, how many are still needed, and who may still approve.",
@@ -468,9 +473,9 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
                       "payment through the first and accepts its confirmation only when both have it, and reads the balance and the blockhash height from both before "
                       "any value depends on them — one silent or two disagreeing is a stop, named, and the desk told.",
              "control": None, "check": "none", "walked": ("POST", r"^/v1/workspace/wallets$")}],
-    "R6s": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 1",
-             "quote": "Open the Payees room from the sidebar. Choose Add payee, enter their name, and paste their payment address. Pick the network the "
-                      "address belongs to.", "control": ADD_PAYEE, "check": "pressed", "walked": ("POST", r"^/v1/payees$")},
+    "R6s": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md, edition 0.49 (Spec AER360-ELEVEN-1); v8, ch. 7 Step 1, has no button that opens the form",
+             "quote": "Open the Payees room from the sidebar and press Add a payee. Its form opens in its place; where your estate has no payee yet, it is open "
+                      "already. Enter their name, pick the network their address belongs to, paste the address, and press Add payee.", "control": ADD_PAYEE, "check": "pressed", "walked": ("POST", r"^/v1/payees$")},
             {"source": LIBRARY + "17-references.md (Spec AER360-SOL-114; not in v8)",
              "quote": "“SOLANA_TOKEN_ACCOUNT_ABSENT”: This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The "
                       "payee must receive USDC once before it can be paid here.", "control": None, "check": "none", "walked": ("GET", r"^/v1/payees$")}],

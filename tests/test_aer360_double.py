@@ -683,9 +683,9 @@ def venue_of_destination(chain: str, destination: str) -> str:
 
 
 def payee_is_venue_contract_sentence(venue_name: str, chain: str, question_id: str = VENUE_CONTRACT_QUESTION_ID) -> str:
-    """`payeeIsVenueContractSentence` (packages/shared/src/refusals.ts), word for word."""
+    """`payeeIsVenueContractSentence` (packages/shared/src/refusals.ts), word for word; the network by its name since Spec AER360-ELEVEN-1."""
     return ("This address is the contract of %s on %s. Your charter says a payee must be a wallet held by a person or a company "
-            "(question %s). Nothing was saved." % (venue_name, chain, question_id))
+            "(question %s). Nothing was saved." % (venue_name, T.network_name(chain), question_id))
 
 
 # The signing tiers' sentences (packages/shared/src/refusals.ts; services/onboardingcompiler.ts), word for word.
@@ -5897,7 +5897,7 @@ class TheDoubleTellsTheTruth(unittest.TestCase):
         refused = self.request(self.founder, "POST", "/v1/payees", body)
         self.assertEqual(refused.status, 422)
         self.assertEqual(refused.refusal["code"], "PAYEE_IS_VENUE_CONTRACT")
-        self.assertEqual(refused.refusal["message"], "This address is the contract of Uniswap v3 on ethereum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved.")
+        self.assertEqual(refused.refusal["message"], "This address is the contract of Uniswap v3 on Ethereum. Your charter says a payee must be a wallet held by a person or a company (question C19). Nothing was saved.")
         self.assertEqual(refused.refusal["detail"], {"venue": "uniswap_v3", "chain": "ethereum", "address": venue, "charterQuestionId": "C19"})
         self.assertEqual(refused.refusal["provenance"], {"source": "charter", "reference": "C19"})
         self.assertIsNone(H.refusal_without_why(refused.status, refused.text), "a refusal that says why")
