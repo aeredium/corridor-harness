@@ -838,11 +838,13 @@ class TheNamesOfTheKeys(unittest.TestCase):
     def test_the_keys_counter_is_kept_whatever_stops_the_second_sign_in(self) -> None:
         """The key was used, so its counter moved: a later run that came back with the older one would be refused by an estate that counts (finding 4)."""
         counts: List[Tuple[int, Any]] = []
+        written: List[Dict[str, Any]] = []
         real_write = R.PK.write_private
 
         def listening(path: str, record: Any) -> Any:
             if isinstance(record, dict) and "estateCredentialId" in record:
                 counts.append((int(record["credential"]["signCount"]), record["estateCredentialId"]))
+                written.append(json.loads(json.dumps(record)))
             return real_write(path, record)
 
         estate = W.ScreensEstate()
@@ -860,6 +862,83 @@ class TheNamesOfTheKeys(unittest.TestCase):
         self.assertTrue(after)
         self.assertGreater(after[0][0], before[-1][0])
         self.assertEqual({sign_in for _, sign_in in after}, {times[0][1]})  # under the sign-in it was stored under
+        # THE COUNTER AND NOTHING ELSE: the record is what it was, but for the key as the authenticator holds it and the moment it was kept
+        # (the security reading of pull request 45, finding 4).
+        was, now = written[times[1][0] - 1], written[times[1][0]]
+        self.assertEqual({k: v for k, v in now.items() if k not in ("credential", "savedAt")}, {k: v for k, v in was.items() if k not in ("credential", "savedAt")})
+        self.assertEqual({k: v for k, v in now["credential"].items() if k != "signCount"}, {k: v for k, v in was["credential"].items() if k != "signCount"})
+
+    def test_nothing_of_the_session_that_stands_after_the_sign_out_comes_into_the_record_with_the_counter(self) -> None:
+        """What a browser holds of a session once it was signed out is nobody's: here it names another sign-in and another company, and the record names neither."""
+        written: List[Dict[str, Any]] = []
+        real_write, real_press = R.PK.write_private, R.Visitor.press
+
+        def listening(path: str, record: Any) -> Any:
+            if isinstance(record, dict) and "estateCredentialId" in record:
+                written.append(json.loads(json.dumps(record)))
+            return real_write(path, record)
+
+        def signed_out(self: Any, name: Any, *args: Any, **more: Any) -> Any:
+            found = real_press(self, name, *args, **more)
+            if name == S.SIGN_OUT:
+                self.session = {"credentialId": "of-somebody-else", "workspace": {"id": "elsewhere", "name": "Another Company", "aapAccountId": "elsewhere"}}
+            return found
+
+        estate = W.ScreensEstate()
+        real, times = estate.login_verify, []
+
+        def answered(body: Any, set_cookie: Any) -> Any:
+            status, session = real(body, set_cookie)
+            times.append(len(written))
+            return (status, dict(session, workspace={})) if len(times) == 2 else (status, session)
+
+        with mock.patch.object(R.PK, "write_private", listening), mock.patch.object(R.Visitor, "press", signed_out), mock.patch.object(estate, "login_verify", answered):
+            Setting(estate=estate).walk()
+        was, now = written[times[1] - 1], written[times[1]]
+        self.assertGreater(now["credential"]["signCount"], was["credential"]["signCount"])
+        self.assertEqual(dict(now, savedAt=None, credential=dict(now["credential"], signCount=None)), dict(was, savedAt=None, credential=dict(was["credential"], signCount=None)))
+
+    def test_a_counter_is_kept_of_the_key_that_is_stored_and_of_no_other_and_no_session_is_read_for_it(self) -> None:
+        leg = Setting(estate=W.ScreensEstate()).walk()
+        path = leg.credential_path("harriet")
+        with open(path, encoding="utf-8") as handle:
+            stored = json.load(handle)
+        key = stored["credential"]
+
+        class Holds:
+            """A person whose authenticator holds what this trial says, with no session at all."""
+            key, name, session = "harriet", "Harriet Founder", None
+
+            def __init__(self, *held: Any) -> None:
+                self.held = list(held)
+
+            def credentials(self) -> List[Dict[str, Any]]:
+                return self.held
+
+        kept = leg.keep_the_counter(Holds(dict(key, credentialId="another", signCount=99), dict(key, signCount=41, userHandle="what the browser says now")))
+        self.assertEqual({k: v for k, v in kept.items() if k != "savedAt"}, {k: v for k, v in dict(stored, credential=dict(key, signCount=41)).items() if k != "savedAt"})
+        for held in ((), (dict(key, credentialId="another", signCount=99),)):
+            self.assertIsNone(leg.keep_the_counter(Holds(*held)))
+        with open(path, encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle)["credential"]["signCount"], 41)
+        os.remove(path)
+        self.assertIsNone(leg.keep_the_counter(Holds(dict(key, signCount=42))))
+        self.assertFalse(os.path.exists(path))
+
+    def test_a_sign_out_that_met_no_answer_closes_the_browser_too(self) -> None:
+        """The press stood before the place where whatever stops the station closes it (the security reading of pull request 45, finding 3)."""
+        real = R.Visitor.press
+
+        def lost(self: Any, name: Any, *args: Any, **more: Any) -> Any:
+            found = real(self, name, *args, **more)
+            if name == S.SIGN_OUT:
+                raise R.StationStop("the press on Sign out met no answer in time")
+            return found
+
+        with mock.patch.object(R.Visitor, "press", lost):
+            leg = Setting(estate=W.ScreensEstate()).walk()
+        self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+        self.stopped_before_anything_more(leg, "the press on Sign out met no answer in time")
 
     def test_a_companys_button_that_opens_another_company_stops_the_run_and_nothing_of_it_is_kept(self) -> None:
         kept: List[Tuple[Any, Any]] = []
@@ -1022,8 +1101,30 @@ class ARefusedPaymentsRow(unittest.TestCase):
         self.assertEqual(R.the_row_of(twice, self.payment("Northwind Supplies", "200000", "", "")), "")
         self.assertEqual(R.the_row_of(("Failed", self.NORTHWIND, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), "")
 
+    def test_an_amount_and_a_name_are_looked_for_in_their_own_columns_and_nowhere_else_in_the_row(self) -> None:
+        """The security reading of pull request 45, finding 1: a sentence that says "0.2 USDC" is no amount, and a payee named after a badge is no other payee."""
+        spoken = "Northwind Supplies Approved payee 0x1a2b…3c4d 5 USDC Arbitrum One Failed — A payment of 0.2 USDC was refused before it."
+        self.assertEqual(R.the_row_of(("Failed", spoken), self.payment("Northwind Supplies", "200000")), "")
+        self.assertEqual(R.the_row_of(("Failed", spoken, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), self.NORTHWIND)
+        self.assertEqual(R.the_row_of(("Failed", spoken), self.payment("Northwind Supplies", "5000000")), spoken)
+        named_after = "Northwind Supplies One-off Approved payee 0x9c0d…1e2f 0.2 USDC Arbitrum One Failed — denied: policy"
+        self.assertEqual(R.the_row_of(("Failed", named_after), self.payment("Northwind Supplies", "200000")), "")
+        self.assertEqual(R.the_row_of(("Failed", named_after, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), self.NORTHWIND)
+
+    def test_words_that_point_at_different_rows_name_none_and_a_payees_name_is_not_a_reason(self) -> None:
+        first = "Denied Holdings Approved payee 0x1a2b…3c4d 0.2 USDC Arbitrum One Failed — The network did not answer."
+        second = "Denied Holdings Approved payee 0x1a2b…3c4d 0.2 USDC Arbitrum One Failed — %s" % self.TOLD
+        both = ("Failed", first, second)
+        self.assertEqual(R.the_row_of(both, self.payment("Denied Holdings", "200000", "The network did not answer.", self.TOLD)), "")
+        self.assertEqual(R.the_row_of(both, self.payment("Denied Holdings", "200000", "Denied Holdings", self.TOLD)), second)
+        self.assertEqual(R.the_row_of(both, self.payment("Denied Holdings", "200000", "The network did not answer.", "")), first)
+        # A SHORT REASON THAT IS A BADGE TOO: it is looked for in what the row says of the payment, and not beside the payee's name.
+        badge = "Denied Holdings One-off 0x9c0d…1e2f 0.2 USDC Arbitrum One Failed — The network did not answer."
+        reason = "Denied Holdings Approved payee 0x1a2b…3c4d 0.2 USDC Arbitrum One Failed — refused: One-off"
+        self.assertEqual(R.the_row_of(("Failed", badge, reason), self.payment("Denied Holdings", "200000", "One-off", "")), reason)
+
     def test_a_payment_the_store_says_too_little_of_names_no_row(self) -> None:
-        for less in ({"payeeName": ""}, {"amountMinor": None}, {"amountMinor": "x"}, {"asset": "NONE"}):
+        for less in ({"payeeName": ""}, {"amountMinor": None}, {"amountMinor": "x"}, {"amountMinor": "2²"}, {"amountMinor": "٢٠٠٠٠٠"}, {"asset": "NONE"}):
             with self.subTest(less=less):
                 self.assertEqual(R.the_row_of(self.ROWS, dict(self.payment("Northwind Supplies", "200000"), **less)), "")
 
