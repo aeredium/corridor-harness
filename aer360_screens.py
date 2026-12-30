@@ -47,7 +47,7 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # Three pages as Specs AER360-PAYEE-NET-1 and AER360-TOLD-1 leave them, walked twice over one company before they shipped (Spec HRW-9), on 30 December 2026:
 # Onboarding, PayeeRegistry and PaymentEntry, the last id of each.
 WALKED_PAGES = {
-    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4", "4f47c0c0ca82bdd3b3c4d037c43bcaf68cf4a340"),
+    "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4", "4f47c0c0ca82bdd3b3c4d037c43bcaf68cf4a340", "3e38d49f1635e82a47e10bd571c681edf1bf6846"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
     "components/Journey.tsx": "9229c4653a7b8d6b41863430ff9558d6acb9bc33",
     "components/Ledger.tsx": ("426a0a86a480626c8a204598ceaa7a8e8326079e", "39b92b87548ab4e06e103702bfda55e06a4ed27e", "be728299196381128aa8d50f801a9c7516feb569"),
@@ -58,9 +58,9 @@ WALKED_PAGES = {
     "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
     "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e", "98b8a7f65e98448a4a7d6c977e4821023d404ae3"),
     "screens/PayeeRegistry.tsx": ("e99cd1f1809341e3b4145656064ec2f390ab157f", "b3faf166595a1358663cece51f6e1732f6c1c5cf"),
-    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5", "834d9cb4d81f7253c0d8f2b941d4c5cc710f4a02"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
+    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5", "834d9cb4d81f7253c0d8f2b941d4c5cc710f4a02", "d89df56491a6c8291be40dd0d9f4f856091c92a0"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
     "screens/People.tsx": ("a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1", "935f398fb1506e45d4ff377d478838618cc7f143"),
-    "screens/Runs.tsx": "550201b60628f8aaf83f2ba82a83612b0e81de30",
+    "screens/Runs.tsx": ("550201b60628f8aaf83f2ba82a83612b0e81de30", "ef55e65f43b84d86ee7f3947e071fa6535247869"),
     "screens/SignIn.tsx": ("b3e8ad07fd501211dd819b2707ace885a63c1392", "5bd85bb8f7c2e255cdec7706d0c6cd4e44f8702a"),
     "screens/WalletPrincipal.tsx": ("755bd45f9c92b5d1d849c9d13b5c4aa022010d2b", "43ccf2692bb7e1be550d28237ed5babf4f8b9935"),
     "screens/Wallets.tsx": ("9dfdee200453f0749b8b9e407d5aaf2c93091f87", "b8654324204b72bf1830ac87bbe0132a226881df", "1159e8d9d79e8fd5b26c8b96484d40ea7e2f3482", "e977ec63dbff0a87ba4a529f559310b1ff505a38"),
@@ -451,8 +451,8 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
                      "recorded, how many are still needed, and who may still approve.",
             "control": None, "words": "approvals recorded for this address", "check": "said",
             "walked": ("POST", r"^/v1/payees/addresses/[^/]+/approve$", "approvals")}],
-    "R7": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 3",
-            "quote": "When the run is complete, submit it.", "control": "Submit", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
+    "R7": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md, edition 0.52 (Spec AER360-FILE-RUN-1); v8, ch. 7 Step 3: \"When the run is complete, submit it.\"",
+            "quote": "Then press Submit this run.", "control": "Submit this run", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
            {"source": LIBRARY + "17-references.md; the same in v8, ch. 15 Reference B › Duplicate (p. 53)",
             "quote": "DUPLICATE_UNACKNOWLEDGED: This looks like a payment that has already been made recently. Confirm it is intentional to continue.",
             "control": "Confirm it is intentional", "check": "duplicate", "when": "duplicate"},
@@ -460,8 +460,8 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
             "quote": "Once the last required approval lands, the run executes. Each payment is signed and sent to its network. You do not need to do "
                      "anything; the run page shows each payment settle in turn.", "control": None, "words": "paid", "check": "said",
             "walked": ("POST", r"^/v1/sets$")}],
-    "R7b": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 3",
-             "quote": "When the run is complete, submit it.", "control": "Submit", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
+    "R7b": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md, edition 0.52 (Spec AER360-FILE-RUN-1); v8, ch. 7 Step 3: \"When the run is complete, submit it.\"",
+             "quote": "Then press Submit this run.", "control": "Submit this run", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
             {"source": LIBRARY + "17-references.md; the same in v8, ch. 15 Reference B › Duplicate (p. 53)",
              "quote": "DUPLICATE_UNACKNOWLEDGED: This looks like a payment that has already been made recently. Confirm it is intentional to continue.",
              "control": "Confirm it is intentional", "check": "duplicate", "when": "duplicate"},
@@ -483,8 +483,8 @@ MANUAL_WORDS: Dict[str, List[Dict[str, Any]]] = {
             {"source": LIBRARY + "17-references.md (Spec AER360-SOL-114; not in v8)",
              "quote": "“SOLANA_TOKEN_ACCOUNT_ABSENT”: This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The "
                       "payee must receive USDC once before it can be paid here.", "control": None, "check": "none", "walked": ("GET", r"^/v1/payees$")}],
-    "R7s-1": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md; the same in v8, ch. 7 Step 3",
-               "quote": "When the run is complete, submit it.", "control": "Submit", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
+    "R7s-1": [{"source": LIBRARY + "07-making-a-payment-end-to-end.md, edition 0.52 (Spec AER360-FILE-RUN-1); v8, ch. 7 Step 3: \"When the run is complete, submit it.\"",
+               "quote": "Then press Submit this run.", "control": "Submit this run", "check": "pressed", "walked": ("POST", r"^/v1/sets$")},
               {"source": LIBRARY + "13-the-two-doors-to-the-chain.md (Spec AER360-SOL-114; not in v8)",
                "quote": "Where the estate pays on Solana, the same law holds on the estate's own two sources: the estate names two endpoints of its own, broadcasts each "
                         "payment through the first and accepts its confirmation only when both have it, and reads the balance and the blockhash height from both before "

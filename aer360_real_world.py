@@ -909,7 +909,7 @@ def amount_in_its_column(minor: Any, asset: str) -> str:
     """An amount as the run's page writes it, its asset in the column beside it (web/lib/format.ts, formatAssetQuantity): no zero at its end, 300000 of USDC is "0.3"."""
     text = str(minor or "")
     decimals = T.ASSET_DECIMALS.get(asset)
-    if decimals is None or not text.isdigit():
+    if decimals is None or not (text.isascii() and text.isdecimal()):  # "²" is a digit to isdigit() and no number to int()
         return ""
     whole, fraction = divmod(int(text), 10 ** decimals)
     return ("%d.%0*d" % (whole, decimals, fraction)).rstrip("0").rstrip(".")
@@ -917,22 +917,26 @@ def amount_in_its_column(minor: Any, asset: str) -> str:
 
 def the_row_of(rows: Sequence[str], payment: Dict[str, Any]) -> str:
     """
-    A payment's own row of a run's page, found by what that row shows of it (Runs.tsx, "Payments"): who is paid, whole, which it begins with and the badge of
-    a payee follows, and the amount in its asset, whole. THE PAGE SHOWS NO REFERENCE of a payment, so none is looked for: until Spec HRW-10 one was, first, and only the rows this suite had made up
-    carried it. Where several rows show the same payee and the same amount, the one that carries this payment's own words, the platform's or the estate's
-    sentence; and where that names none, or several, no row is named and the finding quotes the page (the security reading of pull request 43, finding 2).
+    A payment's own row of a run's page, found by what that row shows of it, COLUMN AFTER COLUMN (Runs.tsx, "Payments"): who is paid, whole, the badge of a
+    payee, the address, the amount, whole, and its asset. THE PAGE SHOWS NO REFERENCE of a payment, so none is looked for: until Spec HRW-10 one was, first,
+    and only the rows this suite had made up carried it. Where several rows show the same payee and the same amount, the one whose status and reason carry
+    this payment's own words, the platform's or the estate's sentence; and where these name none, or several, or each another, no row is named and the finding
+    quotes the page (the security readings of pull requests 43, finding 2, and 45, finding 1: the amount and the words were looked for anywhere in the row).
     """
     payee, asset = str(payment.get("payeeName") or ""), str(payment.get("asset") or "")
     amount = amount_in_its_column(payment.get("amountMinor"), asset)
     if not payee or not amount:
         return ""
-    shows = re.compile(r"^%s\s+(?:%s)\b.*(?<![\w.,])%s\s+%s(?!\w)" % (re.escape(payee), "|".join(map(re.escape, S.PAYEE_BADGES)), re.escape(amount), re.escape(asset)), re.S)
-    own = [w for w in rows if shows.search(w)]
+    shows = re.compile(r"^%s\s+(?:%s)\s+\S+\s+%s\s+%s\s+(?P<said>.*)$" % (re.escape(payee), "|".join(map(re.escape, S.PAYEE_BADGES)), re.escape(amount), re.escape(asset)), re.S)
+    own = [(w, found.group("said")) for w in rows for found in [shows.match(w)] if found]
+    if len(own) == 1:
+        return own[0][0]
+    named = set()
     for words in (str(payment.get("failureReason") or "")[:40], str(payment.get("founderSaid") or "")):
-        carrying = [w for w in own if words and words in w]
-        if len(own) > 1 and len(carrying) == 1:
-            return carrying[0]
-    return own[0] if len(own) == 1 else ""
+        carrying = [w for w, said in own if words and words in said]
+        if len(carrying) == 1:
+            named.add(carrying[0])
+    return named.pop() if len(named) == 1 else ""
 
 
 class RealWorld:
@@ -1179,6 +1183,21 @@ class RealWorld:
                                 "accountId": workspace.get("aapAccountId") or (previous or {}).get("workspace", {}).get("accountId")},
                   "estateCredentialId": session.get("credentialId") or (previous or {}).get("estateCredentialId"),
                   "credential": credential, "createdAt": (previous or {}).get("createdAt") or now_iso(), "savedAt": now_iso()}
+        PK.write_private(self.credential_path(v.key), record)
+        return record
+
+    def keep_the_counter(self, v: Visitor) -> Optional[Dict[str, Any]]:
+        """
+        The record that is stored of a person's key, written again with the counter their authenticator holds now, AND WITH NOTHING ELSE CHANGED: no session is
+        read, so nothing of one that was signed out, or of another's, can come into it. Where no record is stored, or the authenticator does not hold that
+        very key, nothing is written (the security reading of pull request 45, finding 4: `save_credential` was called here, which writes from the session).
+        """
+        record = None if self.folder.dry else self.load_credential_quietly(v.key)
+        stored = (record or {}).get("credential") or {}
+        held = next((c for c in v.credentials() if c.get("credentialId") and c.get("credentialId") == stored.get("credentialId")), None) if record else None
+        if record is None or held is None:
+            return None
+        record = dict(record, credential=dict(stored, signCount=held.get("signCount")), savedAt=now_iso())
         PK.write_private(self.credential_path(v.key), record)
         return record
 
@@ -1718,8 +1737,8 @@ class RealWorld:
         nobody vouched for (the security reading of pull request 43, finding 1: two of its stops left it open).
         """
         before = (v.session or {}).get("credentialId")
-        v.press(S.SIGN_OUT, answer=("POST", r"^/v1/auth/logout$"), why="to come back by the company's name")
-        try:
+        try:  # the press is in it: one that clicked, and then met an answer it did not expect or none, left the browser open (the reading of 45, finding 3)
+            v.press(S.SIGN_OUT, answer=("POST", r"^/v1/auth/logout$"), why="to come back by the company's name")
             self.opened_again(v, company, before)
         except Exception:
             v.close()
@@ -1736,9 +1755,9 @@ class RealWorld:
             raise StationStop("the sign-in page does not offer the company by its name, once: it offers %s, where %s was expected, once; nothing was pressed" % (
                 json.dumps(offered, ensure_ascii=False), company))
         verified = v.press(wanted, answer=("POST", r"^/v1/auth/login/verify$"), why="the company, by its name")
-        # THE KEY WAS USED AND ITS COUNTER MOVED, whatever the estate answered: it is kept at once, under the sign-in it is stored under and with nothing of
-        # the new one. A run that stopped before it was kept would come back with a counter the estate has seen already (the reading of 43, finding 4).
-        self.save_credential(v)
+        # THE KEY WAS USED AND ITS COUNTER MOVED, whatever the estate answered, or if its answer was lost: the counter is kept at once, and nothing else is.
+        # A run that stopped before it was kept would come back with a counter the estate has seen already (the reading of 43, finding 4).
+        self.keep_the_counter(v)
         if verified is None or not verified.ok or not isinstance(verified.json, dict):
             raise StationStop("%s pressed %s on the sign-in page and the estate answered %s; the page says %s" % (
                 v.name, company, verified.sentence() if verified else "nothing", json.dumps(" | ".join(v.refusals()) or "nothing more", ensure_ascii=False)))

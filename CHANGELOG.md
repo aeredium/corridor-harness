@@ -2,6 +2,21 @@
 
 Changes arrive here by pull request, never by a commit straight to `main`. Earlier changes are recorded in the README's spec references and in the git history: Spec T1 (13 September 2026) brought the corridor harness home; Specs T2 and T3 (14 and 15 September) amended A4, A5 and A6; Specs T5 and T6 (16 and 17 September) made the harness name no real tester and the fixture the Series, version 1.2.
 
+## Spec HRW-11 — A payment is held to its own columns, and a key's counter is kept and nothing else (30 December 2026)
+
+Spec HRW-11 (30 December 2026): AER 360 makes a run of a file of payments, and submits what was checked and nothing that was changed since (its Spec AER360-FILE-RUN-1). Three of the pages the browser leg goes through change with that work, and one passage of the manual that this harness holds names the button now. With it go the four points of the security reading of pull request 45.
+
+- `aer360_screens.py`: the passage of chapter 7 as edition 0.52 has it, "Then press Submit this run.", held for R7, R7b and R7s-1, with the button it names; and git's own id of `App.tsx`, `screens/PaymentEntry.tsx` and `screens/Runs.tsx` as they were walked, beside the ids that stood.
+- **The security reading of pull request 45, closed.**
+  - (1) **A payment's row is read column after column**, as Runs.tsx shows it: who is paid, whole; the badge of a payee; the address; the amount, whole; its asset. The amount was looked for anywhere after the badge, so a sentence that says "0.2 USDC" made another payment's row a row of 0.2, and a payee named "Acme" took the row of one named "Acme One-off". The payment's own words are looked for in what stands after the asset, and nowhere else in the row; and where the platform's words and the estate's point at different rows, none is named and the finding quotes the page.
+  - (2) An amount is the ten digits and no others: "²" passed for one, and would have stopped the station with an error in the place of the finding.
+  - (3) The press on *Sign out* stands inside the place where whatever stops the station closes the browser.
+  - (4) What is written of a key as soon as it was used is its counter, in the record that is stored of it, with nothing else of that record changed and no session read (`keep_the_counter`). Where none is stored, or the authenticator does not hold that very key, nothing is written.
+- The leg walks AER 360 as it is before that work, and after it.
+- **How it was verified.** Walked on 30 December 2026 over AER 360's own server and its own pages with that work in them (its tree `6d0750f4`, from which the one that ships differs in its change log alone), and with the harness as it stands here: the browser leg in a real Chromium, every station, twice; the API leg twice over one company, and twice over one that holds bitcoin; and AER 360's own Test drive, twice, every station but the one that compares it with the API leg, which does not walk it. `aer360_out_of_date.py`, held against that work, named the three pages and the manual's passage before this change and says after it that the harness is not out of date. Broken on purpose in sixteen ways, one at a time: each turned a test red, two of them once a trial was sharpened. The whole suite: 1,443 tests, none failing.
+- Not touched: what either leg does, what the harness pays, to whom, and its bound of one dollar a run; the corridor harness and the connect harness.
+- No secret is printed, logged or written.
+
 ## Spec HRW-10 — A refused payment is found by what the page shows of it, and AER 360 as its manual opens (30 December 2026)
 
 Spec HRW-10 (30 December 2026): AER 360 gives its Client Manual a page of its own (its Spec AER360-MANUAL-PAGE-1), on the owner's words of that day: "Give the manual its own page, of course." Two of the pages the browser leg goes through change with that work, and one passage of the manual that this harness holds is a sentence now and no longer a picture's caption. With it go the four points of the security reading of pull request 43, and two tests of this harness's own that were red on main.
