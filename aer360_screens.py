@@ -44,6 +44,8 @@ SOURCE = "aeredium/AERAccounts main at 9d347790 (25 December 2026, version 0.203
 # stands under that one alone: a payment is said to be paid there, and the leg no longer looks for the word that stood before it.
 # Eight pages as Spec AER360-ELEVEN-1 leaves them, walked twice over one company before it shipped (Spec HRW-8), on 30 December 2026: the last id of each.
 # PayeeRegistry and People stand under that one alone: the form that adds to each opens by its button there, and the leg presses it.
+# Three pages as Specs AER360-PAYEE-NET-1 and AER360-TOLD-1 leave them, walked twice over one company before they shipped (Spec HRW-9), on 30 December 2026:
+# Onboarding, PayeeRegistry and PaymentEntry, the last id of each.
 WALKED_PAGES = {
     "App.tsx": ("8a0cf29bc26f4d12fc45057ca8bc7fec25fdad54", "5bb39b23e2eeceecbb19ed46e6ea81701e621002", "18b55797792e0a2bc7ab8e37b65208faaf8485c4"),
     "components/ChainSelect.tsx": "9f045de9ce6cfe308ad92d60896a7691de755015",
@@ -54,9 +56,9 @@ WALKED_PAGES = {
     "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95", "35d027ebeb2d13e37112b83555eab1ac262dadc4", "59f856849746f81a52627470054822b43dad72cd"),
     "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e", "e324a903cab0fe060ef68d9a3820b19cdab5b2e2"),  # the third as Spec AER360-WALK-1 leaves it, walked before it shipped
     "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
-    "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e"),
-    "screens/PayeeRegistry.tsx": "e99cd1f1809341e3b4145656064ec2f390ab157f",
-    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
+    "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e", "98b8a7f65e98448a4a7d6c977e4821023d404ae3"),
+    "screens/PayeeRegistry.tsx": ("e99cd1f1809341e3b4145656064ec2f390ab157f", "b3faf166595a1358663cece51f6e1732f6c1c5cf"),
+    "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5", "834d9cb4d81f7253c0d8f2b941d4c5cc710f4a02"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
     "screens/People.tsx": "a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1",
     "screens/Runs.tsx": "550201b60628f8aaf83f2ba82a83612b0e81de30",
     "screens/SignIn.tsx": ("b3e8ad07fd501211dd819b2707ace885a63c1392", "5bd85bb8f7c2e255cdec7706d0c6cd4e44f8702a"),
