@@ -265,6 +265,8 @@ SOLANA_SLIP_SENT = ("the page sent a founder's slip to the estate instead of ref
 
 # WHAT A STOP BEFORE THE KEY LEAVES BEHIND: the one-time link was not spent, so whoever holds it may still use it (the security reading of pull request 42, finding 4).
 THE_LINK_STANDS = "The invitation was not used and stands until it expires: use its link, or withdraw it"
+# And of an estate that is not this harness's: nobody is told to use what the guard has just refused (the security reading of pull request 43, finding 3).
+ANOTHERS_LINK_STANDS = "That estate's invitation was not used and stands until it expires. Its link is not for this harness and is not to be used: have it withdrawn"
 
 
 class HarnessFault(E.HarnessError):
@@ -903,18 +905,34 @@ class Visitor:
 # ---------------------------------------------------------------------------
 # The runner.
 # ---------------------------------------------------------------------------
-def the_row_of(rows: Sequence[str], reference: str, reason: str = "", told: str = "") -> str:
+def amount_in_its_column(minor: Any, asset: str) -> str:
+    """An amount as the run's page writes it, its asset in the column beside it (web/lib/format.ts, formatAssetQuantity): no zero at its end, 300000 of USDC is "0.3"."""
+    text = str(minor or "")
+    decimals = T.ASSET_DECIMALS.get(asset)
+    if decimals is None or not text.isdigit():
+        return ""
+    whole, fraction = divmod(int(text), 10 ** decimals)
+    return ("%d.%0*d" % (whole, decimals, fraction)).rstrip("0").rstrip(".")
+
+
+def the_row_of(rows: Sequence[str], payment: Dict[str, Any]) -> str:
     """
-    A payment's own row of a run's page, as a person finds it: by the payment's reference, whole ("INV-1" is not "INV-10"). Where no row carries it, by the
-    platform's words, or by the estate's own sentence where those stand behind a press (Runs.tsx, "The exact words"): two payments refused for one cause are
-    refused in one sentence, so that names a row only where nothing else does (the security reading of pull request 42, finding 3).
+    A payment's own row of a run's page, found by what that row shows of it (Runs.tsx, "Payments"): who is paid, whole, which it begins with and the badge of
+    a payee follows, and the amount in its asset, whole. THE PAGE SHOWS NO REFERENCE of a payment, so none is looked for: until Spec HRW-10 one was, first, and only the rows this suite had made up
+    carried it. Where several rows show the same payee and the same amount, the one that carries this payment's own words, the platform's or the estate's
+    sentence; and where that names none, or several, no row is named and the finding quotes the page (the security reading of pull request 43, finding 2).
     """
-    by_reference = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(reference)) if reference else None
-    for found in (lambda w: bool(by_reference and by_reference.search(w)), lambda w: bool(reason) and reason[:40] in w, lambda w: bool(told) and told in w):
-        row = next((w for w in rows if found(w)), None)
-        if row is not None:
-            return row
-    return ""
+    payee, asset = str(payment.get("payeeName") or ""), str(payment.get("asset") or "")
+    amount = amount_in_its_column(payment.get("amountMinor"), asset)
+    if not payee or not amount:
+        return ""
+    shows = re.compile(r"^%s\s+(?:%s)\b.*(?<![\w.,])%s\s+%s(?!\w)" % (re.escape(payee), "|".join(map(re.escape, S.PAYEE_BADGES)), re.escape(amount), re.escape(asset)), re.S)
+    own = [w for w in rows if shows.search(w)]
+    for words in (str(payment.get("failureReason") or "")[:40], str(payment.get("founderSaid") or "")):
+        carrying = [w for w in own if words and words in w]
+        if len(own) > 1 and len(carrying) == 1:
+            return carrying[0]
+    return own[0] if len(own) == 1 else ""
 
 
 class RealWorld:
@@ -1562,7 +1580,7 @@ class RealWorld:
         try:
             self.adopt_estate(company, "the invitation page, before the link is spent")
         except RunStop as stop:  # another estate's page: its link is not spent either, and stands
-            raise RunStop("%s %s" % (stop.sentence, THE_LINK_STANDS), stop.station, stop.prerequisite, stop.kind)
+            raise RunStop("%s %s" % (stop.sentence, ANOTHERS_LINK_STANDS), stop.station, stop.prerequisite, stop.kind)
         if kept != company:
             self.finding("the invitation page offers another name than the company's", "the field holds %r and the estate answered %r" % (kept, company), SCREEN, expected="the company's name")
         v.press(S.ENROLMENT_CREATE_ACTION, answer=("POST", r"^/v1/auth/invite/verify$"), why="the page's one button")
@@ -1696,20 +1714,31 @@ class RealWorld:
         """
         Signed out, the sign-in page offers the company this browser has opened by its name (Spec AER360-PASSKEY-1), and one press opens it again, with the
         passkey that opened it and no other. A list that is not the one company, an answer that names no company and another credential's session each stop
-        the station, and the browser is closed with it: no later station goes on signed out, or in a session nobody vouched for.
+        the station, and WHATEVER STOPS IT once Sign out was pressed, the browser is closed with it: no later station goes on signed out, or in a session
+        nobody vouched for (the security reading of pull request 43, finding 1: two of its stops left it open).
         """
         before = (v.session or {}).get("credentialId")
         v.press(S.SIGN_OUT, answer=("POST", r"^/v1/auth/logout$"), why="to come back by the company's name")
+        try:
+            self.opened_again(v, company, before)
+        except Exception:
+            v.close()
+            raise
+
+    def opened_again(self, v: Visitor, company: str, before: Optional[str]) -> None:
+        """What follows the sign-out: every stop in it closes the browser, in one place (`company_by_its_name`)."""
         listed = v.page.get_by_role("list", name=S.SIGN_IN_COMPANIES, exact=True)
         v.must_appear(listed, "the companies this browser has opened, on the sign-in page")
         offered = [" ".join(t.split()) for t in listed.first.get_by_role("button").all_inner_texts()]
         self.step("page", v.name, "the sign-in page of a browser that has opened one company", page=" | ".join([v.heading()] + offered))
         wanted = S.sign_in_company(company, v.name)
         if len(offered) != 1 or not wanted.search(offered[0]):
-            v.close()
             raise StationStop("the sign-in page does not offer the company by its name, once: it offers %s, where %s was expected, once; nothing was pressed" % (
                 json.dumps(offered, ensure_ascii=False), company))
         verified = v.press(wanted, answer=("POST", r"^/v1/auth/login/verify$"), why="the company, by its name")
+        # THE KEY WAS USED AND ITS COUNTER MOVED, whatever the estate answered: it is kept at once, under the sign-in it is stored under and with nothing of
+        # the new one. A run that stopped before it was kept would come back with a counter the estate has seen already (the reading of 43, finding 4).
+        self.save_credential(v)
         if verified is None or not verified.ok or not isinstance(verified.json, dict):
             raise StationStop("%s pressed %s on the sign-in page and the estate answered %s; the page says %s" % (
                 v.name, company, verified.sentence() if verified else "nothing", json.dumps(" | ".join(v.refusals()) or "nothing more", ensure_ascii=False)))
@@ -1717,15 +1746,13 @@ class RealWorld:
         opened = verified.json.get("workspace") if isinstance(verified.json.get("workspace"), dict) else {}
         named = str(opened.get("name") or "").strip()
         if not named:
-            v.close()
             raise StationStop("the company's button opened a session that names no company, so it cannot be held to %s; nothing of it was kept" % company)
         v.hold_to_the_estate(named)  # another company than this run's stops it here
         if not before or verified.json.get("credentialId") != before:  # a sign-in that neither side names is not the same one
-            v.close()
             raise StationStop("the company's button opened it under another sign-in: it opened %s under %s, where %s was expected; nothing of that sign-in was kept" % (
                 company, last4(verified.json.get("credentialId")), last4(before)))
         v.session = verified.json
-        self.save_credential(v)  # the counter moved again: kept now, as after every sign-in
+        self.save_credential(v)  # and now under this session, as after every sign-in
         if not v.appears(v.page.get_by_role("navigation", name=S.SIDEBAR_NAME)):
             raise StationStop("%s opened %s by its name and the shell did not appear on %s" % (v.name, company, v.where()))
         v.guard()  # and the page, which names it again
@@ -3170,7 +3197,7 @@ class RealWorld:
             failures += 1
             reason = str(i.get("failureReason") or "")
             told = str(i.get("founderSaid") or "")
-            shown = the_row_of(page_words, str(i.get("invoiceRef") or ""), reason, told)
+            shown = the_row_of(page_words, i)
             # the estate's own sentence for the refusal: the one this payment carries (`founderSaid`), or the oldest of them, where the page says it
             plain = next((s for s in [told] + list(S.ESTATE_PLAIN_SENTENCES) if s and s in " | ".join(page_words)), None)
             self.finding("%s: %s %s was not landed" % (station, i.get("invoiceRef"), i.get("status")), "the run's page says %s%s; the store holds %s" % (
@@ -3820,7 +3847,7 @@ class RealWorld:
                 continue
             failures += 1
             reason = str(i.get("failureReason") or "")
-            shown = the_row_of(page_words, str(i.get("invoiceRef") or ""), reason, str(i.get("founderSaid") or ""))
+            shown = the_row_of(page_words, i)
             if T.PARTY_0_DENIED in reason:
                 self.finding("%s: the cluster refused the Solana payment and named no rule" % T.GROUP_100_FINDING_WORDS,
                              "the run's page says %s; BIS 100's party 0 answered \"%s\" — the rule is unnamed; filed under the Group 100 findings, not the estate's (Spec T29 §0a.5)" % (

@@ -31,6 +31,7 @@ import aer360_tables as T  # noqa: E402
 from tests import real_world_double as W  # noqa: E402
 from tests import real_world_screens as SC  # noqa: E402
 from tests import test_aer360_double as D  # noqa: E402
+from tests.the_change_log import out_of_order  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALL_PASS = {"S%d" % n: E.PASS for n in range(1, 8)}
@@ -743,7 +744,9 @@ class TheNamesOfTheKeys(unittest.TestCase):
             leg = s.walk()
         self.assertEqual(outcomes(leg)["R1"], E.FAIL)
         self.assertIn(R.NOT_PINNED_ESTATE % ("Rehearsal House", ", ".join(T.HARNESS_ESTATE_NAMES)), line_of(leg, "R1"))
-        self.assertIn(R.THE_LINK_STANDS, line_of(leg, "R1"))
+        # What the guard has just refused, nobody is told to use (the security reading of pull request 43, finding 3).
+        self.assertIn(R.ANOTHERS_LINK_STANDS, line_of(leg, "R1"))
+        self.assertNotIn("use its link", line_of(leg, "R1"))
         self.assertFalse(any(x.route == "POST /v1/auth/invite/verify" for x in leg.exchanges))
         self.assertEqual(estate.keys_made, [])
 
@@ -814,6 +817,49 @@ class TheNamesOfTheKeys(unittest.TestCase):
                 self.stopped_before_anything_more(leg, "the company's button opened a session that names no company")
                 self.assertTrue(kept)
                 self.assertEqual({company for _, company in kept}, {T.HARNESS_ESTATE_NAMES[0]})
+
+    def test_a_companys_button_that_the_estate_refuses_or_fails_stops_the_station_and_closes_its_browser(self) -> None:
+        """Two stops left the browser open, signed out, with the first sign-in still in hand (the security reading of pull request 43, finding 1)."""
+        for answer, said in (((401, {"error": {"code": "NOT_AUTHENTICATED", "message": "That passkey did not open this company."}}), "NOT_AUTHENTICATED: That passkey did not open"),
+                             ((500, {"error": {"code": "INTERNAL_ERROR", "message": "Something went wrong."}}), "INTERNAL_ERROR: Something went wrong")):
+            with self.subTest(answer=answer[0]):
+                estate = W.ScreensEstate()
+                real, times = estate.login_verify, []
+
+                def answered(body: Any, set_cookie: Any, real: Any = real, times: List[int] = times, answer: Any = answer) -> Any:
+                    times.append(1)
+                    return answer if len(times) == 2 else real(body, set_cookie)
+
+                with mock.patch.object(estate, "login_verify", answered):
+                    leg = Setting(estate=estate).walk()
+                self.assertEqual(outcomes(leg)["R2"], E.FAIL)
+                self.stopped_before_anything_more(leg, said)
+
+    def test_the_keys_counter_is_kept_whatever_stops_the_second_sign_in(self) -> None:
+        """The key was used, so its counter moved: a later run that came back with the older one would be refused by an estate that counts (finding 4)."""
+        counts: List[Tuple[int, Any]] = []
+        real_write = R.PK.write_private
+
+        def listening(path: str, record: Any) -> Any:
+            if isinstance(record, dict) and "estateCredentialId" in record:
+                counts.append((int(record["credential"]["signCount"]), record["estateCredentialId"]))
+            return real_write(path, record)
+
+        estate = W.ScreensEstate()
+        real, times = estate.login_verify, []
+
+        def answered(body: Any, set_cookie: Any) -> Any:
+            status, session = real(body, set_cookie)
+            times.append((len(counts), session.get("credentialId")))
+            return (status, dict(session, workspace={})) if len(times) == 2 else (status, session)
+
+        with mock.patch.object(R.PK, "write_private", listening), mock.patch.object(estate, "login_verify", answered):
+            leg = Setting(estate=estate).walk()
+        self.stopped_before_anything_more(leg, "the company's button opened a session that names no company")
+        before, after = counts[:times[1][0]], counts[times[1][0]:]
+        self.assertTrue(after)
+        self.assertGreater(after[0][0], before[-1][0])
+        self.assertEqual({sign_in for _, sign_in in after}, {times[0][1]})  # under the sign-in it was stored under
 
     def test_a_companys_button_that_opens_another_company_stops_the_run_and_nothing_of_it_is_kept(self) -> None:
         kept: List[Tuple[Any, Any]] = []
@@ -949,23 +995,50 @@ class AFormInItsPlace(unittest.TestCase):
 
 
 class ARefusedPaymentsRow(unittest.TestCase):
-    """The row a finding quotes is the payment's own (the security reading of pull request 42, finding 3)."""
+    """The row a finding quotes is the payment's own, by what the run's page shows of it (the security readings of pull requests 42, finding 3, and 43, finding 2)."""
 
     TOLD = "Your charter refused this payment. Change the amount and enter it again."
-    ROWS = ("Northwind Supplies, 0.20 USDC, failed. %s INV-10" % TOLD, "Contoso Legal, 0.30 USDC, failed. %s INV-1" % TOLD, "Tailspin Offices, 0.10 USDC, failed. denied: policy")
+    NORTHWIND = "Northwind Supplies Approved payee 0x1a2b…3c4d 0.2 USDC Arbitrum One Failed — %s The exact words" % TOLD
+    NORTHWIND_TWO = "Northwind Supplies Two Approved payee 0x5e6f…7a8b 0.2 USDC Arbitrum One Failed — %s The exact words" % TOLD
+    CONTOSO = "Contoso Legal Approved payee 0x9c0d…1e2f 10.2 USDC Arbitrum One Failed — denied: policy"
+    ROWS = ("Failed", NORTHWIND_TWO, NORTHWIND, CONTOSO)
 
-    def test_it_is_found_by_its_reference_first_and_the_reference_is_held_whole(self) -> None:
-        self.assertEqual(R.the_row_of(self.ROWS, "INV-1", "denied: policy", self.TOLD), self.ROWS[1])
-        self.assertEqual(R.the_row_of(self.ROWS, "INV-10", "", self.TOLD), self.ROWS[0])
+    @classmethod
+    def payment(cls, payee: str, minor: str, reason: str = "denied: policy", told: str = TOLD, asset: str = "USDC") -> Dict[str, Any]:
+        return {"payeeName": payee, "amountMinor": minor, "asset": asset, "failureReason": reason, "founderSaid": told, "invoiceRef": "INV-1"}
 
-    def test_where_no_row_carries_it_the_platforms_words_name_the_row_and_the_estates_sentence_last(self) -> None:
-        self.assertEqual(R.the_row_of(self.ROWS, "INV-7", "denied: policy", self.TOLD), self.ROWS[2])
-        self.assertEqual(R.the_row_of(self.ROWS, "INV-7", "", self.TOLD), self.ROWS[0])
+    def test_it_is_found_by_its_payee_and_its_amount_each_held_whole(self) -> None:
+        self.assertEqual(R.the_row_of(self.ROWS, self.payment("Northwind Supplies", "200000")), self.NORTHWIND)
+        self.assertEqual(R.the_row_of(self.ROWS, self.payment("Northwind Supplies Two", "200000")), self.NORTHWIND_TWO)
+        self.assertEqual(R.the_row_of(self.ROWS, self.payment("Contoso Legal", "10200000")), self.CONTOSO)
+        # "10.2 USDC" is no payment of 0.2, and one refused for the same cause and quoted in the same sentence is not taken for another.
+        self.assertEqual(R.the_row_of(self.ROWS, self.payment("Contoso Legal", "200000")), "")
+        self.assertEqual(R.the_row_of(self.ROWS, self.payment("Tailspin Offices", "200000")), "")
 
-    def test_a_payment_with_no_reference_and_no_words_names_no_row(self) -> None:
-        self.assertEqual(R.the_row_of(self.ROWS, ""), "")
-        self.assertEqual(R.the_row_of(self.ROWS, "", "", ""), "")
+    def test_two_rows_that_show_the_same_payee_and_amount_are_told_apart_by_the_payments_own_words_or_not_at_all(self) -> None:
+        twice = ("Failed", self.NORTHWIND, self.NORTHWIND.replace(self.TOLD, "The network did not answer.").replace("The exact words", "timeout: no answer"))
+        self.assertEqual(R.the_row_of(twice, self.payment("Northwind Supplies", "200000", "", self.TOLD)), twice[1])
+        self.assertEqual(R.the_row_of(twice, self.payment("Northwind Supplies", "200000", "timeout: no answer", "")), twice[2])
+        self.assertEqual(R.the_row_of(twice, self.payment("Northwind Supplies", "200000", "", "")), "")
+        self.assertEqual(R.the_row_of(("Failed", self.NORTHWIND, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), "")
 
+    def test_a_payment_the_store_says_too_little_of_names_no_row(self) -> None:
+        for less in ({"payeeName": ""}, {"amountMinor": None}, {"amountMinor": "x"}, {"asset": "NONE"}):
+            with self.subTest(less=less):
+                self.assertEqual(R.the_row_of(self.ROWS, dict(self.payment("Northwind Supplies", "200000"), **less)), "")
+
+    def test_an_amount_is_written_as_the_page_writes_it_in_its_column(self) -> None:
+        for minor, asset, shown in (("300000", "USDC", "0.3"), ("1000000", "USDC", "1"), ("1", "USDC", "0.000001"), ("10000000", "USDC", "10"), ("1500000", "SOL", "0.0015")):
+            self.assertEqual(R.amount_in_its_column(minor, asset), shown)
+
+    def test_the_rows_of_the_pages_own_double_are_found(self) -> None:
+        """The double draws the row as Runs.tsx does: both payments of a run refused for one cause, each with its own row."""
+        leg = Setting(estate=SigningRefusingEstate()).walk()
+        shown = {f.probe.split(" ")[1]: f.page for f in leg.findings if f.probe.startswith("R7: ") and f.probe.endswith("was not landed")}
+        self.assertEqual(len(shown), 2)
+        self.assertEqual(len(set(shown.values())), 2)
+        for page in shown.values():
+            self.assertRegex(page, r"^\S.* USDC Arbitrum One ")
 
 class TheWaitingRun(unittest.TestCase):
     """A run that waits for an approval is approved only on an inbox card that names it (the owner's second change of 9 October 2026)."""
@@ -1660,9 +1733,9 @@ class TheDocuments(unittest.TestCase):
     def test_the_changelog_carries_section_8s_line_word_for_word_above_t28(self) -> None:
         text = read(os.path.join(ROOT, "CHANGELOG.md"))
         self.assertIn("## Spec HRW-1 — Harness Real World: the browser leg of the estate harness (7 October 2026, revised 9 October 2026)\n\n%s\n" % SECTION_8, text)
-        self.assertLess(text.index("## Spec T29 and HRW-2"), text.index("## Spec HRW-1"), "Spec T29's entry above it, the newest")
-        self.assertLess(text.index("## Spec HRW-1"), text.index("## Spec T28"))
-        entry = text.split("## Spec HRW-1", 1)[1].split("## Spec T28", 1)[0]
+        self.assertLess(text.index("## Spec T29 and HRW-2"), text.index("## Spec HRW-1 "), "Spec T29's entry above it, the newest")
+        self.assertLess(text.index("## Spec HRW-1 "), text.index("## Spec T28"))
+        entry = text.split("## Spec HRW-1 ", 1)[1].split("## Spec T28", 1)[0]
         for words in ("`aer360_real_world.py` (new)", "`aer360_screens.py` (new)", "`aer360_tables.py`", "`tests/test_harness_real_world.py`",
                       "`tests/real_world_double.py`", "`tests/real_world_screens.py`", "**Auditor**", "**Attacker**", "**Optimiser**", "**Implementer**",
                       "**Customer Support**", "**Where the spec and the code part company**", "Not touched"):
@@ -1680,32 +1753,8 @@ class TheDocuments(unittest.TestCase):
         text = read(os.path.join(ROOT, "CHANGELOG.md"))
         title = "## Spec T29 and HRW-2 — The two legs of the estate harness learn the Solana road (24 October 2026, amended 30 October 2026)"
         self.assertIn("%s\n\n%s\n" % (title, SECTION_6_T29), text)
-        t31 = "## Spec T31 — The estate harness learns AER360-118 and CAT-16, and never strands its estate (1 November 2026)"
-        t32 = "## Spec T32 — The estate harness learns that an estate holds bitcoin (14 November 2026)"
-        t33 = "## Spec T33 — The Pathfinder's owner lists the contract its agent's key delegates to (27 November 2026)"
-        t34 = "## Spec T34 — The Pathfinder reads a trade made of two operations (28 November 2026)"
-        t35 = "## Spec T35 — The estate harness walks today's estate, whole (13 December 2026)"
-        t37 = "## Spec T37 — The reference copy names no real person and no client, and the principal's option is matched whole (13 December 2026)"
-        t38 = "## Spec T38 — The estate harness walks the estate of 20 December 2026, whole (20 December 2026)"
-        hrw8 = "## Spec HRW-8 — The browser leg opens a form where it stands folded, and goes on in no session that nobody vouched for (30 December 2026)"
-        hrw7 = "## Spec HRW-7 — The browser leg reads a payment as paid, and holds a page before it presses (28 December 2026)"
-        hrw6 = "## Spec HRW-6 — The browser leg knows a passkey by its company's name (27 December 2026)"
-        hrw5 = "## Spec HRW-5 — Both legs know AER 360 in its new look, with seven corrections (27 December 2026)"
-        hrw3 = "## Spec HRW-3 — Both legs of the estate harness are brought up to date, and one command says when they are not (26 December 2026)"
-        self.assertEqual(text.index("## "), text.index(hrw8), "the newest entry first: Spec HRW-8's since 30 December 2026, then HRW-7's, then HRW-6's, then HRW-5's, then HRW-3's, then T38's, then T37's, then T35's, then T34's, then T33's, then T32's, then T31's, then T29's")
-        self.assertLess(text.index(hrw8), text.index(hrw7))
-        self.assertLess(text.index(hrw7), text.index(hrw6))
-        self.assertLess(text.index(hrw6), text.index(hrw5))
-        self.assertLess(text.index(hrw5), text.index(hrw3))
-        self.assertLess(text.index(hrw3), text.index(t38))
-        self.assertLess(text.index(t38), text.index(t37))
-        self.assertLess(text.index(t37), text.index(t35))
-        self.assertLess(text.index(t35), text.index(t34))
-        self.assertLess(text.index(t34), text.index(t33))
-        self.assertLess(text.index(t33), text.index(t32))
-        self.assertLess(text.index(t32), text.index(t31))
-        self.assertLess(text.index(t31), text.index(title))
-        entry = text.split(title, 1)[1].split("## Spec HRW-1", 1)[0]
+        self.assertEqual(out_of_order(text), [])  # the newest first (tests/the_change_log.py)
+        entry = text.split(title, 1)[1].split("## Spec HRW-1 ", 1)[0]
         for words in ("`aer360_real_world.py`", "`aer360_screens.py`", "`aer360_tables.py`", "`aer360_answers.py`", "`aer360_harness.py`", "`tests/real_world_double.py`",
                       "`tests/real_world_screens.py`", "`tests/test_the_harness_walks_the_solana_road.py`", "`tests/test_harness_real_world.py`", "**Auditor**", "**Attacker**",
                       "**Optimiser**", "**Implementer**", "**Customer Support**", "**Where the spec and the code part company**", "Not touched", "No secret.",

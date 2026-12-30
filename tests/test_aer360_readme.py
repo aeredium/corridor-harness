@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import aer360_harness as H  # noqa: E402
+from tests.the_change_log import out_of_order  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -482,36 +483,21 @@ class ChangelogTest(unittest.TestCase):
         for words in ("*What each station leaves on the estate.*", "never pays and never moves money", "skipped by name", "never withdraws", "the run's own mark"):
             self.assertIn(words, paragraph, words)
 
+    def test_an_entry_in_the_wrong_place_is_noticed(self):
+        nine, ten, later = ("## Spec HRW-9 — A (30 December 2026)\n\nx\n", "## Spec HRW-10 — B (30 December 2026)\n\ny\n", "## Spec T40 — C (1 January 2027)\n\nz\n")
+        self.assertEqual(out_of_order(later + ten + nine), [])
+        self.assertEqual(out_of_order(nine + ten), ["Spec HRW-9 — A (30 December 2026) stands above Spec HRW-10 — B (30 December 2026)"])
+        self.assertEqual(out_of_order(ten + later), ["Spec HRW-10 — B (30 December 2026) stands above Spec T40 — C (1 January 2027)"])
+        self.assertEqual(out_of_order(ten + "## A word\n"), ["A word: this title names no spec and no day"])
+        self.assertEqual(out_of_order(""), ["the change log holds no entry"])
+
     def test_the_changelog_records_spec_t31_first_and_names_every_change(self):
         text = read("CHANGELOG.md")
-        # Spec T37's entry (the repair of the estate harness's reference copy and of the principal's match, 13 December 2026) is the newest; Spec T35's
-        # (the estate harness's, 13 December 2026) stands directly after it; Spec T34's (Pathfinder's, 28 November 2026) stands directly after that, and
-        # Spec T33's (Pathfinder's, 27 November 2026) directly after that; Spec T32's, the estate harness's of 14 November 2026, stands directly after that,
-        # and Spec T31's directly after that
-        # Spec T38's entry (the estate harness walks the estate of 20 December 2026, whole) is the newest from 20 to 26 December 2026, and Spec T37's stands
-        # directly after it; Spec HRW-3's (both legs brought up to date) is the newest from 26 December 2026, and Spec T38's stands directly after it;
-        # Spec HRW-5's (both legs know the new look and its seven corrections) came on 27 December 2026, and Spec HRW-3's stands directly after it; Spec
-        # HRW-6's (a passkey by its company's name) came the same day, and Spec HRW-5's stands directly after it; Spec HRW-7's (a payment is said to be
-        # paid) came on 28 December 2026, and Spec HRW-6's stands directly after it; Spec HRW-8's (a form is opened where it stands folded) is the newest
-        # since 30 December 2026, and Spec HRW-7's stands directly after it
-        self.assertEqual(text.index("## "), text.index(self.HRW8_TITLE), "the newest entry first")
-        self.assertNotIn("\n## ", text.split(self.HRW8_TITLE, 1)[1].split(self.HRW7_TITLE, 1)[0], "no entry stands between Spec HRW-8's and Spec HRW-7's")
-        self.assertNotIn("\n## ", text.split(self.HRW7_TITLE, 1)[1].split(self.HRW6_TITLE, 1)[0], "no entry stands between Spec HRW-7's and Spec HRW-6's")
-        self.assertNotIn("\n## ", text.split(self.HRW6_TITLE, 1)[1].split(self.HRW5_TITLE, 1)[0], "no entry stands between Spec HRW-6's and Spec HRW-5's")
-        self.assertNotIn("\n## ", text.split(self.HRW5_TITLE, 1)[1].split(self.HRW3_TITLE, 1)[0], "no entry stands between Spec HRW-5's and Spec HRW-3's")
-        self.assertNotIn("\n## ", text.split(self.HRW3_TITLE, 1)[1].split(self.T38_TITLE, 1)[0], "no entry stands between Spec HRW-3's and Spec T38's")
-        self.assertLess(text.index(self.T38_TITLE), text.index(self.T37_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T38_TITLE, 1)[1].split(self.T37_TITLE, 1)[0], "no entry stands between Spec T38's and Spec T37's")
-        self.assertLess(text.index(self.T37_TITLE), text.index(self.T35_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T37_TITLE, 1)[1].split(self.T35_TITLE, 1)[0], "no entry stands between Spec T37's and Spec T35's")
-        self.assertLess(text.index(self.T35_TITLE), text.index(self.T34_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T35_TITLE, 1)[1].split(self.T34_TITLE, 1)[0], "no entry stands between Spec T35's and Spec T34's")
-        self.assertLess(text.index(self.T34_TITLE), text.index(self.T33_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T34_TITLE, 1)[1].split(self.T33_TITLE, 1)[0], "no entry stands between Spec T34's and Spec T33's")
-        self.assertLess(text.index(self.T33_TITLE), text.index(self.T32_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T33_TITLE, 1)[1].split(self.T32_TITLE, 1)[0], "no entry stands between Spec T33's and Spec T32's")
-        self.assertLess(text.index(self.T32_TITLE), text.index(self.T31_TITLE))
-        self.assertNotIn("\n## ", text.split(self.T32_TITLE, 1)[1].split(self.T31_TITLE, 1)[0], "no entry stands between Spec T32's and Spec T31's")
+        # The newest entry first, whichever it is (tests/the_change_log.py); and none of these is gone from it.
+        self.assertEqual(out_of_order(text), [])
+        for title in (self.HRW8_TITLE, self.HRW7_TITLE, self.HRW6_TITLE, self.HRW5_TITLE, self.HRW3_TITLE, self.T38_TITLE, self.T37_TITLE, self.T35_TITLE, self.T34_TITLE,
+                      self.T33_TITLE, self.T32_TITLE, self.T31_TITLE):
+            self.assertIn(title, text)
         entry = text.split(self.T31_TITLE, 1)[1].split("## Spec T29 and HRW-2", 1)[0]
         for words in ("`aer360_answers.py`", "`aer360_harness.py`", "`tests/test_aer360_double.py`", "`tests/test_the_estate_harness_learns_118_and_cat_16.py`",
                       "`tests/fixtures/aer360-readback-2026-11-01.json`", "`lines_beside`", "`charter_change_that_waits`", "`finish_charter_change`",
