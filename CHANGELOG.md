@@ -2,6 +2,16 @@
 
 Changes arrive here by pull request, never by a commit straight to `main`. Earlier changes are recorded in the README's spec references and in the git history: Spec T1 (13 September 2026) brought the corridor harness home; Specs T2 and T3 (14 and 15 September) amended A4, A5 and A6; Specs T5 and T6 (16 and 17 September) made the harness name no real tester and the fixture the Series, version 1.2.
 
+## Spec HRW-9 — Three pages of AER 360, as they were walked (30 December 2026)
+
+Spec HRW-9 (30 December 2026): AER 360 says that an address is approved for one network, and lets a company give a payee it has already an address on another (its Spec AER360-PAYEE-NET-1); and it tells support of a night that was not closed (its Spec AER360-TOLD-1). Three of the pages the browser leg goes through change with that work. Both legs were walked over them as they stand, and nothing in them had to be taught.
+
+- `aer360_screens.py`, the register of walked pages: git's own id of `screens/Onboarding.tsx`, `screens/PayeeRegistry.tsx` and `screens/PaymentEntry.tsx` as they were walked, beside the ids that stood. Without them `aer360_out_of_date.py` would ask for a walk that was made.
+- The leg walks AER 360 as it is before that work, and after it.
+- **How it was verified.** Walked on 30 December 2026 over AER 360's own server and its own pages with that work in them (its tree `cfc72077`, from which the one that ships differs in its change log alone): the browser leg in a real Chromium, twice over one company, every station; the API leg twice over one company, and twice over one that holds bitcoin; and AER 360's own Test drive, twice, every station but the one that compares it with the API leg, which does not walk it. `aer360_out_of_date.py`, held against that work, named the three pages before this change and says after it that the harness is not out of date; each id taken away again is named again. The whole suite: 1,433 tests, none failing.
+- Not touched: what either leg does, what the harness pays, to whom, and its bound of one dollar a run; the corridor harness and the connect harness.
+- No secret is printed, logged or written.
+
 ## Spec HRW-8 — The browser leg opens a form where it stands folded, and goes on in no session that nobody vouched for (30 December 2026)
 
 Spec HRW-8 (30 December 2026): AER 360 says each thing once, and where it is done (its Spec AER360-ELEVEN-1), on the owner's order of 29 December to weigh a colleague's eleven points and do what is right in them. On People and Payees the list comes first, and the form that adds to it opens beneath the button that asks for it. The browser leg filled both forms where they had always stood, and would have found neither. The API leg holds three sentences of the estate's that change: an archived wallet is brought back *with Bring back* and no longer *under Archived*, and a network is said by its name in the refusal of a venue's contract and in the groups' own. And the four points of the last reading of this repository are closed.
