@@ -1490,6 +1490,10 @@ NO_SESSION_TO_MARK_SENTENCE = "skipped by name: no person of the harness who may
 COUNT_NOT_MET_SENTENCE = ("skipped by name: %s takes the agreement of %s by the estate's own word, and the harness holds sessions for %d person(s) beside the one who asks (%s), "
                           "so the harness's people cannot meet the count; nothing was asked and nothing was changed (Spec T38, law 3); counted as skipped and never as passed")
 PREREQUISITE_LACKING_SENTENCE = "skipped by name: %s; nothing was asked and nothing was changed (Spec T38, law 8); counted as skipped and never as passed"
+# Spec HRW-13: AER 360 sends the link of an invitation to the person it is for, by email, and answers it to nobody but one who may change the company's rules alone (its Spec
+# AER360-RULES-1, routes/invites.ts, linkIsShownTo). Where no mail is sent, as on the stand this harness is walked on, it is answered as it was.
+LINK_BY_EMAIL_ALONE_SENTENCE = "the invitation was made, and its link went to %s by email alone: the estate shows it to nobody but one who may change the company's rules alone (Spec AER360-RULES-1), and this harness opens no mailbox"
+
 NO_CONTROL_SENTENCE = ("skipped by name: the review of a payment to the removed address was not refused, and no approved address of the harness's own could be offered the same "
                        "review as a control (%s), so whether the removed address was judged as an approved one could not be told; no run was created and nothing was "
                        "paid (Spec T38, law 8); counted as skipped and never as passed")

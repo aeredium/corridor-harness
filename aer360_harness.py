@@ -454,6 +454,7 @@ CEILING_PARTNER_UNANSWERED = A.CEILING_PARTNER_UNANSWERED
 # the approval that meets the count writes it in the same request (state `written`). The roads are the inbox's, each approval under the approver's own
 # passkey (passkeysign.ts, purpose `charter.change`, the digest `charter-change:<workspace id>:<change id>:<issuedAtMs>`).
 INTERVIEW_AWAITING_CHANGE_APPROVALS = "awaiting_change_approvals"  # wire.ts INTERVIEW_AWAITING_CHANGE_APPROVALS
+NEW_ACCOUNT_KIND = "account_opening"  # wire.ts CharterChangeView.kind, of a new wallet account (Spec AER360-RULES-1)
 CHARTER_CHANGES_ROUTE = "/v1/charter-changes"                       # GET: every change of the estate that waits or stands approved, as the caller reads it
 CHARTER_CHANGE_APPROVE_OPTIONS_ROUTE = "/v1/charter-changes/%s/approve/options"
 CHARTER_CHANGE_APPROVE_ROUTE = "/v1/charter-changes/%s/approve"
@@ -1892,7 +1893,9 @@ class Runner:
         `awaiting_approvals` is pressed again under the same rule: Finish the write asks the platform again; it does not sign. Spec T31 §1.1: a
         Policy Interview's 202 in Spec AER360-118's shape — `{state: awaiting_change_approvals, interviewId, change}`, the charter change that waits
         for its quorum — is returned as the estate answered it, and S3 finishes it (`finish_charter_change`); and the confirm is one press with its
-        options, made once more where the estate refuses the passkey's counter as low and says the figure it expects (§1.5).
+        options, made once more where the estate refuses the passkey's counter as low and says the figure it expects (§1.5). Spec HRW-13: a new wallet
+        account waits for the same people in the same shape since AER 360's Spec AER360-RULES-1; it is finished here (`agree_to_the_account`), and what is
+        returned is what the last approval's write left: the write that waits for the list's own approvers, under the rule above, or the account written.
         """
         walked_back: Dict[str, str] = {}  # Spec T12 §1: a question walked back to once, so a second is a failure and never a loop
         state = page.get("state")
@@ -1948,6 +1951,10 @@ class Runner:
                 if interview_type == "policy":
                     expected += ("; or, for an amendment whose standing charter asks more than the confirmer's agreement (C12), HTTP 202 with state %s, interviewId and "
                                  "the change — the charter change that waits for its quorum (Spec AER360-118), finished by the approvers it names (Spec T31 §1.1)" % INTERVIEW_AWAITING_CHANGE_APPROVALS)
+                else:
+                    expected += ("; or, where the standing charter asks more than the confirmer's agreement to a change of the rules (C12), HTTP 202 with state %s, interviewId "
+                                 "and the change, its kind %s — the new account that waits for the same people (Spec AER360-RULES-1), finished by them (Spec HRW-13)" % (
+                                     INTERVIEW_AWAITING_CHANGE_APPROVALS, NEW_ACCOUNT_KIND))
                 if change_wait is not None:
                     result = "HTTP 202, the charter change waits for its quorum: %s" % self.charter_change_words(change_wait.get("change") or {})
                 elif waiting is not None:
@@ -1958,7 +1965,7 @@ class Runner:
                 if change_wait is not None:
                     self.facts["interview_state"][interview_type] = INTERVIEW_AWAITING_CHANGE_APPROVALS
                     if interview_type != "policy":
-                        raise StationStop("POST compile answered HTTP 202 with a charter change (state %s), which only a Policy Interview's amendment opens" % INTERVIEW_AWAITING_CHANGE_APPROVALS)
+                        return self.agree_to_the_account(station, change_wait, who, accept_wait)
                     return change_wait
                 # THE STATUS IS ASSERTED, NOT ONLY THE BODY (Spec T19 §2, as T19 words it): 200 for a write that finishes, 202 for the write that waits
                 if compiled.status == 202 and waiting is None:
@@ -1976,6 +1983,29 @@ class Runner:
                 self.facts["charter"][interview_type] = compiled.json.get("charter") or {}
                 return compiled.json
             raise StationStop("the interview stands in state %r after its questions; the read-back was not reached" % state)
+
+    def agree_to_the_account(self, station: str, change_wait: Dict[str, Any], founder: Person, accept_wait: bool) -> Dict[str, Any]:
+        """
+        Spec HRW-13: a new wallet account that waits for the people who may change the company's rules (AER 360's Spec AER360-RULES-1), finished by them on
+        the road a charter change has (`finish_charter_change`). The change must be called what it is, `account_opening`: an estate that holds an account
+        under another name is told as a finding. What the last approval's write left is returned: where the platform holds the list for its own approvers,
+        the 202 of Spec 109, under `confirm_and_compile`'s own rule for it; else the account written, with the record of who agreed. No compiled charter is
+        in either, as in an amendment's, so what is read from a charter later is read from the book (`charter_terms`, `tiers`) and S10 says it compared none.
+        """
+        view = change_wait.get("change") or {}
+        if view.get("kind") != NEW_ACCOUNT_KIND:
+            self.finding(station, "the kind of the change a new wallet account waits as", None, None, "kind %s" % NEW_ACCOUNT_KIND, "kind %s" % json.dumps(view.get("kind")))
+        record = self.finish_charter_change(station, view, founder, opened_this_run=True)
+        waiting = record.get("list_wait")
+        if waiting is not None:
+            self.facts["interview_state"]["wallet_account"] = T.INTERVIEW_AWAITING_APPROVALS
+            if not accept_wait:
+                raise StationStop("the write is waiting for approvals; %s expects a write that finishes" % station)
+            return dict(waiting, agreed=record)
+        if not record["written"]:
+            raise StationStop("the new wallet account waits for the people who may change the rules and could not be finished: %s" % record["said"], prerequisite=CHARTER_CHANGE_PREREQUISITE)
+        self.facts["interview_state"]["wallet_account"] = "written"
+        return {"state": "written", "interviewId": change_wait.get("interviewId"), "agreed": record}
 
     @staticmethod
     def write_that_waits(answer: Answer) -> Optional[Dict[str, Any]]:
@@ -2171,6 +2201,13 @@ class Runner:
             self.facts["invites_minted"].append({"person": person.key, "role": role, "invite": invite})
         return minted
 
+    @staticmethod
+    def no_link_said(email: str, minted: Answer) -> str:
+        """Why nobody can be let in by this invitation: the estate's own words where it made none, and where its link is in the person's mailbox, that it is there (Spec HRW-13)."""
+        if minted.ok and isinstance(minted.json, dict) and "url" in minted.json and minted.json["url"] is None:
+            return T.LINK_BY_EMAIL_ALONE_SENTENCE % email
+        return minted.sentence()
+
     def bring_in(self, station: str, person: Person, role: str) -> str:
         """Enrol a person by a freshly minted invitation, or sign them in with the stored passkey."""
         if person.signed_in:
@@ -2183,7 +2220,7 @@ class Runner:
             return "the stored passkey was refused: %s" % verified.sentence()
         minted = self.mint_invite(station, person, role)
         if not minted.ok or not isinstance(minted.json, dict) or not minted.json.get("url"):
-            return "no invitation: %s" % minted.sentence()
+            return "no invitation: %s" % self.no_link_said(person.email, minted)
         verified = self.enrol_by_invite(person, str(minted.json["url"]), station)
         if not verified.ok:
             return "the enrolment was refused: %s" % verified.sentence()
@@ -2213,7 +2250,7 @@ class Runner:
         else:
             minted = self.mint_invite(station, person, "author")
             if not minted.ok or not isinstance(minted.json, dict) or not minted.json.get("url"):
-                return "no invitation: %s" % minted.sentence()
+                return "no invitation: %s" % self.no_link_said(person.email, minted)
             verified = self.enrol_by_invite(person, str(minted.json["url"]), station)
             if not verified.ok:
                 return "the enrolment was refused: %s" % verified.sentence()
@@ -2259,7 +2296,7 @@ class Runner:
         self.facts["brought_in_again"].append(record)
         minted = self.mint_invite(station, person, "author")
         if not minted.ok or not isinstance(minted.json, dict) or not minted.json.get("url"):
-            record["said"] = "not brought in again: the invitation answered %s" % minted.sentence()
+            record["said"] = "not brought in again: the invitation answered %s" % self.no_link_said(person.email, minted)
             return record["said"]
         person.key_file = self.next_key_path(person)
         verified: Optional[Answer] = None
@@ -2881,10 +2918,16 @@ class Runner:
                          "close in one answer, and a wallet the estate registered is read by the close (a wallet created after a close is counted at the next one)" % (close_date, count),
                          "the register lists %d wallet(s) and the answer of the close of %s holds none of them" % (count, close_date))
         limit_said = self.person_limit_written_words(compiled)
-        detail = "wallet account: %d questions answered, charter compiled (%s, purpose %s, per payment hold %s cents, daily %s cents, destinations %s%s); %s; %s; journey stage %s of %s (%s)" % (
-            answered, charter.get("name"), charter.get("purpose"), (charter.get("amountsUsdCents") or {}).get("holdOverPerTx"),
-            (charter.get("amountsUsdCents") or {}).get("dailyTotal"), charter.get("whitelistMode"), ("; %s" % limit_said) if limit_said else "",
-            register_said, close_said, current, view.get("stageCount"), current_id)
+        agreed = compiled.get("agreed")
+        if agreed is None:
+            written_said = "charter compiled (%s, purpose %s, per payment hold %s cents, daily %s cents, destinations %s%s)" % (
+                charter.get("name"), charter.get("purpose"), (charter.get("amountsUsdCents") or {}).get("holdOverPerTx"),
+                (charter.get("amountsUsdCents") or {}).get("dailyTotal"), charter.get("whitelistMode"), ("; %s" % limit_said) if limit_said else "")
+        else:
+            written_said = "the compile answered 202 — the new account waits for the people who may change the rules (Spec AER360-RULES-1): %s; %s%s" % (
+                agreed["said"], agreed["count_words"], ("; %s" % limit_said) if limit_said else "")
+        detail = "wallet account: %d questions answered, %s; %s; %s; journey stage %s of %s (%s)" % (
+            answered, written_said, register_said, close_said, current, view.get("stageCount"), current_id)
         # Spec T13 §1 and §2: S5 ends by giving the estate its funding wallet, and funding it from the faucet as the founder would
         funding_said, wallet_failed = self.give_the_estate_its_funding_wallet("S5", founder)
         detail += "; %s; %s" % (funding_said, self.fund_the_wallet_from_the_faucet("S5", founder))
@@ -2973,7 +3016,9 @@ class Runner:
         """
         answered = next((value for qid, value, _, _ in self.facts["answers"]["wallet_account"] if qid == "PN2"), None)
         entries = [e for e in ((answered or {}).get("entries") or []) if isinstance(e, dict) and str(e.get("email") or "").strip()]
-        record: Dict[str, Any] = {"written": False, "entries": entries, "account": (compiled.get("charter") or {}).get("name"), "said": ""}
+        # Spec HRW-13: an account that others agreed to is answered without its compiled charter, and is called by the name it was given on its page
+        called = (compiled.get("charter") or {}).get("name") or next((value.get("text") for qid, value, _, _ in self.facts["answers"]["wallet_account"] if qid == "WN"), None)
+        record: Dict[str, Any] = {"written": False, "entries": entries, "account": called, "said": ""}
         self.facts["person_limit"] = record
         if not entries:
             record["said"] = "no limit for a named person was answered in this run's Account Creation Interview (PN1 %s)" % json.dumps(
@@ -2984,6 +3029,8 @@ class Runner:
         record["said"] = "a limit for %s recorded on %s: at most US$%s in one payment%s" % (
             ", ".join(str(e.get("email")) for e in entries), record["account"], entries[0].get("perPayment"),
             (", US$%s in one day" % entries[0].get("dailyTotal")) if str(entries[0].get("dailyTotal") or "").strip() else ", no figure for a day")
+        if compiled.get("agreed") is not None:
+            return "%s (PN2; the estate answered no compiled charter to read it in)" % record["said"]
         return "%s (PN2; the compiled charter %s)" % (record["said"], "names the person" if carried else "does not name the person in any string the harness can read")
 
     # -- S5's tail: the funding wallet and the faucet (Spec T13) -----------------------------------
@@ -3508,7 +3555,8 @@ class Runner:
         for view in standing:
             record = self.finish_charter_change(station, view, founder, opened_this_run=False)
             said.append("a charter change from an earlier run stood %s and was finished first: %s; %s" % (record["state_found"], record["said"], record["count_words"]))
-            if not record["written"]:
+            # Spec HRW-13: a new account whose list waits for its own approvers next is agreed to; S5's head finishes that write (`finish_the_writes_that_wait`)
+            if not record["written"] and record.get("list_wait") is None:
                 raise StationStop("%s: %s" % (self.charter_change_words(view), record["said"]), prerequisite=CHARTER_CHANGE_PREREQUISITE)
         return "; ".join(said)
 
@@ -3594,6 +3642,7 @@ class Runner:
                                             "state pending until the count is met", "state %s, with the answer awaiting further approvals" % json.dumps(answered.get("state")))
                     spoken.append("%s approved (approvedBy %s of approvalsRequired %s)" % (person.name, len(after), answered.get("approvalsRequired", view.get("approvalsRequired"))))
                 elif answered_state == T.INTERVIEW_AWAITING_APPROVALS:
+                    record["list_wait"] = body  # Spec HRW-13: a new account's list waits for its own approvers next, which S14 walks
                     spoken.append("%s approved and the count was met; the quorum's write met a platform ceremony (Spec 109), which the change's own road does not "
                                   "finish here: %s" % (person.name, self.ceremony_words(self.first_ceremony_of(body))))
                     break
@@ -4632,7 +4681,7 @@ class Runner:
     @staticmethod
     def treasury_overrides() -> Dict[str, Dict[str, Dict[str, Any]]]:
         """
-        The Treasury's interviews are the book's, with three answers of its own (aer360_tables.py, TREASURY): its name (A1); its one
+        The Treasury's interviews are the book's, with answers of its own (aer360_tables.py, TREASURY): its name (A1); its one
         payment approver (C11) — the address the Treasury's estate is opened under, which the estate attributes to the founder's own
         key (services/approverseats.ts, addressesOfCaller) so that the founder's compile seats her (completeSeatOnCharterWrite) and
         her passkey can approve the float's payment; and that address first among the account's approvers (WA1), beside the book's.
@@ -4640,8 +4689,15 @@ class Runner:
         Its one payment, the float's shortfall, is entered under its founder's own first key, which no invitation names; on an account whose
         charter set a limit for a named person the estate would refuse every payment entered under such a sign-in (the estate's Spec
         AER360-PLAIN-6), and the float would stop. The limit is Harness Holdings' Operating account's, and no other account's.
+        And since Spec HRW-13 who may change its rules: one (C12), and she is of its people (A8, A8D). A new wallet account waits for the people who may
+        change the rules (the estate's Spec AER360-RULES-1); the book asks two of Harness Holdings' people, and of those nobody was ever brought into the
+        Treasury, so its account would have waited for ever.
         """
-        return {"policy": {"A1": {"text": T.TREASURY["company"]}, "C11": {"people": [T.TREASURY["email"]]}},
+        founder = A.PEOPLE[A.FOUNDER]
+        herself = {"name": T.TREASURY["short"], "email": T.TREASURY["email"]}
+        return {"policy": {"A1": {"text": T.TREASURY["company"]}, "C11": {"people": [T.TREASURY["email"]]}, "C12": {"choice": "1"},
+                           "A8": {"entries": [dict(herself, role=founder.census or "")] + A.census_entries()},
+                           "A8D": {"entries": [dict(herself, department=A.DEPARTMENT_OF[A.FOUNDER])] + A.department_entries()}},
                 "wallet_account": {"WA1": {"entries": [{"name": T.TREASURY["short"], "email": T.TREASURY["email"]}] + list(A.ACCOUNT_ANSWERS["WA1"]["entries"])},
                                    "PN1": {"choice": A.PN1_NO}}}
 
@@ -8223,7 +8279,7 @@ class Runner:
         self.step("S7w-3", minted, "201: an invitation for %s under a name of the harness's own — the road the estate gives a person another passkey by (\"a person who needs a passkey is invited again\")" % olive.email,
                   "minted" if minted.ok else minted.sentence(), invite_body, founder.name)
         if not minted.ok or not isinstance(minted.json, dict) or not minted.json.get("url"):
-            return Outcome("S7w-3", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("the estate minted no invitation for a second passkey of %s (%s), so none was enrolled" % (olive.name, minted.sentence())))
+            return Outcome("S7w-3", SKIPPED, T.PREREQUISITE_LACKING_SENTENCE % ("the estate minted no invitation for a second passkey of %s (%s), so none was enrolled" % (olive.name, self.no_link_said(olive.email, minted))))
         second = Person(olive.spec)
         second.in_memory_only = True  # the second passkey is made for this station and kept in memory only: it is never written beside the first, which the next run signs in with
         enrolled = self.enrol_by_invite(second, str(minted.json["url"]), "S7w-3")

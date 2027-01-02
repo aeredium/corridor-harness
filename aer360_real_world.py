@@ -2378,6 +2378,8 @@ class RealWorld:
         """The form completed as the page asks (People.tsx): the Executive standing, the pen accepted, Invite, the link shown once and hidden."""
         name = A.PEOPLE[key].name
         form = v.card(S.INVITE_CARD)
+        if v.has(S.INVITE_SENDS, within=form) and not v.has(S.INVITE_SUBMIT, within=form):
+            raise StationStop("%s cannot be let in from here: %s" % (name, T.LINK_BY_EMAIL_ALONE_SENTENCE % self.address_of(key)))
         v.choose(S.EXECUTIVE_STANDING, within=form) if v.has(S.EXECUTIVE_STANDING, role="radio", within=form) else v.choose(S.LEVEL_ONE_EXECUTIVE, within=form)
         v.tick(S.PEN_LABEL_WORDS, within=form, exact=False)
         typed_name = v.value_of(S.INVITE_NAME_LABEL, within=form)

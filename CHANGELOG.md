@@ -2,6 +2,22 @@
 
 Changes arrive here by pull request, never by a commit straight to `main`. Earlier changes are recorded in the README's spec references and in the git history: Spec T1 (13 September 2026) brought the corridor harness home; Specs T2 and T3 (14 and 15 September) amended A4, A5 and A6; Specs T5 and T6 (16 and 17 September) made the harness name no real tester and the fixture the Series, version 1.2.
 
+## Spec HRW-13 — A new wallet account waits for the company's people, and this harness finishes it as them (2 January 2027)
+
+Spec HRW-13 (2 January 2027): in AER 360 a new wallet account waits until the people who may change the company's rules have agreed, as an amendment of its charter does (its Spec AER360-RULES-1). Harness Holdings asks two, so each of the two accounts this harness opens in a run is answered HTTP 202 with a change. Without this, S5 stopped at that answer.
+
+- `aer360_harness.py`: where the compile of a wallet account answers 202 with a change, it is finished on the road a charter change has (`agree_to_the_account`, `finish_charter_change`), as the people it names: each presses once, and no press is added for anybody else. The change must call itself what it is, `account_opening`; another name is a finding. S5's line says who agreed.
+- S14's account waits twice, first for the company's people and then for its own list's, and both waits are walked.
+- An account that an earlier run left waiting is finished at the head of S3, as a charter change is; where its list waits next, the head of S5 finishes that, as before.
+- **Harness Treasury is born with one person who may change its rules,** its founder (C12, A8, A8D). The book's two are Harness Holdings' people, none of whom is ever brought into the Treasury, so its account would have waited for ever. A Treasury that stands is not touched.
+- The compiled charter is in no answer once others agreed, as it is in none for an amendment: S5 prints none, the terms and the steps of signing are read from the book, and S10 says that the charter comparison was not made.
+- **Where the link of an invitation is not answered, it says where it went** (`no_link_said`, `LINK_BY_EMAIL_ALONE_SENTENCE`). The same work sends it to the person it is for, by email alone, where more than one person agrees to a change, and Harness Holdings is such a company. On a stand that sends no mail it is answered as before, and there both legs are walked. On production the harness can bring in nobody new by itself: it opens no mailbox. Whoever has come in signs in with the passkey he has, as before.
+- `aer360_screens.py`: git's own id of `screens/ApproverInbox.tsx`, `screens/Onboarding.tsx` and `screens/People.tsx` as they were walked, beside the ids that stood.
+- It walks AER 360 as it is before that work, and after it.
+- `tests/test_a_new_account_waits.py`, and the double of AER 360 (`accounts_wait`).
+- Not touched: what either leg pays, to whom, and its bound of one dollar a run; the corridor harness and the connect harness.
+- No secret is printed, logged or written.
+
 ## Spec HRW-12 — A run that was sent back is an act this harness knows, and a row belongs to the payee whose name it begins with (1 January 2027)
 
 Spec HRW-12 (1 January 2027): in AER 360 a run that an approver sent back can be changed, and its author is told (its Spec AER360-SENT-BACK-1). It ships with three other repairs: a payment that was sent is called failed only when the network says so (AER360-SENT-1), a key is renewed before it ends (AER360-RENEW-1), and chain 56 is called BSC (AER360-BSC-1). Three of the pages the browser leg goes through change with them, and five kinds of act join the estate's record. With it go the five points of the security reading of pull request 46.

@@ -56,12 +56,12 @@ WALKED_PAGES = {
     "components/Refusals.tsx": "a97199b82f95a40dc94edb6d483831e7a7ec4260",
     "components/ui.tsx": ("dfbefbb531e1216b12cddd99ebc0a33723bd7b7b", "f977d0f8013b9834cc928d02172a898ef585ead1", "3b2ff7ddf9a15560c16b7506bd66681ef3c1f36b", "2eb3fd14a8c9d8a1682cd08423a78f18b622dd13"),
     "screens/Aer360.tsx": ("be41118df46116b825686e0ebf4f2a620b760fce", "a16bcdbc7f865fe0cb1c109d3abfbbc05b86cd95", "35d027ebeb2d13e37112b83555eab1ac262dadc4", "59f856849746f81a52627470054822b43dad72cd"),
-    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e", "e324a903cab0fe060ef68d9a3820b19cdab5b2e2", "f7c9b57251789280ad059ba184534a28c9d0cf1b"),  # the third as Spec AER360-WALK-1 leaves it, walked before it shipped
+    "screens/ApproverInbox.tsx": ("9ac7d4ee8f8e07e6aff7c8677d0ac2e2c28e819c", "16a880a47fd1f16906ae9cf620c8a41befcec7e2", "2d618155d97b86522c20ad67d6a54f88377ec86e", "e324a903cab0fe060ef68d9a3820b19cdab5b2e2", "f7c9b57251789280ad059ba184534a28c9d0cf1b", "50e3d23dc63460dd6e23efb12aa659a5d83270fb"),  # the third as Spec AER360-WALK-1 leaves it, walked before it shipped
     "screens/Invite.tsx": "66dc4ba9205733201956ad7883722a1bedfef290",
-    "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e", "98b8a7f65e98448a4a7d6c977e4821023d404ae3"),
+    "screens/Onboarding.tsx": ("2ed9edc84271714b0e561a66150a1a09af543d33", "abced52e78ff8e49056dafe8d710e884c057003e", "98b8a7f65e98448a4a7d6c977e4821023d404ae3", "14b643fd77d0de5b9d3e0a1eac665cd1a8ec9090"),
     "screens/PayeeRegistry.tsx": ("e99cd1f1809341e3b4145656064ec2f390ab157f", "b3faf166595a1358663cece51f6e1732f6c1c5cf"),
     "screens/PaymentEntry.tsx": ("3e281ab739c0e370048cca2f37d34322a16a5507", "1e9c68058e0e23f4a80f91ddf4f07d6b48da902d", "1e5738e2577d969866388ef152d4e28c5915ee97", "5b1d62bacf249dcd66d02efb24b3cab7e84464a5", "834d9cb4d81f7253c0d8f2b941d4c5cc710f4a02", "d89df56491a6c8291be40dd0d9f4f856091c92a0", "5369c430e4618afdd8dfb160d551588aa4504564", "12d422401045eb1debbea766dc2c27db955037cc"),  # the third as Spec AER360-WALK-1 leaves it, four words fewer, walked before it shipped
-    "screens/People.tsx": ("a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1", "935f398fb1506e45d4ff377d478838618cc7f143"),
+    "screens/People.tsx": ("a1e17ad0c31304feac93ce7e8ef99dcf6e0950e1", "935f398fb1506e45d4ff377d478838618cc7f143", "f70cc9dd6e6e34b8df8905ea16aa103a345f3e1e"),
     "screens/Runs.tsx": ("550201b60628f8aaf83f2ba82a83612b0e81de30", "ef55e65f43b84d86ee7f3947e071fa6535247869", "cb5b77a1353a07cc3d0a6ac3a9bb425debebd516"),
     "screens/SignIn.tsx": ("b3e8ad07fd501211dd819b2707ace885a63c1392", "5bd85bb8f7c2e255cdec7706d0c6cd4e44f8702a"),
     "screens/WalletPrincipal.tsx": ("755bd45f9c92b5d1d849c9d13b5c4aa022010d2b", "43ccf2692bb7e1be550d28237ed5babf4f8b9935"),
@@ -219,6 +219,7 @@ EXECUTIVE_STANDING = "Executive"                   # shared/standings.ts
 LEVEL_ONE_EXECUTIVE = "Level 1 Executive"          # composed — shared/standings.ts standingName
 PEN_LABEL_WORDS = "should hold the pen"            # "Yes — {name} should hold the pen." (web/screens/People.tsx)
 INVITE_SUBMIT = "Invite, and show me the link"     # web/screens/People.tsx
+INVITE_SENDS = "Send the invitation"               # web/screens/People.tsx — the same button where the link goes to the person by email alone (Spec AER360-RULES-1)
 INVITED_HEADING_WORDS = " has been invited as "    # web/screens/People.tsx — "{displayName} has been invited as {an Executive | a Level 1 Executive}"
 INVITE_LINK_LABEL = "One-time invitation link"     # web/screens/People.tsx — shown once; the harness never screenshots a page showing it
 HIDE_THE_LINK = "I have sent the link — hide it"   # web/screens/People.tsx
