@@ -255,7 +255,11 @@ WHAT THE SPEC DECIDED, AND WHAT THE BOOK DECIDED WHERE THE SPEC LEFT IT TO THE H
 
   THE NEXT VERSION WAS WALKED BEFORE IT SHIPPED. Version 27 (Spec AER360-NET-4: nineteen networks join the same two offers, and nothing else
   moves) stood in an open pull request of the estate's on that day and was not on its main; the browser leg walked that code too and every
-  station passed (CATALOG_NEXT). So the day it ships, no answer of this book is out of date by it.
+  station passed (CATALOG_SINCE). So the day it ships, no answer of this book is out of date by it.
+
+  AND SO WAS THE ONE AFTER IT (Spec HRW-12, 31 December 2026). Version 28 (Spec AER360-BSC-1: the network of chain 56 is offered as BSC, where it
+  was BNB Smart Chain, and nothing else moves) was read in the estate's own code and walked before it shipped, by both legs. The book chooses
+  Arbitrum One and Solana at C9, and both stay.
 
   THE NUMBER OF DEPARTMENTS IS READ BACK AS DEPARTMENTS. DP1 is answered with a number, and the estate at 9d347790 reads it back as it reads a
   number of payments: "1 payment in a day." The harness had carried the same words since Spec T35, so the two agreed and the fault was heard by
@@ -275,9 +279,13 @@ CATALOG_COMMIT = "9d347790"  # aeredium/AERAccounts main, 25 December 2026 (tree
 CATALOG_SOURCE = ("aeredium/AERAccounts apps/server/src/services/questioncatalog.ts and questioncatalog.words.ts at 9d347790 (main, 25 December 2026, "
                   "version 0.203), CATALOG_VERSION = 26, read in the estate's own repository and walked on a stand of its own code")
 CATALOG_VERSION_READ = 26
-# What stood beside it that day and was not on main: the version the nineteen networks bring (Spec AER360-NET-4), read and walked before it shipped.
-CATALOG_NEXT = {"version": 27, "where": "aeredium/AERAccounts pull request 205, commit 806ebb8a (tree d5547a00), open on 26 December 2026",
-                "changes": "the options of C9 and X1, and nothing else: nineteen networks join the forty-five"}
+# WHAT CAME SINCE, in order, each read and walked before it shipped (27 by Spec HRW-3, 28 by Spec HRW-12). Each changes the options of two questions and nothing else.
+CATALOG_SINCE = (
+    {"version": 27, "where": "aeredium/AERAccounts pull request 205, commit 806ebb8a (tree d5547a00), open on 26 December 2026",
+     "changes": "the options of C9 and X1, and nothing else: nineteen networks join the forty-five"},
+    {"version": 28, "where": "aeredium/AERAccounts, Spec AER360-BSC-1, before its pull request was opened, 31 December 2026",
+     "changes": "one name among the options of C9 and X1, and nothing else: chain 56 is offered as BSC"},
+)
 # What Spec T38 read, kept on record beside what Spec HRW-3 read: version 25 at f4201382, whose answers stand unchanged in this book.
 CATALOG_COMMIT_AT_VERSION_25 = "f4201382"  # aeredium/AERAccounts main, 20 December 2026 (its files are those of commit 5d8064c2, tree f05fb7a6), version 0.191: the commit every answer new with Spec T38 was read at
 CATALOG_REFERENCE_AT_VERSION_25 = "reference/estate-at-f4201382/"  # where the session copied the estate's files to, in this repository (manifest.txt says which ten differ from the estate's, and by what rule)

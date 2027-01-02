@@ -371,7 +371,9 @@ STATUS = {
     "PAYMENT_UNPRICED": 502, "PAYMENT_PRICING_UNAVAILABLE": 503,
     # setgates.ts duplicateScreen (http.ts): the creation's refusal where the author did not acknowledge the repeat (Spec T28)
     "DUPLICATE_UNACKNOWLEDGED": 422,
-    # Spec AER360-SOL-114 (http.ts at d369926): the Solana road's six — 503 for the two deployment states, 422 for the judgments on a well-formed request
+    # Spec AER360-SOL-114 (http.ts at d369926): the Solana road's six — 503 for the two deployment states, 422 for the judgments on a well-formed request;
+    # and two more since Spec AER360-SENT-1 (Spec HRW-12), 503 each: a read that was not given, which stops nothing
+    T.SOLANA_SOURCE_SILENT: 503, T.SOLANA_ACCOUNT_MOVING: 503,
     T.SOLANA_ROAD_CLOSED: 503, T.SOLANA_SOURCES_DISAGREE: 503, T.SOLANA_TOKEN_ACCOUNT_ABSENT: 422, T.SOLANA_TOPUP_FAILED: 422, T.SOLANA_TOPUP_EXPIRED: 422,
     T.WALLET_CURVE_MISMATCH: 422,
     # spec 110 (payoutsets.ts resolveSetSource): a run naming a wallet this estate holds no key for, or none at all
@@ -445,13 +447,16 @@ MESSAGES = {
     "PAYMENT_PRICING_UNAVAILABLE": "This payment could not be priced: the access platform could not be asked. Nothing was sent.",
     # refusals.ts REFUSAL_MESSAGES (Spec T28): the duplicate screen's warning, the same at the review and at the creation
     "DUPLICATE_UNACKNOWLEDGED": "This looks like a payment that has already been made recently. Confirm it is intentional to continue.",
-    # refusals.ts REFUSAL_MESSAGES at d369926 (Spec AER360-SOL-114): the Solana road's six, word for word — the harness's own table (aer360_tables) is held to these by a test
+    # refusals.ts REFUSAL_MESSAGES at d369926 (Spec AER360-SOL-114): the Solana road's six, word for word — the harness's own table (aer360_tables) is held to these by a test;
+    # the two ends of a top-up, and the two reads that are not given, as Spec AER360-SENT-1 leaves them (Spec HRW-12)
     T.SOLANA_ROAD_CLOSED: "The Solana road is closed on this deployment: it names fewer than two Solana endpoints (SOLANA_RPC_URLS). Nothing was read and nothing was sent.",
     T.SOLANA_TOKEN_ACCOUNT_ABSENT: "This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The payee must receive USDC once before it can be paid here.",
     T.WALLET_CURVE_MISMATCH: "This wallet’s key is not of the curve this payment’s network runs on — a wallet pays only on the network its key’s curve belongs to. Nothing was sent.",
     T.SOLANA_SOURCES_DISAGREE: "The estate’s two Solana endpoints did not answer alike, so the Solana road is stopped. Nothing was read and nothing was sent.",
-    T.SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up. Nothing left the wallet; the platform’s signed top-up stands unbroadcast, and a new run asks it again.",
-    T.SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up passed its last valid block height without landing on the Solana network, so this attempt is over. Nothing left the wallet; the retry broadcasts the platform’s same signed bytes again.",
+    T.SOLANA_SOURCE_SILENT: "One of the two sources Solana is read from did not answer. Nothing was read and nothing was sent.",
+    T.SOLANA_ACCOUNT_MOVING: "Money was moving on this account on Solana while it was read, so its two sources never said the same of it. Nothing was read and nothing was sent.",
+    T.SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up. Nothing left the wallet. A new run asks for a new top-up.",
+    T.SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up passed its last valid block height without landing on the Solana network, so this payment is over. Nothing left the wallet. A new run asks for a new top-up.",
     "WALLET_NOT_FOUND": "No wallet of this estate's goes by that id.",
     # refusals.ts REFUSAL_MESSAGES at a80ac13 (Spec AER360-118), word for word
     "CHARTER_CHANGE_WAITING": "A charter change is waiting for the approval of the people your charter names. It must be approved or withdrawn before another is begun.",
@@ -523,7 +528,7 @@ KNOWN_CHAINS = ("ethereum", "polygon", "arbitrum", "optimism", "base", "avalanch
 # packages/shared/src/chains.ts SPECS (Spec 106): each registry row's display name beside its id, and the one dev-only row, which
 # `chainIdForName` never matches — a display name that resolved to anvil would put the house's own chain on a client's policy.
 CHAIN_DISPLAY_NAMES = {"ethereum": "Ethereum", "polygon": "Polygon", "arbitrum": "Arbitrum One", "optimism": "OP Mainnet", "base": "Base",
-                       "avalanche": "Avalanche C-Chain", "bsc": "BNB Smart Chain", "solana": "Solana", "anvil": "Local (anvil)"}
+                       "avalanche": "Avalanche C-Chain", "bsc": "BSC", "solana": "Solana", "anvil": "Local (anvil)"}
 DEV_ONLY_CHAINS = ("anvil",)
 # questioncatalog.ts OTHER_NETWORKS before Spec 106, as the estate served C9 on 21 September 2026 (tests/fixtures/aer360-served-2026-09-21.json)
 OTHER_NETWORKS_BEFORE_SPEC_106 = ["Ethereum", "Solana", "Bitcoin"]

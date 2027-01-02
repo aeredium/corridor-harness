@@ -18,7 +18,7 @@ import stat
 import sys
 import tempfile
 import unittest
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -89,6 +89,17 @@ class Setting:
         return leg
 
 
+def changed(was: Any, now: Any, at: str = "") -> set:
+    """
+    WHERE two records of a key differ, by the names of their fields and never by what the fields hold: a red prints both sides of what it compares, and one of
+    these holds the key itself (the security reading of pull request 46, finding 5).
+    """
+    if isinstance(was, dict) and isinstance(now, dict):
+        return set().union(*[changed(was.get(k), now.get(k), "%s.%s" % (at, k) if at else str(k)) if k in was and k in now else {"%s.%s" % (at, k) if at else str(k)}
+                             for k in set(was) | set(now)]) if (was or now) else set()
+    return set() if was == now else {at}
+
+
 def outcomes(leg: R.RealWorld) -> Dict[str, str]:
     return {o.station: o.outcome for o in leg.outcomes}
 
@@ -145,6 +156,19 @@ class DraftLeavingEstate(W.ScreensEstate):
 
     def submit_set(self, headers, set_id):  # type: ignore[no-untyped-def]
         raise D.Refusal("SET_NOT_EDITABLE", detail={"cause": "this double refuses every submission"})
+
+
+@contextlib.contextmanager
+def each_row_looked_for() -> Iterator[List[Any]]:
+    """Each payment whose row of a run's page is looked for, with the payments it is looked for among, by their references."""
+    real, told = R.the_row_of, []
+
+    def listening(rows: Any, payment: Dict[str, Any], of_the_run: Any = ()) -> str:
+        told.append((payment.get("invoiceRef"), [p.get("invoiceRef") for p in of_the_run]))
+        return real(rows, payment, of_the_run)
+
+    with mock.patch.object(R, "the_row_of", listening):
+        yield told
 
 
 class SigningRefusingEstate(W.ScreensEstate):
@@ -865,8 +889,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
         # THE COUNTER AND NOTHING ELSE: the record is what it was, but for the key as the authenticator holds it and the moment it was kept
         # (the security reading of pull request 45, finding 4).
         was, now = written[times[1][0] - 1], written[times[1][0]]
-        self.assertEqual({k: v for k, v in now.items() if k not in ("credential", "savedAt")}, {k: v for k, v in was.items() if k not in ("credential", "savedAt")})
-        self.assertEqual({k: v for k, v in now["credential"].items() if k != "signCount"}, {k: v for k, v in was["credential"].items() if k != "signCount"})
+        self.assertEqual(changed(was, now), {"savedAt", "credential.signCount"})
 
     def test_nothing_of_the_session_that_stands_after_the_sign_out_comes_into_the_record_with_the_counter(self) -> None:
         """What a browser holds of a session once it was signed out is nobody's: here it names another sign-in and another company, and the record names neither."""
@@ -896,7 +919,7 @@ class TheNamesOfTheKeys(unittest.TestCase):
             Setting(estate=estate).walk()
         was, now = written[times[1] - 1], written[times[1]]
         self.assertGreater(now["credential"]["signCount"], was["credential"]["signCount"])
-        self.assertEqual(dict(now, savedAt=None, credential=dict(now["credential"], signCount=None)), dict(was, savedAt=None, credential=dict(was["credential"], signCount=None)))
+        self.assertEqual(changed(was, now), {"savedAt", "credential.signCount"})
 
     def test_a_counter_is_kept_of_the_key_that_is_stored_and_of_no_other_and_no_session_is_read_for_it(self) -> None:
         leg = Setting(estate=W.ScreensEstate()).walk()
@@ -915,15 +938,49 @@ class TheNamesOfTheKeys(unittest.TestCase):
             def credentials(self) -> List[Dict[str, Any]]:
                 return self.held
 
-        kept = leg.keep_the_counter(Holds(dict(key, credentialId="another", signCount=99), dict(key, signCount=41, userHandle="what the browser says now")))
-        self.assertEqual({k: v for k, v in kept.items() if k != "savedAt"}, {k: v for k, v in dict(stored, credential=dict(key, signCount=41)).items() if k != "savedAt"})
+        def on_file() -> Dict[str, Any]:
+            with open(path, encoding="utf-8") as handle:
+                return json.load(handle)
+
+        self.assertEqual(leg.keep_the_counter(Holds(dict(key, credentialId="another", signCount=99), dict(key, signCount=41, userHandle="what the browser says now"))), "")
+        kept = on_file()
+        self.assertEqual(kept["credential"]["signCount"], 41)
+        self.assertEqual(changed(stored, kept), {"savedAt", "credential.signCount"})
         for held in ((), (dict(key, credentialId="another", signCount=99),)):
-            self.assertIsNone(leg.keep_the_counter(Holds(*held)))
-        with open(path, encoding="utf-8") as handle:
-            self.assertEqual(json.load(handle)["credential"]["signCount"], 41)
+            self.assertEqual(leg.keep_the_counter(Holds(*held)), "their authenticator does not hold the key that is stored")
+        # A COUNTER ONLY RISES, and is a whole number: nothing else is written over the only record there is of a key (the reading of 46, finding 2).
+        for counter, words in ((40, "40"), (None, "null"), ("42", '"42"'), (True, "true"), (4.5, "4.5")):
+            self.assertEqual(leg.keep_the_counter(Holds(dict(key, signCount=counter))), "their authenticator gives the counter %s, and 41 is stored" % words)
+        self.assertEqual(changed(kept, on_file()), set())
+        self.assertEqual(leg.keep_the_counter(Holds(dict(key, signCount=41))), "")  # it did not move, and stands
         os.remove(path)
-        self.assertIsNone(leg.keep_the_counter(Holds(dict(key, signCount=42))))
+        self.assertEqual(leg.keep_the_counter(Holds(dict(key, signCount=42))), "no key of theirs is stored")
         self.assertFalse(os.path.exists(path))
+
+    def test_the_counter_is_kept_where_the_press_on_the_company_met_no_answer_and_one_that_is_not_kept_is_said(self) -> None:
+        """The security reading of pull request 46, findings 2 and 3: the keeping stood after the press, and what it answered was dropped."""
+        real, kept = R.Visitor.press, []
+        real_keep = R.RealWorld.keep_the_counter
+
+        def lost(self: Any, name: Any, *args: Any, **more: Any) -> Any:
+            found = real(self, name, *args, **more)
+            if more.get("why") == "the company, by its name":
+                raise R.HarnessFault("the press on the company met no answer in time")
+            return found
+
+        def listening(self: Any, v: Any) -> str:
+            kept.append(real_keep(self, v))
+            return kept[-1]
+
+        with mock.patch.object(R.Visitor, "press", lost), mock.patch.object(R.RealWorld, "keep_the_counter", listening):
+            Setting(estate=W.ScreensEstate()).walk()
+        self.assertEqual(kept, [""])
+        with mock.patch.object(R.RealWorld, "keep_the_counter", lambda self, v: "their authenticator does not hold the key that is stored"):
+            leg = Setting(estate=W.ScreensEstate()).walk()
+        said = [f.said for f in leg.findings if "counter" in f.probe]
+        self.assertEqual(said, ["their authenticator does not hold the key that is stored; the next run may come back with a counter the estate has seen already"])
+        self.assertEqual(outcomes(leg)["R2"], E.PASS)  # it is the harness's own record, and no fault of the estate's
+        self.assertEqual([line.split(": ")[0].strip() for line in leg.said if "counter of" in line], ["R2 finding"])
 
     def test_a_sign_out_that_met_no_answer_closes_the_browser_too(self) -> None:
         """The press stood before the place where whatever stops the station closes it (the security reading of pull request 45, finding 3)."""
@@ -1107,6 +1164,15 @@ class ARefusedPaymentsRow(unittest.TestCase):
         self.assertEqual(R.the_row_of(("Failed", spoken), self.payment("Northwind Supplies", "200000")), "")
         self.assertEqual(R.the_row_of(("Failed", spoken, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), self.NORTHWIND)
         self.assertEqual(R.the_row_of(("Failed", spoken), self.payment("Northwind Supplies", "5000000")), spoken)
+        # A NAME THAT SPELLS EVERY COLUMN BEFORE ITS OWN (the security reading of pull request 46, finding 1): the row is of a payment of 5 to a payee so named.
+        spells = "Northwind Supplies One-off 0x1a2b3c…9f8e7d 0.2 USDC"
+        theirs = "%s Approved payee 0x5e6f7a…1b2c3d 5 USDC Arbitrum One Failed — denied: policy" % spells
+        run = [self.payment("Northwind Supplies", "200000"), self.payment(spells, "5000000")]
+        self.assertEqual(R.the_row_of(("Failed", theirs), run[0], run), "")
+        self.assertEqual(R.the_row_of(("Failed", theirs, self.NORTHWIND), run[0], run), self.NORTHWIND)
+        self.assertEqual(R.the_row_of(("Failed", theirs, self.NORTHWIND), run[1], run), theirs)
+        # And one word of a name is no address, whoever else is in the run.
+        self.assertEqual(R.the_row_of(("Failed", theirs.replace("0x1a2b3c…9f8e7d", "0xdead")), run[0]), "")
         named_after = "Northwind Supplies One-off Approved payee 0x9c0d…1e2f 0.2 USDC Arbitrum One Failed — denied: policy"
         self.assertEqual(R.the_row_of(("Failed", named_after), self.payment("Northwind Supplies", "200000")), "")
         self.assertEqual(R.the_row_of(("Failed", named_after, self.NORTHWIND), self.payment("Northwind Supplies", "200000")), self.NORTHWIND)
@@ -1124,7 +1190,7 @@ class ARefusedPaymentsRow(unittest.TestCase):
         self.assertEqual(R.the_row_of(("Failed", badge, reason), self.payment("Denied Holdings", "200000", "One-off", "")), reason)
 
     def test_a_payment_the_store_says_too_little_of_names_no_row(self) -> None:
-        for less in ({"payeeName": ""}, {"amountMinor": None}, {"amountMinor": "x"}, {"amountMinor": "2²"}, {"amountMinor": "٢٠٠٠٠٠"}, {"asset": "NONE"}):
+        for less in ({"payeeName": ""}, {"amountMinor": None}, {"amountMinor": "x"}, {"amountMinor": "2²"}, {"amountMinor": "9" * 5000}, {"amountMinor": "٢٠٠٠٠٠"}, {"asset": "NONE"}):
             with self.subTest(less=less):
                 self.assertEqual(R.the_row_of(self.ROWS, dict(self.payment("Northwind Supplies", "200000"), **less)), "")
 
@@ -1134,7 +1200,10 @@ class ARefusedPaymentsRow(unittest.TestCase):
 
     def test_the_rows_of_the_pages_own_double_are_found(self) -> None:
         """The double draws the row as Runs.tsx does: both payments of a run refused for one cause, each with its own row."""
-        leg = Setting(estate=SigningRefusingEstate()).walk()
+        with each_row_looked_for() as told:
+            leg = Setting(estate=SigningRefusingEstate()).walk()
+        # Each is looked for among the payments of its own run, and is one of them.
+        self.assertTrue(told and all(mine in run for mine, run in told), told)
         shown = {f.probe.split(" ")[1]: f.page for f in leg.findings if f.probe.startswith("R7: ") and f.probe.endswith("was not landed")}
         self.assertEqual(len(shown), 2)
         self.assertEqual(len(set(shown.values())), 2)
@@ -2119,8 +2188,9 @@ class TheOwnersFigureOnTheScreen(unittest.TestCase):
 class TheClusterDeniedOnTheScreen(unittest.TestCase):
     def test_the_refusal_is_a_group_100_finding_read_on_the_runs_page(self) -> None:
         s = Setting(solana_fault="denied")
-        with the_solana_book():
+        with the_solana_book(), each_row_looked_for() as told:
             leg = s.walk()
+        self.assertTrue(told and all(mine in run for mine, run in told), told)
         self.assertEqual(outcomes(leg)["R7s-1"], E.FAIL, line_of(leg, "R7s-1"))
         group_100 = [f for f in leg.findings if f.probe.startswith(T.GROUP_100_FINDING_WORDS)]
         self.assertEqual(len(group_100), 1, [(f.station, f.probe) for f in leg.findings])

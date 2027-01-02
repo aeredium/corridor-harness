@@ -1196,9 +1196,9 @@ class TheReadersOfTheDelegation(unittest.TestCase):
         its length that is some fourteen thousand million steps of the matcher; to the bound, some twenty-four million.
         """
         hostile = "agent_destination_not_whitelisted " + "req=" * 60000
-        started = time.perf_counter()
+        started = time.process_time()  # this program's own work, and not the wall's clock: on a busy machine 0.05 s of it took 3.5 (Spec HRW-12)
         self.assertFalse(P.delegation_refused(hostile))
-        elapsed = time.perf_counter() - started
+        elapsed = time.process_time() - started
         self.assertLess(elapsed, 2.0, "the refusal's own words stalled the reader for %.1f s" % elapsed)
 
     def test_a_sentence_that_counts_or_names_the_list_tells_the_truth_about_it(self):
