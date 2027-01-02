@@ -45,7 +45,7 @@ KNOWN_CHAINS = ("ethereum", "polygon", "arbitrum", "optimism", "base", "avalanch
 CHAIN_NAMES = {"ethereum": "Ethereum", "arbitrum": "Arbitrum One", "base": "Base", "polygon": "Polygon", "optimism": "OP Mainnet", "solana": "Solana"}
 # shared/runs.ts TRAIL_WORDS (d369926): the words a person reads for each verb of a run's trail, the payment's place said where the row is about one
 TRAIL_WORDS = {"set.created": "Created", "set.updated": "Edited", "set.submitted": "Submitted", "set.approval_recorded": "An approval was recorded", "set.approved": "Approved",
-               "set.execution_started": "Execution started", "set.execution_refused": "Execution refused", "set.settled": "Execution finished", "set.cancelled": "Cancelled",
+               "set.execution_started": "Execution started", "set.execution_refused": "Execution refused", "set.settled": "Execution finished", "set.cancelled": "Cancelled", "set.returned": "Sent back to be changed",
                "instruction.queued": "waits", "instruction.building": "is being built", "instruction.signing": "is being signed", "instruction.held": "is held",
                "instruction.hold_approved": "hold approved", "instruction.hold_rejected": "hold rejected", "instruction.broadcasting": "was sent to its network",
                "instruction.confirmed": "was paid", "instruction.failed": "failed", "instruction.rejected": "was rejected"}

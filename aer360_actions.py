@@ -13,7 +13,8 @@ line or, since a row of 21 December 2026, each on a line of its own (Spec HRW-6)
 table (THE_ESTATE, A_RUN and the rest) are plain constants. A test holds the reading to the rows counted in the record and to rows read by
 eye (tests/test_the_estate_harness_walks_todays_estate.py): 201 rows, 59 of them the machinery's own, in the record of 096ae1c9; and, since
 Spec T38 (20 December 2026), 255 rows, 60 of them the machinery's own, in the record of f4201382; and, since Spec HRW-6 (27 December 2026), 260
-rows, 63 of them the machinery's own, in the record of 498edcb4, which is the one the stations read today. The rows read are counted against the
+rows, 63 of them the machinery's own, in the record of 498edcb4; and, since Spec HRW-12 (1 January 2027), 265 rows, 67 of them the machinery's
+own, in the record of AER 360 with the four repairs of that day, which is the one the stations read today. The rows read are counted against the
 lines that open a row: a row this reading cannot read is said, and the table is not used without it.
 
 A row is one of two things, as in the estate's file: None, the machinery's own, a row the platform writes of its own working, kept on the
@@ -38,9 +39,16 @@ from typing import Dict, Optional, Tuple
 # SPEC HRW-6 (27 December 2026): THE TABLE IS READ AT 498edcb4 (version 0.208). Five kinds have joined it: an agent whose role was refused and a
 # connection that waits for this estate's approval again, both shown on the page, and three of the machinery's own. The record of 20 December stays
 # on file, and `load(reference=ACTIONS_FILE_AT_F4201382)` still reads it.
-ACTIONS_COMMIT = "498edcb4"
-ACTIONS_FILE = os.path.join("reference", "estate-at-498edcb4", "packages", "shared", "src", "actions.ts")
-ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts at %s (ACTION_WORDS), as copied to reference/estate-at-498edcb4/" % ACTIONS_COMMIT
+# SPEC HRW-12 (1 January 2027): THE TABLE IS READ AS THE FOUR REPAIRS OF THAT DAY LEAVE IT (Specs AER360-SENT-BACK-1, AER360-SENT-1, AER360-RENEW-1 and
+# AER360-BSC-1), copied before that version shipped and named by git's own id of the file. Five kinds have joined it: a run that was sent back to be
+# changed, shown on the page, and four of the machinery's own: two letters, a key that was renewed, and the end of a stop of Solana. The record
+# of 498edcb4 stays on file, and `load(reference=ACTIONS_FILE_AT_498EDCB4)` still reads it.
+ACTIONS_BLOB = "d9a5df79389b68583d323f8106292ac1e56a5e38"
+ACTIONS_FILE = os.path.join("reference", "estate-with-four-repairs", "packages", "shared", "src", "actions.ts")
+ACTIONS_SOURCE = "aeredium/AERAccounts packages/shared/src/actions.ts, git's own id %s (ACTION_WORDS), as copied to reference/estate-with-four-repairs/" % ACTIONS_BLOB[:8]
+ACTIONS_FILE_AT_498EDCB4 = os.path.join("reference", "estate-at-498edcb4", "packages", "shared", "src", "actions.ts")
+KINDS_AT_498EDCB4 = 260      # what Spec HRW-6 counted in the record at 498edcb4
+MACHINERY_AT_498EDCB4 = 63
 ACTIONS_FILE_AT_F4201382 = os.path.join("reference", "estate-at-f4201382", "packages", "shared", "src", "actions.ts")
 KINDS_AT_F4201382 = 255      # what Spec T38 counted in the record at f4201382
 MACHINERY_AT_F4201382 = 60
@@ -52,8 +60,8 @@ ACTION_PARTS = ("asked", "signed", "ended", "refused", "step")  # actions.ts ACT
 ACTIONS_READ_AT_THE_ROOT = "The estate’s record of actions is read at the root of the estate."  # actions.ts: what a person below the root is told
 ACTION_BY_NOBODY = "no person: the platform’s own act"  # actions.ts: who did it, where the row names nobody
 ACTIONS_PAGE_DEFAULT = 25  # actions.ts ACTIONS_PAGE_DEFAULT: a page of the read holds at most this many requests where none is asked for
-KINDS_AT_THE_COMMIT = 260  # counted in the record at 498edcb4: every line of the table that opens with a kind (255 at f4201382, 201 at 096ae1c9)
-MACHINERY_AT_THE_COMMIT = 63  # of them, the lines that say MACHINERY (60 at f4201382, 59 at 096ae1c9)
+KINDS_AT_THE_COMMIT = 265  # counted in the record the stations read: every line of the table that opens with a kind (260 at 498edcb4, 255 at f4201382, 201 at 096ae1c9)
+MACHINERY_AT_THE_COMMIT = 67  # of them, the lines that say MACHINERY (63 at 498edcb4, 60 at f4201382, 59 at 096ae1c9)
 
 Words = Optional[Tuple[str, str, str, str, str, str]]  # None: the machinery's own; else (group, part, label, sentence, on, subject)
 

@@ -184,11 +184,12 @@ def the_questions(estate: Estate) -> Read:
             moved.append(Moved("questions", qid, "the book answers it and the estate's catalogue does not ask it"))
     said = "the questions: the estate asks version %d and the book answers version %d; %d questions held by id, kind and whether each is compulsory" % (serves, A.CATALOG_VERSION_ANSWERED, len(asked))
     if serves != A.CATALOG_VERSION_ANSWERED:
-        walked = serves == A.CATALOG_NEXT["version"]
+        since = [one for one in A.CATALOG_SINCE if one["version"] <= serves]
+        walked = bool(since) and [one["version"] for one in since] == list(range(A.CATALOG_VERSION_ANSWERED + 1, serves + 1))
         titles = re.findall(r"─── VERSION (\d+): (.*?) ─+", text)
         later = "; ".join("version %s, %s" % (n, title.strip().lower()) for n, title in titles if int(n) > A.CATALOG_VERSION_ANSWERED) or "read its own header in %s" % CATALOG
         if walked and not moved:
-            said += "; version %d was read and walked before it shipped, and changes %s" % (serves, A.CATALOG_NEXT["changes"])
+            said += "".join("; version %d was read and walked before it shipped, and changes %s" % (one["version"], one["changes"]) for one in since)
         else:
             moved.insert(0, Moved("questions", "the version of the questions", "the estate asks version %d and the book answers version %d: %s" % (serves, A.CATALOG_VERSION_ANSWERED, later)))
     return Read(said, moved)

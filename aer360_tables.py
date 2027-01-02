@@ -640,7 +640,9 @@ UNTIDY_FIXTURES: List[Tuple[str, str]] = [
 #     estate; the trail's `instruction.signing` row carries `road: 'solana'`, and the row lands with its signature as its hash and the slot on
 #     `instruction.confirmed`.
 #   services/solana/road.ts — a closed road is SOLANA_ROAD_CLOSED naming SOLANA_RPC_URLS; a stop between the two endpoints is
-#     SOLANA_SOURCES_DISAGREE; the top-up's two ends are SOLANA_TOPUP_FAILED and SOLANA_TOPUP_EXPIRED; the review's Solana leg
+#     SOLANA_SOURCES_DISAGREE, and since Spec AER360-SENT-1 it ends by itself; since that spec too one endpoint that did not answer is
+#     SOLANA_SOURCE_SILENT and an account paid at every look SOLANA_ACCOUNT_MOVING, each refusing that one read and stopping nothing; the
+#     top-up's two ends are SOLANA_TOPUP_FAILED and SOLANA_TOPUP_EXPIRED; the review's Solana leg
 #     (execution.ts solanaChainPreflight) refuses every Solana row with the closed road's own refusal, so a closed road refuses at the review.
 #   packages/shared/src/refusals.ts and explain.ts — the sentences, and the founder's sentence beside each; apps/server/src/http.ts — the statuses.
 #   routes/workspace.ts — GET /v1/workspace/sandbox-allowance (Spec AER360-117): the sandbox's allowance, what its payments have taken, what is
@@ -676,17 +678,21 @@ SOLANA_ROAD_CLOSED = "SOLANA_ROAD_CLOSED"
 SOLANA_TOKEN_ACCOUNT_ABSENT = "SOLANA_TOKEN_ACCOUNT_ABSENT"
 WALLET_CURVE_MISMATCH = "WALLET_CURVE_MISMATCH"
 SOLANA_SOURCES_DISAGREE = "SOLANA_SOURCES_DISAGREE"
+SOLANA_SOURCE_SILENT = "SOLANA_SOURCE_SILENT"      # Spec HRW-12: these two since AER 360's Spec AER360-SENT-1
+SOLANA_ACCOUNT_MOVING = "SOLANA_ACCOUNT_MOVING"
 SOLANA_TOPUP_FAILED = "SOLANA_TOPUP_FAILED"
 SOLANA_TOPUP_EXPIRED = "SOLANA_TOPUP_EXPIRED"
-SOLANA_REFUSAL_STATUSES = {SOLANA_ROAD_CLOSED: 503, SOLANA_SOURCES_DISAGREE: 503, SOLANA_TOKEN_ACCOUNT_ABSENT: 422, SOLANA_TOPUP_FAILED: 422,
+SOLANA_REFUSAL_STATUSES = {SOLANA_ROAD_CLOSED: 503, SOLANA_SOURCES_DISAGREE: 503, SOLANA_SOURCE_SILENT: 503, SOLANA_ACCOUNT_MOVING: 503, SOLANA_TOKEN_ACCOUNT_ABSENT: 422, SOLANA_TOPUP_FAILED: 422,
                            SOLANA_TOPUP_EXPIRED: 422, WALLET_CURVE_MISMATCH: 422}
 SOLANA_REFUSAL_SENTENCES = {
     SOLANA_ROAD_CLOSED: "The Solana road is closed on this deployment: it names fewer than two Solana endpoints (SOLANA_RPC_URLS). Nothing was read and nothing was sent.",
     SOLANA_TOKEN_ACCOUNT_ABSENT: "This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The payee must receive USDC once before it can be paid here.",
     WALLET_CURVE_MISMATCH: "This wallet’s key is not of the curve this payment’s network runs on — a wallet pays only on the network its key’s curve belongs to. Nothing was sent.",
     SOLANA_SOURCES_DISAGREE: "The estate’s two Solana endpoints did not answer alike, so the Solana road is stopped. Nothing was read and nothing was sent.",
-    SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up. Nothing left the wallet; the platform’s signed top-up stands unbroadcast, and a new run asks it again.",
-    SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up passed its last valid block height without landing on the Solana network, so this attempt is over. Nothing left the wallet; the retry broadcasts the platform’s same signed bytes again.",
+    SOLANA_SOURCE_SILENT: "One of the two sources Solana is read from did not answer. Nothing was read and nothing was sent.",
+    SOLANA_ACCOUNT_MOVING: "Money was moving on this account on Solana while it was read, so its two sources never said the same of it. Nothing was read and nothing was sent.",
+    SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up. Nothing left the wallet. A new run asks for a new top-up.",
+    SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up passed its last valid block height without landing on the Solana network, so this payment is over. Nothing left the wallet. A new run asks for a new top-up.",
 }
 # The founder's sentence beside each (explain.ts FOUNDER_SENTENCES, the Solana road's block; SEND_US is explain.ts's own closing line). They said "the
 # words above" until Spec AER360-LIST-1, which puts these first and the refusal's own words behind them.
@@ -694,10 +700,12 @@ SEND_US = "Send us the exact words and we will tell you what to do."
 SOLANA_FOUNDER_SENTENCES = {
     WALLET_CURVE_MISMATCH: "This wallet’s key is not of the curve this payment’s network runs on — a wallet pays only on the network its key’s curve belongs to, and nothing was sent. Make the payment again from a wallet of that network.",
     SOLANA_TOKEN_ACCOUNT_ABSENT: "This payee has not received USDC yet, so there is no USDC account on Solana to pay into. Nothing was sent. The payee must receive USDC once before it can be paid here.",
-    SOLANA_SOURCES_DISAGREE: "The estate’s two Solana endpoints did not answer alike, so the Solana road is stopped. Nothing was read and nothing was sent, and the operations desk has been told.",
+    SOLANA_SOURCES_DISAGREE: "The estate’s two Solana endpoints did not answer alike, so the Solana road is stopped. Nothing was read and nothing was sent, and the operations desk has been told. It opens again by itself as soon as the two say the same.",
+    SOLANA_SOURCE_SILENT: "One of the two sources Solana is read from did not answer, so nothing was read and nothing was sent. It is asked again at the next try.",
+    SOLANA_ACCOUNT_MOVING: "Money was moving on this wallet’s account on Solana while it was read, so what it holds could not be told and nothing was sent. It is read again at the next try.",
     SOLANA_ROAD_CLOSED: "The Solana road is closed on this deployment, so nothing was read and nothing was sent. " + SEND_US,
-    SOLANA_TOPUP_FAILED: "The Solana network did not carry the sponsor’s fee top-up; the exact words end with its own final one. Nothing left the wallet, and the top-up is never paid for twice — make the run again and the platform answers the same signed top-up.",
-    SOLANA_TOPUP_EXPIRED: "The sponsor’s fee top-up outlived its moment on the network without landing, so nothing left the wallet. Make the run again: the platform answers the same signed top-up under the payment’s own id, and the estate sends it again.",
+    SOLANA_TOPUP_FAILED: "The network fee that was being put on this wallet was not carried by the Solana network, so nothing of the payment left. Make the payment again in a new run, which asks for the fee again.",
+    SOLANA_TOPUP_EXPIRED: "The network fee that was being put on this wallet did not arrive in the time it had, so nothing of the payment left. Make the payment again in a new run, which asks for the fee again.",
 }
 # The curve belt's cause (payoutsets.ts assertCurveForChain), carried in the refusal's detail beside chain, curve and required.
 CURVE_MISMATCH_CAUSE_SOLANA = "a Solana payment leaves only from a wallet whose key’s curve is recorded as ed25519"
@@ -1339,6 +1347,8 @@ def plain_name(stem: str, run_stamp: Any) -> str:
 REFUSALS_WORDED_SINCE = {
     "WALLET_ARCHIVED": ("This wallet is archived: kept in the record and no longer used. AER 360 itself refuses a payment from it, and nothing was signed. "
                         "It can be brought back on the Wallets page, with Bring back, by an agreed change."),
+    SOLANA_TOPUP_FAILED: SOLANA_REFUSAL_SENTENCES[SOLANA_TOPUP_FAILED],    # these two since Spec AER360-SENT-1: a new run asks for a new top-up (Spec HRW-12)
+    SOLANA_TOPUP_EXPIRED: SOLANA_REFUSAL_SENTENCES[SOLANA_TOPUP_EXPIRED],
 }
 _refusals_text: Dict[str, Optional[str]] = {}
 _LITERAL = re.compile(r"'((?:[^'\\]|\\.)*)'")

@@ -7,6 +7,7 @@ executed by the builder; the pull request says so at its head. They are in three
 reader of the estate's table of actions, held against the dated record and against the double's own second reading of it; and the walk on the
 double of today's estate (EstateDouble(catalog_version=24)), one test for each outcome each changed or new station can report.
 """
+import hashlib
 import io
 import json
 import os
@@ -333,15 +334,25 @@ class TheActionsPageIsHeldToTheEstatesOwnTable(unittest.TestCase):
     def test_the_table_is_read_whole_from_the_record(self):
         self.assertIsNotNone(self.table, self.said)
         self.assertEqual(len(self.table), ACT.KINDS_AT_THE_COMMIT)
-        # Spec HRW-6: the table is read at 498edcb4 since, where it holds 260 kinds, 63 of them the machinery's own (Spec T38 read 255 and 60 at f4201382,
-        # which still reads so, as the record of 096ae1c9 still reads 201 and 59)
-        self.assertEqual(len(self.table), 260)
-        self.assertEqual(sum(1 for words in self.table.values() if words is None), 63)
-        self.assertEqual(self.said, "260 kinds, 63 of them the machinery's own")
+        # Spec HRW-12: the table is read as the four repairs of 1 January 2027 leave it, where it holds 265 kinds, 67 of them the machinery's own (Spec HRW-6 read 260
+        # and 63 at 498edcb4, and Spec T38 255 and 60 at f4201382, which still read so, as the record of 096ae1c9 still reads 201 and 59)
+        self.assertEqual(len(self.table), 265)
+        self.assertEqual((ACT.MACHINERY_AT_THE_COMMIT, sum(1 for words in self.table.values() if words is None)), (67, 67))
+        self.assertEqual(self.said, "265 kinds, 67 of them the machinery's own")
+        with open(ACT.actions_path(), "rb") as handle:
+            raw = handle.read()
+        self.assertEqual(hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(), ACT.ACTIONS_BLOB)
+        christmas, christmas_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_498EDCB4)
+        self.assertEqual((len(christmas), christmas_said), (ACT.KINDS_AT_498EDCB4, "260 kinds, 63 of them the machinery's own"))
+        self.assertEqual({kind: words for kind, words in self.table.items() if kind in christmas}, christmas, "no kind of 498edcb4 was retired or reworded")
+        self.assertEqual(sorted(kind for kind in self.table if kind not in christmas), [
+            "close.support_told", "mail.run_sent_back", "set.returned", "solana.road_cleared", "workspace.credential_renewed"])
+        self.assertEqual(self.table["set.returned"], (
+            "payments", "step", "Run sent back", "A payment run was sent back to the person who entered it, to be changed.", self.table["set.settled"][4], "run"))
         december, december_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_F4201382)
         self.assertEqual((len(december), december_said), (ACT.KINDS_AT_F4201382, "255 kinds, 60 of them the machinery's own"))
         self.assertEqual({kind: words for kind, words in self.table.items() if kind in december}, december, "no kind of f4201382 was retired or reworded")
-        self.assertEqual(sorted(kind for kind in self.table if kind not in december), [
+        self.assertEqual(sorted(kind for kind in christmas if kind not in december), [
             "agents.role_refused", "estate_connection.waits_again", "passkey.enrolled_by_account_key_after_birth", "tron.road_cleared", "tron.road_stopped"])
         earlier, earlier_said = ACT.load(reference=ACT.ACTIONS_FILE_AT_096AE1C9)
         self.assertEqual((len(earlier), earlier_said), (ACT.KINDS_AT_096AE1C9, "201 kinds, 59 of them the machinery's own"))

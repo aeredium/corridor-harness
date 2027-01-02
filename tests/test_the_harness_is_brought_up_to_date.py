@@ -84,9 +84,10 @@ class TheBookAnswersCatalogVersion26(unittest.TestCase):
             self.assertIsNotNone(question, qid)
             self.assertEqual(question.kind, page["kind"], qid)
 
-    def test_the_version_that_comes_next_was_read_before_it_shipped(self):
-        self.assertEqual(A.CATALOG_NEXT["version"], A.CATALOG_VERSION_ANSWERED + 1)
-        self.assertIn("pull request 205", A.CATALOG_NEXT["where"])
+    def test_the_versions_that_came_since_were_read_before_they_shipped_and_none_is_left_out(self):
+        self.assertEqual([one["version"] for one in A.CATALOG_SINCE], [A.CATALOG_VERSION_ANSWERED + n for n in range(1, len(A.CATALOG_SINCE) + 1)])
+        self.assertIn("pull request 205", A.CATALOG_SINCE[0]["where"])
+        self.assertIn("AER360-BSC-1", A.CATALOG_SINCE[1]["where"])
 
     def test_the_two_figures_an_account_must_have_are_compulsory_in_the_book_as_in_the_estate(self):
         for qid in ("P3", "O2"):
@@ -528,14 +529,28 @@ class TheHarnessSaysWhenItIsOutOfDate(unittest.TestCase):
         self.estate.change(O.CATALOG, "export const CATALOG_VERSION = 26;", " * ─── VERSION 29: A QUESTION OF ITS OWN ─────\n */\nexport const CATALOG_VERSION = 29;")
         self.moved("the estate asks version 29 and the book answers version 26: version 29, a question of its own")
 
-    def test_the_next_version_that_was_walked_before_it_shipped_moves_nothing(self):
-        self.estate.change(O.CATALOG, "CATALOG_VERSION = 26;", "CATALOG_VERSION = %d;" % A.CATALOG_NEXT["version"])
+    def test_a_version_that_was_walked_before_it_shipped_moves_nothing_and_each_since_the_book_is_named(self):
+        self.estate.change(O.CATALOG, "CATALOG_VERSION = 26;", "CATALOG_VERSION = 27;")
         code, said = self.estate.ask()
         self.assertEqual(code, 0, said)
         self.assertIn("version 27 was read and walked before it shipped", said)
+        self.assertNotIn("version 28", said, "what does not stand there is not spoken of")
+        self.estate.change(O.CATALOG, "CATALOG_VERSION = 27;", "CATALOG_VERSION = 28;")
+        code, said = self.estate.ask()
+        self.assertEqual(code, 0, said)
+        for one in ("version 27 was read and walked before it shipped, and changes the options of C9 and X1", "version 28 was read and walked before it shipped, and changes one name"):
+            self.assertIn(one, said)
+
+    def test_a_version_after_the_last_one_walked_is_out_of_date_and_so_is_one_whose_road_there_has_a_gap(self):
+        last = A.CATALOG_SINCE[-1]["version"]
+        self.estate.change(O.CATALOG, "CATALOG_VERSION = 26;", "CATALOG_VERSION = %d;" % (last + 1))
+        self.moved("the estate asks version %d and the book answers version 26" % (last + 1))
+        self.estate.change(O.CATALOG, "CATALOG_VERSION = %d;" % (last + 1), "CATALOG_VERSION = %d;" % last)
+        with unittest.mock.patch.object(O.A, "CATALOG_SINCE", A.CATALOG_SINCE[1:]):
+            self.assertTrue(O.the_questions(O.Estate(self.estate.root)).moved, "version 27 was not walked, so 28 is not taken on trust")
 
     def test_the_next_version_that_carries_a_question_the_book_does_not_know_is_not_taken_on_trust(self):
-        self.estate.change(O.CATALOG, "CATALOG_VERSION = 26;", "CATALOG_VERSION = %d;\n    questionId: 'C22', part: 'A part', kind: 'text'," % A.CATALOG_NEXT["version"])
+        self.estate.change(O.CATALOG, "CATALOG_VERSION = 26;", "CATALOG_VERSION = %d;\n    questionId: 'C22', part: 'A part', kind: 'text'," % A.CATALOG_SINCE[0]["version"])
         self.moved("the estate asks version 27 and the book answers version 26", "C22: the estate asks it (text) and the book has no answer for it")
 
     def test_a_word_that_left_its_page_is_named_with_where_it_stands_now(self):
