@@ -665,7 +665,9 @@ class TheOtherOutcomesOfTheStationsOf20December(unittest.TestCase):
         self.assertTrue(t.enrol_by_invite(t.people["ada"], minted.json["url"], "S7").ok)
         outcome = walk(runner, "S7c-2")
         self.assertEqual(outcome.outcome, H.PASS, outcome.line)
-        self.assertIn("Harness Treasury agreed by Ada Approver and Harriet Founder", outcome.line)
+        # (Spec HRW-13) the Treasury is born with one person who may change its rules, so one of its people agrees for it, and Harness Holdings' two for theirs
+        self.assertIn("Harness Treasury agreed by Ada Approver (", outcome.line)
+        self.assertIn("Harness Holdings Pty Ltd agreed by Ada Approver and Ben Signatory (", outcome.line)
         self.assertIn("read back at Harness Holdings Pty Ltd: connected, the other estate Harness Treasury", outcome.line)
         self.assertIn("ended by Harness Holdings Pty Ltd, and read back as ended on both", outcome.line)
         sides = list(double.december.sides.values()) + list(double.treasury.december.sides.values())

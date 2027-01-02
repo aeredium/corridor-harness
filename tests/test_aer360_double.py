@@ -1508,7 +1508,7 @@ class EstateDouble:
                  acknowledged_review_refused: bool = False, new_wallet_usdc_cents: int = 0, solana_road: str = "open", solana_wallet_lamports: int = 50_000_000,
                  solana_usd_cents_per_sol: int = SOLANA_USD_CENTS_PER_SOL, solana_fault: Optional[str] = None, assigned_groups: Sequence[str] = (T.PRODUCTION_SIGNING_GROUP,),
                  sandbox_allowance_usd_cents: int = 1000, solana_allowed: bool = True, solana: Optional[SolanaChainDouble] = None,
-                 cat16: bool = True, change_quorum: bool = False, confirmer_counts: Optional[bool] = None,
+                 cat16: bool = True, change_quorum: bool = False, confirmer_counts: Optional[bool] = None, accounts_wait: bool = False,
                  per_transaction_limit_usd_cents: Optional[int] = None, today: Optional[bool] = None, principal_required: Optional[bool] = None,
                  close: Optional[str] = None, close_holds: Optional[Sequence[str]] = None, actions_shows_machinery: bool = False,
                  actions_label_moved: Optional[str] = None, completed_omits: Sequence[str] = (), holdings_total_off_by: int = 0,
@@ -1580,6 +1580,7 @@ class EstateDouble:
         # standing charter's C15 (requesterCountsAsSigner), as confirmerCountsForOne does.
         self.cat16 = cat16
         self.change_quorum = change_quorum
+        self.accounts_wait = accounts_wait  # Spec HRW-13: a new wallet account waits for the same people, as AER 360 has it since its Spec AER360-RULES-1
         self.confirmer_counts = confirmer_counts
         self.charter_changes: List[Dict[str, Any]] = []
         # Spec T29's dials (Spec AER360-SOL-114 at d369926). `solana_road`: "open" (two endpoints agreeing), "closed" (SOLANA_RPC_URLS names fewer than two: every
@@ -2978,6 +2979,10 @@ class EstateDouble:
                 receipt["fundingWallet"] = {"born": False, "alreadyHeld": {"address": self.source_account}}
             receipt["completedAt"] = self._now_iso()
         iv.update(writeReceipt=receipt, writeError=None, state="written", updatedAt=time.time())
+        # the change that opened it is written with it, by whichever press the write ended (services/charterchanges.ts, recordChangeWritten)
+        for change in self.charter_changes:
+            if change["interviewId"] == iv["id"] and change["state"] == "approved":
+                change["state"] = "written"
         detail = {"interviewId": iv["id"], "aapAccountId": receipt.get("aapAccountId"), "policyEntryId": receipt.get("policyEntryId"),
                   "walletAccountAssignedGroups": ["group-3"] if iv["interviewType"] == "wallet_account" else None}
         detail.update(pressed)
@@ -3126,8 +3131,10 @@ class EstateDouble:
             blocked = None
         lines = [l for l in self.readback(iv, check_standing=False) if not l.get("synthetic")]
         count = "%d of %d approvals recorded." % (len(facts["approvedBy"]), change["approvalsRequired"])
+        account = (iv.get("compiledCharter") or {}).get("name") if iv["interviewType"] == "wallet_account" else None
         return {"id": change["id"], "interviewId": change["interviewId"], "amends": None, "state": change["state"], "confirmedBy": change["confirmedBy"],
-                "confirmedAt": change["confirmedAt"], "title": "Charter change, confirmed by %s" % change["confirmedBy"],
+                "kind": "amendment" if account is None else H.NEW_ACCOUNT_KIND,
+                "confirmedAt": change["confirmedAt"], "title": "%s, confirmed by %s" % ("Charter change" if account is None else "New wallet account “%s”" % account, change["confirmedBy"]),
                 "now": [{"prompt": l["prompt"], "spoken": l["spoken"]} for l in lines], "carried": 0, "carriedLines": [],
                 "approvalsRequired": change["approvalsRequired"], "approvedBy": names(facts["approvedBy"]), "confirmerCounts": change["confirmerCounts"],
                 "needed": facts["needed"], "mayStillApprove": names(facts["mayStillApprove"]), "notEmailed": [], "countSentence": count,
@@ -3143,7 +3150,7 @@ class EstateDouble:
         not written — a change is opened, the interview stands awaiting_change_approvals, and the compile answers 202 with the change. None where the
         estate writes it as before: no charter stands written, or the confirmer's agreement meets the count.
         """
-        if not self.change_quorum or iv["interviewType"] != "policy":
+        if not self.change_quorum or (iv["interviewType"] != "policy" and not self.accounts_wait):
             return None
         standing = self.newest_written_policy_charter()
         if standing is None:
@@ -3240,7 +3247,10 @@ class EstateDouble:
     def quorum_write(self, caller: Dict[str, Any], iv: Dict[str, Any], change: Dict[str, Any]) -> Tuple[int, Any]:
         """`finishQuorumWrite`: the change's interview written as the presser — the change `written`, the interview `written`; the answer says so."""
         iv["state"] = "compiled"
-        status, _ = self.write_interview(caller, iv, "compile")
+        status, answered = self.write_interview(caller, iv, "compile")
+        if status == 202:
+            # the platform holds the account's list for its own approvers: the write answers that wait, and the change stands approved until the last of them has signed
+            return 200, answered
         change["state"] = "written"
         self.append_trail("onboarding.change_written", caller["credentialId"], {"changeId": change["id"], "interviewId": iv["id"]})
         return 200, {"state": "written", "interviewId": iv["id"], "change": self.charter_change_view(change, caller)}
